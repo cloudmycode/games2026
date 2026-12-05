@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>前十关与分叉管设计</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fcfdf8}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.15;letter-spacing:-0.04em;margin:0 0 12px}
+h2{font-size:clamp(20px,2.5vw,25px);line-height:1.3;letter-spacing:-0.02em;margin:0 0 14px}
+button{font:inherit;font-size:13px;font-weight:650;min-height:40px;cursor:pointer;padding:7px 12px;border:1px solid #b5cabd;border-radius:9px;background:#f1f6ee;color:#234d41}
+button:hover{border-color:#447c68}button[aria-pressed=true]{background:#1d6454;border-color:#1d6454;color:#fff}
+button:focus-visible,a:focus-visible{outline:2px solid #935514;outline-offset:2px}
+a{text-underline-offset:.18em}
+</style></head><body><div id="root"></div><script>
+(function() {
+  const theme = {
+    text: {primary:'#12342e',secondary:'#38594e',tertiary:'#49665d',onAccent:'#ffffff',link:'#176658'},
+    bg: {editor:'#fcfdf8',chrome:'#ebf2e9',elevated:'#faedcf'},
+    fill: {secondary:'#cbe7d8'},
+    stroke: {primary:'#a4bdb0',secondary:'#bfd1c7',tertiary:'#d4e2d9'},
+    accent: {primary:'#935514',control:'#1d6454'},
+  };
+  const mount = document.getElementById('root');
+  const hooks = [];
+  let hookIndex = 0;
+  let queued = false;
+  const unitless = new Set(['aspectRatio','flexGrow','fontWeight','lineHeight','opacity','zIndex']);
+  const title = (tag) => ({children}) => h(tag, null, ...children);
+  const exports = {};
+  const require = () => ({
+    useHostTheme: () => theme,
+    useState(initial) {
+      const index = hookIndex++;
+      if (!(index in hooks)) hooks[index] = initial;
+      return [hooks[index], next => {
+        hooks[index] = next;
+        if (queued) return;
+        queued = true;
+        queueMicrotask(render);
+      }];
+    },
+    H1: title('h1'),
+    H2: title('h2'),
+    Button: ({variant, onClick, children}) => h('button', {type:'button', 'aria-pressed':variant==='primary', onClick}, ...children),
+  });
+  function h(tag, props, ...children) {
+    if (typeof tag === 'function') return tag({...props, children});
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(props ?? {})) {
+      if (key === 'key' || value == null) continue;
+      if (key === 'style') {
+        for (const [name, attr] of Object.entries(value)) {
+          node.style[name] = typeof attr === 'number' && attr !== 0 && !unitless.has(name) ? attr + 'px' : attr;
+        }
+      } else if (key === 'onClick') {
+        node.addEventListener('click', value);
+      } else {
+        node.setAttribute(key, value);
+      }
+    }
+    for (const child of children.flat(Infinity)) {
+      if (child != null && typeof child !== 'boolean') node.append(child);
+    }
+    return node;
+  }
+  function render() {
+    const active = document.activeElement;
+    const focusLabel = active instanceof HTMLButtonElement ? active.textContent : '';
+    hookIndex = 0;
+    queued = false;
+    mount.replaceChildren(exports.default());
+    if (focusLabel) {
+      const button = Array.from(mount.querySelectorAll('button')).find(el => el.textContent === focusLabel);
+      button?.focus({preventScroll:true});
+    }
+  }
+  "use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const canvas_1 = require("cursor/canvas");
+const three = [[5, 4], [6, 4], [8, 3], [11, 4], [13, 3]];
+const four = [[6, 4], [7, 4], [8, 4], [13, 4], [18, 2]];
+const five = [[10, 4], [22, 4], [24, 4]];
+const splitT = [[2, 4], [10, 4], [22, 4]];
+const splitY = [[0, 4], [8, 4], [22, 4]];
+const examples = [
+    {
+        name: "第 3 关", title: "先看起爆位置", evidence: "现有结算引擎 · 最少 1 滴 · 2 / 5 个首点能过",
+        steps: [
+            { button: "开局", text: "找出哪个满珠能把水送到右侧的两颗 3 级珠。数字表示水位。", beads: three },
+            { button: "可行的一点", text: "点第 2 行第 2 列。上方 3 级珠接两股水起爆，再补给下方的 3 级珠。五珠清空。另一个可行起点是第 3 行第 2 列。", beads: three, target: 6, lines: [[6, 5], [6, 11], [6, 8], [5, 8], [11, 13], [8, 13]] },
+            { button: "容易点错", text: "第 2 行第 1 列也是满珠，但从这里引爆会留下水珠。先看水路再选满珠。", beads: three, target: 5 },
+        ],
+    },
+    {
+        name: "第 4 关", title: "把最后一滴留给被充满的珠", evidence: "现有结算引擎 · 最少 2 滴 · 2 / 5 个首点有后续解",
+        steps: [
+            { button: "开局", text: "一颗 2 级珠靠手点无法在两滴内爆开，先借别的水珠给它送水。", beads: four },
+            { button: "第一滴", text: "点第 3 行第 4 列。连锁给第 4 行第 4 列送两股水，把它从 2 级充到 4 级。", beads: four, target: 13, lines: [[13, 8], [8, 7], [7, 6], [13, 18], [8, 18]] },
+            { button: "第二滴", text: "点最后一颗已充满的珠。若首滴误点第 2 行第 2 列，残局会剩一颗 3 级珠，配额内还差一滴。", beads: [[18, 4]], target: 18 },
+        ],
+    },
+    {
+        name: "第 5 关", title: "先转挡板，再点水珠", evidence: "现第 11 关候选前移 · 最少 1 滴 · 开局挡板方向下无解",
+        steps: [
+            { button: "开局", text: "小手指向第 3 行第 3 列的挡板。先转一次，仍有 1 滴。", beads: five, pieces: [[12, "／"]], target: 12 },
+            { button: "转好之后", text: "小手移到左侧水珠。点它，水向右到挡板，再转向下方接起两颗水珠。转好后有三个可行起点，新手只需先读懂一次转向。", beads: five, pieces: [[12, "＼"]], target: 10, lines: [[10, 12], [12, 22], [22, 24]] },
+        ],
+    },
+    {
+        name: "T 型管", title: "一股入水，正交分成两股", evidence: "独立规则原型 · 1 滴可过 · 两个出口均不可省略",
+        steps: [
+            { button: "开局", text: "这根固定 T 管只从左口进水。上、下是出口，每路命中各加 1。", beads: splitT, pieces: [[12, "T"]] },
+            { button: "看分流", text: "点左侧的满珠。水同时向上、向下分流。封住任一出口都会留下对应的一颗珠。", beads: splitT, pieces: [[12, "T"]], target: 10, lines: [[10, 12], [12, 2], [12, 22]] },
+        ],
+    },
+    {
+        name: "Y 型管", title: "从下方进水，分向斜上两侧", evidence: "独立规则原型 · 1 滴可过 · 两个出口均不可省略",
+        steps: [
+            { button: "开局", text: "下口进水。左上和右上两股分别沿斜向格心前进。两个目标故意放在不同高度，防止一侧爆开顺手清掉另一侧。", beads: splitY, pieces: [[12, "Y"]] },
+            { button: "看分流", text: "点最下方的满珠。斜向只命中经过的格心，撞到边界便结束。这是验证玩法用的 Y 型原型。", beads: splitY, pieces: [[12, "Y"]], target: 22, lines: [[22, 12], [12, 0], [12, 8]] },
+        ],
+    },
+];
+const ladder = [
+    ["1–2", "1 滴，无挡板", "保留快速连爆。第 1 关的小手只示范一次点击，第 2 关让玩家独立操作。"],
+    ["3", "1 滴，无挡板", "加入 3 级珠，由找满珠变成比较起爆位置。2 / 5 个首点能过。"],
+    ["4", "2 滴，无挡板", "加入 2 级珠和两步计划。先由连锁充水，再用第二滴收尾。"],
+    ["5", "1 滴，单挡板", "把现第 11 关的教学盘前移。小手先引导转挡板，再引导点珠。"],
+    ["6–7", "1 滴，单挡板", "现第 18 关候选有 2 / 3 个首点，接着用现第 20 关候选练转向兼选起点，只有 1 / 5 个首点。"],
+    ["8–9", "2 滴，单挡板", "参考现第 21、30 关。两滴之间需切换挡板，固定在任一朝向都无法通关。"],
+    ["10–12", "2 滴，两块挡板", "先给一块摆对，逐步增加两块共同参与的水路。保留一关复习连锁与充水。"],
+    ["13 起", "先放固定 T 型管", "独立教学一进两出，下一关练看入口，再组合挡板。理解固定管后再加入可转 T。"],
+];
+function point(index) {
+    return [(index % 5) * 20 + 10, Math.floor(index / 5) * 20 + 10];
+}
+function Board({ step }) {
+    const theme = (0, canvas_1.useHostTheme)();
+    const beads = new Map(step.beads);
+    const pieces = new Map(step.pieces ?? []);
+    return (h("div", { "aria-label": "\u4E94\u884C\u4E94\u5217\u68CB\u76D8\u548C\u5173\u952E\u6C34\u8DEF", style: { position: "relative", width: "100%", maxWidth: 342, aspectRatio: "1", display: "grid", gridTemplateColumns: "repeat(5,1fr)", gridTemplateRows: "repeat(5,1fr)", background: theme.bg.chrome, border: "1px solid " + theme.stroke.primary, borderRadius: 14, overflow: "hidden" } },
+        Array.from({ length: 25 }, (_, i) => h("div", { key: i, style: { border: "1px solid " + theme.stroke.tertiary, display: "grid", placeItems: "center" } }, beads.has(i) || pieces.has(i) ? (h("span", { "aria-label": pieces.get(i) ?? String(beads.get(i)) + " 级水珠", style: { position: "relative", zIndex: 1, width: "62%", height: "62%", display: "grid", placeItems: "center", borderRadius: pieces.has(i) ? 9 : "50%", color: step.target === i ? theme.text.onAccent : theme.text.primary, background: step.target === i ? theme.accent.control : pieces.has(i) ? theme.bg.elevated : theme.fill.secondary, border: "1px solid " + theme.stroke.secondary, fontWeight: 700, fontSize: 18 } }, pieces.get(i) ?? beads.get(i))) : null)),
+        step.lines?.map(([from, to], i) => {
+            const [x, y] = point(from), [tx, ty] = point(to);
+            return h("span", { "aria-hidden": "true", key: i, style: { position: "absolute", left: x + "%", top: y + "%", width: Math.hypot(tx - x, ty - y) + "%", height: 0, borderTop: "2px dashed " + theme.accent.primary, transformOrigin: "left center", transform: "rotate(" + Math.atan2(ty - y, tx - x) + "rad)" } });
+        })));
+}
+function PuzzleMechanicsReview() {
+    const theme = (0, canvas_1.useHostTheme)();
+    const [caseIndex, setCase] = (0, canvas_1.useState)(0);
+    const [frame, setFrame] = (0, canvas_1.useState)(0);
+    const item = examples[caseIndex], step = item.steps[frame];
+    const rule = "1px solid " + theme.stroke.secondary;
+    return (h("main", { style: { maxWidth: 1080, margin: "0 auto", padding: "27px clamp(15px,4vw,42px) 36px", color: theme.text.primary, fontFamily: "system-ui, Microsoft YaHei, sans-serif", lineHeight: 1.55 } },
+        h(canvas_1.H1, null, "\u524D\u5341\u5173\u4E0E\u5206\u53C9\u7BA1\u8BBE\u8BA1"),
+        h("p", { style: { color: theme.text.secondary, maxWidth: 690 } }, "\u524D\u4E24\u5173\u5FEB\uFF0C\u7B2C\u4E09\u5173\u5F00\u59CB\u8981\u6C42\u5224\u65AD\u8D77\u70B9\u3002\u7B2C\u4E94\u5173\u7528\u4E00\u6EF4\u6C34\u6559\u6321\u677F\u3002\u9996\u4E2A\u65B0\u9053\u5177\u7528\u56FA\u5B9A T \u578B\uFF0C\u7B49\u73A9\u5BB6\u4F1A\u8BFB\u5165\u53E3\u548C\u51FA\u6C34\u65B9\u5411\u540E\u518D\u6D4B\u8BD5 Y \u578B\u3002"),
+        h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,190px),1fr))", borderBlock: rule, padding: "14px 0", gap: 16, margin: "20px 0 24px" } }, [["21 / 21", "现版前五关可选首点均一滴通关"], ["第 5 关", "新增一次必做的挡板转向"], ["第 13 关", "固定 T 型的建议教学位置"]].map(([value, label]) => h("div", { key: label },
+            h("strong", { style: { fontSize: 20 } }, value),
+            h("div", { style: { color: theme.text.secondary, fontSize: 13 } }, label)))),
+        h("section", { "aria-label": "\u68CB\u76D8\u9A8C\u8BC1" },
+            h(canvas_1.H2, null, "\u770B\u5019\u9009\u76D8\u548C\u5206\u53C9\u8D70\u6C34"),
+            h("div", { style: { display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 14 } }, examples.map((e, i) => h(canvas_1.Button, { key: e.name, variant: i === caseIndex ? "primary" : "secondary", onClick: () => { setCase(i); setFrame(0); } }, e.name))),
+            h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,275px),1fr))", gap: 22, alignItems: "start" } },
+                h(Board, { step: step }),
+                h("div", null,
+                    h("h3", { style: { fontSize: 17, margin: "0 0 6px" } }, item.title),
+                    h("p", { style: { fontSize: 13, color: theme.text.secondary, margin: "0 0 11px" } }, item.evidence),
+                    h("div", { style: { display: "flex", flexWrap: "wrap", gap: 7 } }, item.steps.map((s, i) => h(canvas_1.Button, { key: s.button, variant: i === frame ? "primary" : "secondary", onClick: () => setFrame(i) }, s.button))),
+                    h("p", { "aria-live": "polite", style: { margin: "13px 0" } }, step.text),
+                    h("p", { style: { fontSize: 12, color: theme.text.tertiary } }, "\u6570\u5B57\u4E3A\u6C34\u4F4D\uFF0C\u7740\u8272\u683C\u4E3A\u64CD\u4F5C\u4F4D\u7F6E\uFF0C\u865A\u7EBF\u6807\u51FA\u5173\u952E\u6C34\u8DEF\u3002")))),
+        h("section", { style: { marginTop: 26 } },
+            h(canvas_1.H2, null, "\u5173\u5361\u5761\u5EA6"),
+            ladder.map(([range, budget, detail]) => h("div", { key: range, style: { display: "grid", gridTemplateColumns: "57px 1fr", gap: 12, padding: "9px 0", borderBottom: rule } },
+                h("strong", null, range),
+                h("div", null,
+                    h("strong", null, budget),
+                    h("div", { style: { fontSize: 13, color: theme.text.secondary } }, detail))))),
+        h("section", { style: { marginTop: 22 } },
+            h(canvas_1.H2, null, "\u5206\u53C9\u7BA1\u4E0E\u5176\u4ED6\u673A\u5236"),
+            h("p", null,
+                h("strong", null, "T \u578B\u4F18\u5148\u3002"),
+                "\u56FA\u5B9A\u8FDB\u6C34\u53E3\uFF0C\u4E00\u80A1\u53D8\u4E24\u80A1\uFF0C\u4E24\u80A1\u5404\u7ED9\u547D\u4E2D\u7684\u6C34\u73E0\u52A0 1\u3002\u6BCF\u6B21\u70B9\u6C34\u4EA7\u751F\u7684\u8FDE\u9501\u4E2D\uFF0C\u6BCF\u6839\u7BA1\u6700\u591A\u89E6\u53D1\u4E00\u6B21\u3002\u5176\u4F59\u65B9\u5411\u78B0\u7BA1\u622A\u6B62\u3002\u5165\u53E3\u7528\u6536\u7A84\u7684\u51F9\u53E3\uFF0C\u51FA\u53E3\u7528\u5706\u6DA6\u7684\u655E\u53E3\uFF0C\u8FDB\u6C34\u540E\u6CBF\u7BA1\u8EAB\u4EAE\u4E00\u4E0B\uFF0C\u518D\u4ECE\u4E24\u53E3\u6E85\u51FA\u3002"),
+            h("p", null,
+                h("strong", null, "Y \u578B\u5019\u9009\u3002"),
+                "\u4ECE\u4E0B\u53E3\u8FDB\u6C34\uFF0C\u6CBF\u5DE6\u4E0A\u548C\u53F3\u4E0A\u683C\u5FC3\u98DE\u884C\uFF0C\u78B0\u8FB9\u7ED3\u675F\u3002\u6700\u9AD8\u4F18\u5148\u7EA7\u662F\u770B\u5F97\u61C2\u5B9E\u9645\u547D\u4E2D\u7684\u683C\u5B50\u3002\u659C\u7EBF\u4E0E\u6B63\u4EA4\u8DEF\u7EBF\u53E0\u52A0\u540E\u66F4\u96BE\u8BFB\uFF0C\u9002\u5408\u540E\u6BB5\u6216\u72EC\u7ACB\u6311\u6218\u3002\u9996\u6279\u6837\u9898\u8BA9\u659C\u5C04\u53EA\u7ECF\u8FC7\u7A7A\u683C\u548C\u6C34\u73E0\uFF0C\u78B0\u5230\u5173\u95ED\u7684\u7AEF\u53E3\u5C31\u6536\u675F\u3002"),
+            h("p", null,
+                h("strong", null, "\u73B0\u6709\u89C4\u5219\u4E5F\u80FD\u7EE7\u7EED\u51FA\u9898\u3002"),
+                "\u7528 2\u20133 \u7EA7\u73E0\u505A\u6C47\u6D41\u548C\u4E8C\u6B21\u8D77\u7206\uFF0C\u6216\u5148\u6E05\u8FD1\u73E0\u518D\u501F\u7A7A\u683C\u6253\u8FDC\u5904\u3002\u5176\u6B21\u8BD5\u5438\u6536\u6C34\u82B1\u7684",
+                h("strong", null, "\u6B62\u6C34\u77F3"),
+                "\uFF0C\u7528\u6765\u5207\u65AD\u770B\u4F3C\u53EF\u884C\u7684\u76F4\u7EBF\u3002\u66F4\u540E\u9762\u53EF\u8BD5",
+                h("strong", null, "\u5355\u5411\u9600"),
+                "\uFF0C\u8BA9\u540C\u4E00\u76F4\u7EBF\u4ECE\u4E24\u7AEF\u8D77\u7206\u65F6\u4EA7\u751F\u4E0D\u540C\u7ED3\u679C\u3002"),
+            h("p", null,
+                h("strong", null, "\u9A8C\u6536\u65F6\u68C0\u67E5\u9053\u5177\u662F\u5426\u5FC5\u7528\u3002"),
+                "\u5173\u5361\u6709\u914D\u989D\u5185\u7684\u89E3\uFF0C\u6559\u5B66\u6321\u677F\u7684\u9ED8\u8BA4\u671D\u5411\u5E94\u65E0\u89E3\u3002\u9996\u6B21\u5206\u6D41\u5173\u5206\u522B\u5C01\u4F4F\u4E24\u8FB9\u9A8C\u8BC1\uFF0C\u6BCF\u4E2A\u51FA\u53E3\u90FD\u5E94\u627F\u62C5\u6E05\u73E0\u3002\u914D\u989D\u548C\u53EF\u884C\u9996\u70B9\u6570\u91CF\u4E00\u8D77\u63A7\u5236\u96BE\u5EA6\u3002"),
+            h("p", null,
+                h("strong", null, "\u8BD5\u73A9\u5148\u770B\u4E24\u5904\u5361\u70B9\u3002"),
+                "\u8BA9\u7B2C\u4E00\u6B21\u73A9\u7684\u73A9\u5BB6\u4ECE\u7B2C 1 \u5173\u8D70\u5230\u7B2C 7 \u5173\uFF0C\u8BB0\u5F55\u7B2C 3 \u5173\u7684\u9996\u70B9\u548C\u7B2C 5 \u5173\u7684\u7B2C\u4E00\u6B21\u64CD\u4F5C\u3002\u518D\u8BA9\u73A9\u5BB6\u89E3\u91CA T \u7BA1\u54EA\u4E00\u53E3\u8FDB\u6C34\u3002\u53CD\u590D\u9009\u9519\u540C\u4E00\u4E2A\u5165\u53E3\u65F6\uFF0C\u5148\u52A0\u5F3A\u5165\u53E3\u5F62\u72B6\u4E0E\u547D\u4E2D\u53CD\u9988\u3002"),
+            h("p", { style: { fontSize: 13, color: theme.text.secondary } }, "\u9A8C\u8BC1\u53E3\u5F84\u4E3A\u5728\u914D\u989D\u5185\u7A77\u4E3E\u9996\u70B9\u4E0E\u53EF\u8F6C\u671D\u5411\u3002\u5206\u53C9\u7528\u72EC\u7ACB\u539F\u578B\u9A8C\u7B97\uFF0C\u5B9E\u9645\u8BFB\u56FE\u548C\u632B\u8D25\u611F\u9700\u8981\u771F\u4EBA\u8BD5\u73A9\u3002"),
+            h("p", { style: { fontSize: 12, color: theme.text.tertiary } },
+                "\u6570\u636E\u6765\u81EA\u5F53\u524D\u6E38\u620F\u5173\u5361\u53CA\u7ED3\u7B97\u5F15\u64CE\u3002\u6559\u5B66\u987A\u5E8F\u53C2\u8003 ",
+                h("a", { style: { color: theme.text.link }, href: "https://gdcvault.com/play/1023549/Level-Design-Workshop-Solving-Puzzle" }, "GDC\u300ASolving Puzzle Design\u300B"),
+                "\u3002"))));
+}
+exports.default = PuzzleMechanicsReview;
+
+  render();
+})();
+</script></body></html>

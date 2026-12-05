@@ -1,0 +1,9 @@
+{
+  "platform": "web-mobile",
+  "name": "帮我点爆他",
+  "buildPath": "project://build",
+  "startScene": "bea5b46a-2d51-40a0-9f50-848e1d7e2928",
+  "scenes": [{ "url": "db://assets/scenes/Main.scene", "uuid": "bea5b46a-2d51-40a0-9f50-848e1d7e2928", "inBundle": false }],
+  "debug": false,
+  "useSplashScreen": false
+}

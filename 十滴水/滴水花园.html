@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102f2c">
+  <title>滴水花园 · 手机玩法原型</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3f1e7;
+      --ink: #18332a;
+      --muted: #51645a;
+      --rule: #cbd2c1;
+      --pond: #102f2c;
+      --pool: #173a35;
+      --tile: #20443d;
+      --mint: #c4f5ca;
+      --pale: #d8ebde;
+      --pond-muted: #b9d6c8;
+      --amber: #f8ca77;
+      --serif: "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      --mono: ui-monospace, "Cascadia Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+    button, select { font: inherit; cursor: pointer; color: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    button[aria-disabled="true"], button:disabled { cursor: default; }
+    button:disabled { opacity: .55; }
+    h1, h2, h3, p { margin: 0; }
+    .site-header {
+      max-width: 1076px; margin: 0 auto; padding: 24px 0; display: flex; align-items: center;
+      justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--rule);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand strong { font-size: 17px; letter-spacing: .12em; }
+    .brand-mark {
+      width: 37px; height: 37px; border-radius: 12px; background: var(--ink); color: var(--mint);
+      display: grid; place-items: center;
+    }
+    .brand-mark::before {
+      content: ""; display: block; width: 15px; height: 15px; transform: rotate(-45deg);
+      border: 2px solid currentColor; border-radius: 68% 6% 68% 68%;
+    }
+    .edition { font-size: 12px; color: var(--muted); letter-spacing: .13em; }
+    .layout {
+      display: grid; grid-template-columns: minmax(320px, 444px) minmax(325px, 1fr);
+      align-items: start; gap: clamp(36px, 7vw, 94px); max-width: 1076px; margin: 34px auto 40px;
+    }
+
+    .phone {
+      overflow: hidden; background: var(--pond); color: var(--pale); border: 1px solid #264c42;
+      border-radius: 30px; padding: 22px; display: grid; gap: 15px;
+    }
+    .game-top { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-width: 0; }
+    .stage-index { color: var(--pond-muted); font-size: 12px; letter-spacing: .12em; }
+    .stage-name { margin-top: 4px; color: #f2f8ed; font-family: var(--serif); font-size: 29px; line-height: 1.22; }
+    .reserve {
+      display: flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0;
+      padding: 8px 11px; border-radius: 13px; background: var(--tile); color: var(--mint);
+      border: 1px solid #3c6355;
+    }
+    .reserve b { font-family: var(--mono); font-size: 24px; line-height: 1; }
+    .reserve span { font-size: 11px; color: var(--pale); }
+    .stage-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--pond-muted); font-size: 12px; }
+    .stage-meta strong { color: var(--pale); font-weight: 650; }
+    .board-tools { display: flex; align-items: center; gap: 8px; }
+    .aim-control {
+      min-height: 44px; padding: 0 10px; border: 1px solid #5b7868; border-radius: 8px;
+      background: var(--pool); color: var(--pale); font-size: 12px; font-weight: 650; white-space: nowrap;
+    }
+    .aim-control[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); color: #342504; }
+    .board-frame {
+      padding: 9px; position: relative; border: 1px solid #3a5c4f; border-radius: 19px;
+      background: #0a2522; overflow: hidden;
+    }
+    .board {
+      position: relative; display: grid; grid-template-columns: repeat(5,minmax(0,1fr));
+      grid-template-rows: repeat(5,minmax(0,1fr));
+      gap: 5px; aspect-ratio: 1; isolation: isolate;
+    }
+    .cell {
+      display: grid; place-items: center; padding: 0; min-width: 0; min-height: 0; position: relative;
+      border: 1px solid transparent; border-radius: 10px; background: var(--tile); color: var(--pale);
+    }
+    .cell[data-kind="empty"]::after {
+      content: ""; width: 3px; height: 3px; border-radius: 100%; background: #537266;
+    }
+    .cell[data-kind="drop"] { background: #2a5047; }
+    .cell[data-kind="gate"] { background: #44452f; border-color: #8b774f; }
+    .cell.is-hint { border-color: #fff1b1; box-shadow: inset 0 0 0 1px #fff1b1; }
+    .cell.is-hit { animation: hit .36s ease-out; }
+    .cell.is-burst { animation: burst .48s ease-out; }
+    .drop {
+      --drop-size: 43%; --profile-width: .76; --profile-height: 1.06;
+      --drop-radius: 66% 5% 66% 69%; --drop-fill: #83c5ad; --drop-rim: #b3dfc9;
+      position: relative; z-index: 2; isolation: isolate;
+      width: var(--drop-size); max-width: 49px; aspect-ratio: 1;
+      display: grid; place-items: center; color: #061e18; transform-origin: 50% 62%;
+    }
+    .drop::before {
+      content: ""; position: absolute; inset: 0; z-index: -1;
+      border-radius: var(--drop-radius); border: 1px solid var(--drop-rim); background: var(--drop-fill);
+      transform: scale(var(--profile-width), var(--profile-height)) rotate(-45deg);
+    }
+    .drop::after {
+      content: ""; position: absolute; top: 21%; left: 23%; width: 24%; height: 10%;
+      border-radius: 50%; background: #f9fff0; opacity: .58; transform: rotate(-34deg);
+    }
+    .drop[data-lvl="2"] {
+      --drop-size: 53%; --profile-width: .88; --profile-height: 1.05;
+      --drop-radius: 69% 10% 69% 72%; --drop-fill: #87ccb1; --drop-rim: #b9e6d0;
+    }
+    .drop[data-lvl="3"] {
+      --drop-size: 63%; --profile-width: 1; --profile-height: 1;
+      --drop-radius: 72% 19% 72% 75%; --drop-fill: #9addbd; --drop-rim: #caedd2;
+    }
+    .drop[data-lvl="4"] {
+      --drop-size: 70%; --profile-width: 1.10; --profile-height: .92;
+      --drop-radius: 76% 32% 76% 77%; --drop-fill: var(--mint); --drop-rim: #f1ffe2;
+      animation: tension 3.4s ease-in-out var(--wobble-delay, -1s) infinite;
+    }
+    .drop[data-lvl="4"]::before { box-shadow: inset 0 0 0 2px #e4fcda; }
+    .drop b { margin-top: 9%; font: 800 clamp(11px, 3.7vw, 17px)/1 var(--mono); }
+    .drop[data-lvl="4"] b { font-size: clamp(15px, 4.5vw, 19px); }
+    .board[aria-busy="true"] .drop[data-lvl="4"] { animation-play-state: paused; }
+    .cell.is-hit[data-kind="drop"] .drop { animation: hydrate .17s ease-out; }
+    .cell[data-kind="drop"][aria-disabled="false"]:active .drop { animation: none; transform: scale(1.08, .87); }
+    .cell.is-burst::before {
+      content: ""; position: absolute; inset: 22%; border: 2px solid #d9fbd4;
+      border-radius: 50%; pointer-events: none; animation: ripple .23s ease-out both;
+    }
+    .gate {
+      position: relative; z-index: 2;
+      display: grid; place-items: center; width: 60%; max-width: 43px; aspect-ratio: 1;
+      border: 1px solid #d3ad64; border-radius: 9px; background: #654f2d; color: var(--amber);
+    }
+    .gate::before { content: ""; width: 70%; height: 4px; background: currentColor; border-radius: 5px; transform: rotate(-45deg); }
+    .gate[data-turn="1"]::before { transform: rotate(45deg); }
+    .effects { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+    .effects[data-preview="gate"] { z-index: 3; }
+    .ray {
+      position: absolute; transform-origin: left center; height: 2px; border-radius: 2px;
+      background: #dcffd6; animation: ray .27s ease-out both;
+    }
+    .ray.preview { background: repeating-linear-gradient(90deg, #ffe4a3 0 5px, transparent 5px 9px); opacity: .85; animation: none; }
+    .ray.preview.weak { background: repeating-linear-gradient(90deg, #adcec0 0 3px, transparent 3px 8px); opacity: .58; }
+    .ray.preview.exit::after {
+      content: ""; position: absolute; top: -3px; left: 62%; width: 6px; height: 6px;
+      border-top: 2px solid #ffe4a3; border-right: 2px solid #ffe4a3; transform: rotate(45deg);
+    }
+    .impact {
+      position: absolute; width: 8px; height: 8px; transform: translate(-50%,-50%); border-radius: 100%;
+      background: #ecffdf; animation: impact .23s ease-out both;
+    }
+    @keyframes hit { 35% { background: #427f68; } }
+    @keyframes burst { 22% { background: #9cddad; } }
+    @keyframes ray { from { opacity: .96; } to { opacity: .12; } }
+    @keyframes impact { from { opacity: .35; } 45% { opacity: 1; } to { opacity: 0; } }
+    @keyframes tension {
+      0%, 77%, 100% { transform: none; }
+      81% { transform: translateX(-1px) rotate(-3deg) scale(1.09, .92); }
+      86% { transform: translateX(1px) rotate(3deg) scale(.96, 1.09); }
+      91% { transform: rotate(-2deg) scale(1.04, .97); }
+      95% { transform: none; }
+    }
+    @keyframes hydrate { 0% { transform: scale(.83); } 58% { transform: scale(1.12); } }
+    @keyframes ripple { from { opacity: .92; transform: scale(.55); } to { opacity: 0; transform: scale(1.62); } }
+
+    .readout { display: grid; align-content: start; gap: 4px; min-height: 53px; }
+    .readout strong { color: var(--mint); font-size: 14px; line-height: 1.5; }
+    .readout p { color: var(--pond-muted); font-size: 12px; line-height: 1.55; }
+    .game-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .control {
+      min-height: 44px; border: 1px solid #46695b; background: var(--pool); border-radius: 10px;
+      color: var(--pale); font-size: 13px; font-weight: 650; padding: 6px 10px;
+    }
+    .control.primary { background: var(--mint); color: #112e23; border-color: var(--mint); }
+    .control[hidden] + .control { grid-column: 1 / -1; }
+    .rescue-dialog {
+      width: min(360px, calc(100% - 36px)); padding: 22px; margin: auto;
+      border: 1px solid #426856; border-radius: 20px; background: var(--pond); color: var(--pale);
+    }
+    .rescue-dialog::backdrop { background: rgba(5, 23, 20, .67); }
+    .rescue-dialog h2 { color: var(--mint); font-size: 19px; }
+    .rescue-dialog p { margin: 12px 0 17px; color: var(--pond-muted); font-size: 13px; line-height: 1.7; }
+    .chapter-nav { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr); gap: 8px; padding-top: 9px; border-top: 1px solid #3b5a4e; }
+    .chapter-nav label { display: grid; gap: 4px; color: var(--pond-muted); font-size: 11px; }
+    .chapter-nav select {
+      width: 100%; min-height: 44px; padding: 4px 7px; border: 1px solid #486e5c; border-radius: 8px;
+      background: var(--tile); color: var(--pale); font-size: 12px; text-overflow: ellipsis;
+    }
+    @media (hover:hover) {
+      .cell[data-kind="drop"]:hover, .cell[data-kind="gate"]:hover { border-color: #b9dfb4; }
+      .control:hover:not(:disabled), .aim-control:hover:not(:disabled) { filter: brightness(1.15); border-color: #89ac97; }
+    }
+
+    .guide { min-width: 0; padding-top: 12px; }
+    .guide h1 { font: 700 clamp(42px,5.2vw,74px)/1.1 var(--serif); letter-spacing: -.035em; }
+    .guide h1 em { color: #436447; font-style: normal; }
+    .guide .intro { font-size: 16px; line-height: 1.85; color: var(--muted); max-width: 26em; margin: 16px 0 22px; }
+    .steps { border-top: 1px solid var(--rule); }
+    .step { display: grid; grid-template-columns: 37px 1fr; gap: 13px; padding: 13px 0; border-bottom: 1px solid var(--rule); }
+    .step > b:first-child {
+      display: grid; place-items: center; width: 35px; height: 35px; border-radius: 11px;
+      background: #dfe9d9; color: #254a35; font: 700 16px var(--mono);
+    }
+    .step:nth-child(2) > b:first-child { background: #f3e4bd; color: #715521; }
+    .step h2 { font-size: 14px; margin: 0 0 3px; }
+    .step p { color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .drop-states { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 312px; margin: 10px 0 0; padding: 0; list-style: none; }
+    .drop-state { display: grid; gap: 4px; color: var(--muted); font-size: 11px; text-align: center; }
+    .drop-sample { height: 54px; border-radius: 8px; background: var(--tile); display: grid; place-items: center; }
+    .drop-sample .drop { max-width: 33px; }
+    .drop-sample .drop[data-lvl="1"] { max-width: 21px; }
+    .drop-sample .drop[data-lvl="2"] { max-width: 25px; }
+    .drop-sample .drop[data-lvl="3"] { max-width: 29px; }
+    .drop-sample .drop b { font-size: 13px; }
+    .drop-sample .drop[data-lvl="4"] b { font-size: 16px; }
+    .design { margin-top: 18px; }
+    .design summary { min-height: 44px; display: list-item; padding: 11px 0; cursor: pointer; font-size: 14px; font-weight: 700; }
+    .design[open] summary { border-bottom: 1px solid var(--rule); }
+    .design-block { padding-top: 13px; }
+    .design-block h3 { font-size: 13px; }
+    .design-block p { margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .solution-list { padding-left: 22px; margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .solution-list li + li { margin-top: 5px; }
+
+    @media (max-width: 1140px) { .site-header, .layout { margin-left: 28px; margin-right: 28px; } }
+    @media (max-width: 780px) {
+      .site-header { margin: 0; padding: 12px 18px; }
+      .brand strong { font-size: 14px; }
+      .brand-mark { width: 30px; height: 30px; border-radius: 9px; }
+      .brand-mark::before { width: 12px; height: 12px; }
+      .edition { font-size: 11px; }
+      .layout { display: block; max-width: 480px; margin: 12px auto 26px; }
+      .phone { margin: 0 10px; border-radius: 22px; padding: 14px; gap: 10px; }
+      .guide { padding: 22px 20px 0; }
+      .guide h1 { font-size: 33px; }
+      .guide h1 br { display: none; }
+      .guide .intro { margin: 10px 0 14px; font-size: 14px; }
+      .stage-name { font-size: 25px; }
+      .board-frame { padding: 7px; }
+      .chapter-nav { padding-top: 3px; }
+    }
+    @media (max-width: 350px) { .phone { padding: 11px; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; }
+      .drop { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><strong>滴水花园</strong></div>
+    <div class="edition">手机玩法原型</div>
+  </header>
+
+  <main class="layout">
+    <section class="phone" aria-label="滴水花园试玩">
+      <div class="game-top">
+        <div><div class="stage-index" id="stage-index"></div><h2 class="stage-name" id="stage-name"></h2></div>
+        <div class="reserve"><b id="water-count"></b><span>剩余水滴</span></div>
+      </div>
+      <div class="stage-meta">
+        <span id="drop-count"></span>
+        <div class="board-tools"><strong id="budget"></strong><button type="button" class="aim-control" id="aim" aria-pressed="false">瞄准</button></div>
+      </div>
+      <div class="board-frame">
+        <div class="board" id="board" role="group" aria-label="五行五列棋盘">
+          <div class="effects" id="effects" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="readout" role="status" aria-live="polite"><strong id="status-title"></strong><p id="status-text"></p></div>
+      <div class="game-actions">
+        <button class="control" id="restart" type="button">重开本关</button>
+        <button class="control primary" id="primary" type="button">看提示</button>
+      </div>
+      <nav class="chapter-nav" aria-label="选择试玩关卡">
+        <label>章节<select id="chapter-select"></select></label>
+        <label>关卡<select id="stage-select"></select></label>
+      </nav>
+    </section>
+
+    <aside class="guide" aria-label="操作说明和设计讨论">
+      <h1>让水花<br><em>拐个弯。</em></h1>
+      <p class="intro">把溅向空地的水花引回棋盘。转一转折水闸，再点一滴水，看看这一点能带走多少颗。</p>
+      <div class="steps">
+        <article class="step"><b aria-hidden="true">4</b><div><h2>点水珠，水位加一</h2><p>每点一次消耗 1 滴。满水珠会间歇回弹，再收到一滴就爆开。</p><ul class="drop-states" id="drop-states" aria-label="四种水位形态"></ul></div></article>
+        <article class="step"><b aria-hidden="true">╱</b><div><h2>点折水闸，免费换方向</h2><p>虚线直入阀心，转 90° 出水。打开「瞄准」后点水珠可看完整水路，再确认点水。</p></div></article>
+        <article class="step"><b aria-hidden="true">1</b><div><h2>用本关配额清空棋盘</h2><p>每关按解法给水。用完仍有水珠时，可以重开。若多 1 滴就能清空，可选择补水一次。</p></div></article>
+      </div>
+      <details class="design" id="stage-review">
+        <summary>本关分析与过关步骤</summary>
+        <div class="design-block"><h3 id="review-title"></h3><p id="review-focus"></p></div>
+        <div class="design-block"><h3>配额内过关</h3><ol class="solution-list" id="review-plan"></ol></div>
+        <div class="design-block"><h3>可玩性校验</h3><p id="review-check"></p><p id="review-mistake"></p></div>
+      </details>
+      <details class="design">
+        <summary>玩法设计与试玩观察</summary>
+        <div class="design-block">
+          <h3>同一个闸门，可以在不同回合接通不同水路</h3>
+          <p>水花向上下左右飞，穿过空格，撞到第一颗水珠后为它加 1 级并消失。多股水花可以给同一颗珠接力补水。每次点水前都可免费转闸，连锁按当时的朝向结算。同一股水花重复经过同一格且方向相同时会消散。</p>
+        </div>
+        <div class="design-block">
+          <h3>从直线连锁走到四闸水路</h3>
+          <p>100 关分 10 章，起始配额从 1 滴增加到 6 滴，折水闸从 0 增加到 4 个。每关可以单独试玩和查看验证解法。</p>
+        </div>
+        <div class="design-block">
+          <h3>差一步时给一次救局机会</h3>
+          <p>水滴耗尽后，如果只需再点一次就能清空，显示自愿观看的激励广告入口。模拟看完后在原棋盘补 1 滴，每次开局最多补一次。补水过关可以直达下一关，在配额内完成则记入独立通关纪录。</p>
+        </div>
+        <div class="design-block">
+          <h3>首轮试玩观察</h3>
+          <p>先让玩家独立完成前两关，记录他们第一次猜测水花出口的位置、何时打开提示、是否主动重玩追巧解。若总猜反，先把闸门的入水和出水画清楚，再增加关卡复杂度。</p>
+        </div>
+        <div class="design-block">
+          <h3>正式版手感</h3>
+          <p>按下水珠时先给压缩反馈，补水成功时轻弹，爆开时让水纹跟着四向水花扩散。可在引爆时加一记轻震，大连锁收尾再给一次反馈，短震和音效可分别关闭。</p>
+        </div>
+      </details>
+    </aside>
+  </main>
+
+  <dialog class="rescue-dialog" id="rescue-dialog" aria-labelledby="rescue-title" aria-describedby="rescue-note">
+    <h2 id="rescue-title">激励广告演示</h2>
+    <p id="rescue-note">模拟看完后获得 1 滴水，回到原棋盘继续。</p>
+    <div class="game-actions">
+      <button class="control" id="ad-cancel" type="button" autofocus>取消</button>
+      <button class="control primary" id="ad-complete" type="button">模拟看完</button>
+    </div>
+  </dialog>
+
+  <script type="application/json" id="level-data">
+  {"chapters":[{"name":"认识水珠"},{"name":"第一次拐弯"},{"name":"先补一滴"},{"name":"双闸接力"},{"name":"双闸换路"},{"name":"三闸分流"},{"name":"三闸回流"},{"name":"四闸水网"},{"name":"四闸拆局"},{"name":"花园终局"}],"stages":[
+    {"id":1,"chapter":0,"name":"初次溅射","drops":[[6,4],[11,4],[13,4]],"gates":{},"budget":1,"title":"点亮第一串连锁","note":"试试水位 4 的水珠，水花会沿直线穿过空格。","review":{"focus":"观察同一行和同一列的满水珠。参考起点2行2列能让3颗珠依次爆开。各个水珠都可以成为第一滴的起点，适合练习直线连锁。","check":"最少1滴。3/3颗水珠可以作为最优首点（2行2列、3行2列、3行4列）。","mistake":"容错练习。所有首点都能接出一条配额内的路线。","steps":["点2行2列（4级）。本次爆开2行2列、3行2列、3行4列。清空。"]},"hints":[{"board":"0000004000040400000000000","left":1,"target":6,"gates":{}}]},
+    {"id":2,"chapter":0,"name":"三珠相接","drops":[[17,4],[21,4],[22,4]],"gates":{},"budget":1,"title":"找出一滴能带走的水珠","note":"水花穿过空格，会停在撞到的第一颗水珠。","review":{"focus":"观察同一行和同一列的满水珠。参考起点4行3列能让3颗珠依次爆开。各个水珠都可以成为第一滴的起点，适合练习直线连锁。","check":"最少1滴。3/3颗水珠可以作为最优首点（4行3列、5行2列、5行3列）。","mistake":"容错练习。所有首点都能接出一条配额内的路线。","steps":["点4行3列（4级）。本次爆开4行3列、5行3列、5行2列。清空。"]},"hints":[{"board":"0000000000000000040004400","left":1,"target":17,"gates":{}}]},
+    {"id":3,"chapter":0,"name":"寻找起点","drops":[[6,4],[8,4],[20,4],[23,4]],"gates":{},"budget":1,"title":"找出一滴能带走的水珠","note":"水花穿过空格，会停在撞到的第一颗水珠。","review":{"focus":"观察同一行和同一列的满水珠。参考起点2行2列能让4颗珠依次爆开。各个水珠都可以成为第一滴的起点，适合练习直线连锁。","check":"最少1滴。4/4颗水珠可以作为最优首点（2行2列、2行4列、5行1列、5行4列）。","mistake":"容错练习。所有首点都能接出一条配额内的路线。","steps":["点2行2列（4级）。本次爆开2行2列、2行4列、5行4列、5行1列。清空。"]},"hints":[{"board":"0000004040000000000040040","left":1,"target":6,"gates":{}}]},
+    {"id":4,"chapter":0,"name":"横竖接力","drops":[[1,4],[2,4],[10,4],[11,4],[20,4]],"gates":{},"budget":1,"title":"找出一滴能带走的水珠","note":"水花穿过空格，会停在撞到的第一颗水珠。","review":{"focus":"观察同一行和同一列的满水珠。参考起点1行2列能让5颗珠依次爆开。各个水珠都可以成为第一滴的起点，适合练习直线连锁。","check":"最少1滴。5/5颗水珠可以作为最优首点（1行2列、1行3列、3行1列、3行2列、5行1列）。","mistake":"容错练习。所有首点都能接出一条配额内的路线。","steps":["点1行2列（4级）。本次爆开1行2列、1行3列、3行2列、3行1列、5行1列。清空。"]},"hints":[{"board":"0440000000440000000040000","left":1,"target":1,"gates":{}}]},
+    {"id":5,"chapter":0,"name":"等一股水","drops":[[2,4],[6,4],[7,4],[8,4],[12,4],[17,4]],"gates":{},"budget":1,"title":"找出一滴能带走的水珠","note":"水花穿过空格，会停在撞到的第一颗水珠。","review":{"focus":"观察同一行和同一列的满水珠。参考起点1行3列能让6颗珠依次爆开。各个水珠都可以成为第一滴的起点，适合练习直线连锁。","check":"最少1滴。6/6颗水珠可以作为最优首点（1行3列、2行2列、2行3列、2行4列、3行3列、4行3列）。","mistake":"容错练习。所有首点都能接出一条配额内的路线。","steps":["点1行3列（4级）。本次爆开1行3列、2行3列、2行4列、3行3列、2行2列、4行3列。清空。"]},"hints":[{"board":"0040004440004000040000000","left":1,"target":2,"gates":{}}]},
+    {"id":6,"chapter":0,"name":"满珠相连","drops":[[6,3],[7,4],[9,4],[12,4]],"gates":{},"budget":1,"title":"找出一滴能带走的水珠","note":"水花穿过空格，会停在撞到的第一颗水珠。","review":{"focus":"观察同一行和同一列的满水珠。参考起点2行3列能让4颗珠依次爆开。","check":"最少1滴。2/4颗水珠可以作为最优首点（2行3列、3行3列）。","mistake":"误点示例。保持开局朝向，点2行5列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点2行3列（4级）。本次爆开2行3列、3行3列、2行5列、2行2列。清空。"]},"hints":[{"board":"0000003404004000000000000","left":1,"target":7,"gates":{}}]},
+    {"id":7,"chapter":0,"name":"穿过空格","drops":[[5,3],[8,4],[9,4],[23,4]],"gates":{},"budget":1,"title":"找出一滴能带走的水珠","note":"水花穿过空格，会停在撞到的第一颗水珠。","review":{"focus":"观察同一行和同一列的满水珠。参考起点2行4列能让4颗珠依次爆开。","check":"最少1滴。2/4颗水珠可以作为最优首点（2行4列、5行4列）。","mistake":"误点示例。保持开局朝向，点2行5列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点2行4列（4级）。本次爆开2行4列、2行5列、5行4列、2行1列。清空。"]},"hints":[{"board":"0000030044000000000000040","left":1,"target":8,"gates":{}}]},
+    {"id":8,"chapter":0,"name":"两路汇合","drops":[[6,3],[11,4],[16,4]],"gates":{},"budget":1,"title":"找出一滴能带走的水珠","note":"水花穿过空格，会停在撞到的第一颗水珠。","review":{"focus":"观察同一行和同一列的满水珠。参考起点3行2列能让3颗珠依次爆开。","check":"最少1滴。1/3颗水珠可以作为最优首点（3行2列）。","mistake":"误点示例。保持开局朝向，点4行2列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点3行2列（4级）。本次爆开3行2列、4行2列、2行2列。清空。"]},"hints":[{"board":"0000003000040000400000000","left":1,"target":11,"gates":{}}]},
+    {"id":9,"chapter":0,"name":"边线接龙","drops":[[4,4],[6,4],[7,4],[9,3],[21,4],[22,4]],"gates":{},"budget":1,"title":"找出一滴能带走的水珠","note":"水花穿过空格，会停在撞到的第一颗水珠。","review":{"focus":"观察同一行和同一列的满水珠。参考起点2行3列能让6颗珠依次爆开。","check":"最少1滴。2/6颗水珠可以作为最优首点（2行3列、5行3列）。","mistake":"误点示例。保持开局朝向，点1行5列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点2行3列（4级）。本次爆开2行3列、2行2列、5行3列、2行5列、5行2列、1行5列。清空。"]},"hints":[{"board":"0000404403000000000004400","left":1,"target":7,"gates":{}}]},
+    {"id":10,"chapter":0,"name":"一滴铺开","drops":[[5,3],[8,4],[9,4],[14,4],[24,4]],"gates":{},"budget":1,"title":"找出一滴能带走的水珠","note":"水花穿过空格，会停在撞到的第一颗水珠。","review":{"focus":"观察同一行和同一列的满水珠。参考起点2行4列能让5颗珠依次爆开。","check":"最少1滴。1/5颗水珠可以作为最优首点（2行4列）。","mistake":"误点示例。保持开局朝向，点2行5列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点2行4列（4级）。本次爆开2行4列、2行5列、3行5列、5行5列、2行1列。清空。"]},"hints":[{"board":"0000030044000040000000004","left":1,"target":8,"gates":{}}]},
+    {"id":11,"chapter":1,"name":"水花拐弯","drops":[[10,4],[22,4],[24,4]],"gates":{"12":0},"budget":1,"title":"只有 1 滴，怎么连起三颗？","note":"点黄闸免费换向，打开瞄准可试射看路线。","review":{"focus":"第1滴的关键水路从3行1列出发，经3行3列折向5行3列。","check":"最少1滴。3/3颗水珠可以作为最优首点（3行1列、5行3列、5行5列）。可行的首点与朝向组合有3种。参考解法使用全部1个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点3行1列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把3行3列拨成＼，再点3行1列（4级）。本次爆开3行1列、5行3列、5行5列。3行1列的水花经3行3列折向5行3列。清空。"]},"hints":[{"board":"0000000000400000000000404","left":1,"target":10,"gates":{"12":1}}]},
+    {"id":12,"chapter":1,"name":"辨认斜线","drops":[[8,4],[10,4],[12,4],[13,4],[17,4]],"gates":{"18":1},"budget":1,"title":"让水花走过一个拐角","note":"转闸后点水珠预览，比较不同朝向的出口。","review":{"focus":"第1滴的关键水路从3行4列出发，经4行4列折向4行3列。","check":"最少1滴。5/5颗水珠可以作为最优首点（2行4列、3行1列、3行3列、3行4列、4行3列）。可行的首点与朝向组合有10种。参考解法使用全部1个闸，转闸1次。","mistake":"容错练习。所有首点都能接出一条配额内的路线。","steps":["把4行4列拨成／，再点2行4列（4级）。本次爆开2行4列、3行4列、3行3列、4行3列、3行1列。3行4列的水花经4行4列折向4行3列。清空。"]},"hints":[{"board":"0000000040404400040000000","left":1,"target":8,"gates":{"18":0}}]},
+    {"id":13,"chapter":1,"name":"分岔之前","drops":[[4,4],[6,4],[20,4],[21,4]],"gates":{"1":1},"budget":1,"title":"让水花走过一个拐角","note":"转闸后点水珠预览，比较不同朝向的出口。","review":{"focus":"第1滴的关键水路从1行5列出发，经1行2列折向2行2列。","check":"最少1滴。4/4颗水珠可以作为最优首点（1行5列、2行2列、5行1列、5行2列）。可行的首点与朝向组合有4种。参考解法使用全部1个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点1行5列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把1行2列拨成／，再点1行5列（4级）。本次爆开1行5列、2行2列、5行2列、5行1列。1行5列的水花经1行2列折向2行2列。清空。"]},"hints":[{"board":"0000404000000000000044000","left":1,"target":4,"gates":{"1":0}}]},
+    {"id":14,"chapter":1,"name":"黄闸初试","drops":[[12,4],[14,4],[17,4],[20,4],[21,4]],"gates":{"15":1},"budget":1,"title":"让水花走过一个拐角","note":"转闸后点水珠预览，比较不同朝向的出口。","review":{"focus":"第1滴的关键水路从4行3列出发，经4行1列折向5行1列。","check":"最少1滴。5/5颗水珠可以作为最优首点（3行3列、3行5列、4行3列、5行1列、5行2列）。可行的首点与朝向组合有5种。参考解法使用全部1个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点3行3列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把4行1列拨成／，再点3行3列（4级）。本次爆开3行3列、4行3列、3行5列、5行1列、5行2列。4行3列的水花经4行1列折向5行1列。清空。"]},"hints":[{"board":"0000000000004040040044000","left":1,"target":12,"gates":{"15":0}}]},
+    {"id":15,"chapter":1,"name":"转角相遇","drops":[[3,4],[9,4],[19,4],[20,4],[22,4],[24,4]],"gates":{"18":0},"budget":1,"title":"让水花走过一个拐角","note":"转闸后点水珠预览，比较不同朝向的出口。","review":{"focus":"第1滴的关键水路从1行4列出发，经4行4列折向4行5列。","check":"最少1滴。6/6颗水珠可以作为最优首点（1行4列、2行5列、4行5列、5行1列、5行3列、5行5列）。可行的首点与朝向组合有6种。参考解法使用全部1个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点1行4列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把4行4列拨成＼，再点1行4列（4级）。本次爆开1行4列、4行5列、5行5列、2行5列、5行3列、5行1列。1行4列的水花经4行4列折向4行5列。清空。"]},"hints":[{"board":"0004000004000000000440404","left":1,"target":3,"gates":{"18":1}}]},
+    {"id":16,"chapter":1,"name":"折返一程","drops":[[0,4],[2,4],[7,4],[12,4],[17,4],[24,4]],"gates":{"14":0},"budget":1,"title":"让水花走过一个拐角","note":"转闸后点水珠预览，比较不同朝向的出口。","review":{"focus":"第1滴的关键水路从3行3列出发，经3行5列折向5行5列。","check":"最少1滴。6/6颗水珠可以作为最优首点（1行1列、1行3列、2行3列、3行3列、4行3列、5行5列）。可行的首点与朝向组合有6种。参考解法使用全部1个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点1行1列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把3行5列拨成＼，再点1行1列（4级）。本次爆开1行1列、1行3列、2行3列、3行3列、4行3列、5行5列。3行3列的水花经3行5列折向5行5列。清空。"]},"hints":[{"board":"4040000400004000040000004","left":1,"target":0,"gates":{"14":1}}]},
+    {"id":17,"chapter":1,"name":"拐角接力","drops":[[0,4],[2,4],[5,4],[9,4],[11,4],[12,4]],"gates":{"1":0},"budget":1,"title":"让水花走过一个拐角","note":"转闸后点水珠预览，比较不同朝向的出口。","review":{"focus":"第1滴的关键水路从1行1列出发，经1行2列折向3行2列。","check":"最少1滴。6/6颗水珠可以作为最优首点（1行1列、1行3列、2行1列、2行5列、3行2列、3行3列）。可行的首点与朝向组合有6种。参考解法使用全部1个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点1行1列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把1行2列拨成＼，再点1行1列（4级）。本次爆开1行1列、2行1列、3行2列、3行3列、2行5列、1行3列。1行1列的水花经1行2列折向3行2列。清空。"]},"hints":[{"board":"4040040004044000000000000","left":1,"target":0,"gates":{"1":1}}]},
+    {"id":18,"chapter":1,"name":"顺水转身","drops":[[1,4],[2,3],[21,4]],"gates":{"22":1},"budget":1,"title":"让水花走过一个拐角","note":"转闸后点水珠预览，比较不同朝向的出口。","review":{"focus":"第1滴的关键水路从5行2列出发，经5行3列折向1行3列。","check":"最少1滴。2/3颗水珠可以作为最优首点（1行2列、5行2列）。可行的首点与朝向组合有2种。参考解法使用全部1个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点1行2列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把5行3列拨成／，再点1行2列（4级）。本次爆开1行2列、5行2列、1行3列。5行2列的水花经5行3列折向1行3列。清空。"]},"hints":[{"board":"0430000000000000000004000","left":1,"target":1,"gates":{"22":0}}]},
+    {"id":19,"chapter":1,"name":"闸后追珠","drops":[[6,4],[8,4],[9,3],[21,4]],"gates":{"23":1},"budget":1,"title":"让水花走过一个拐角","note":"转闸后点水珠预览，比较不同朝向的出口。","review":{"focus":"第1滴的关键水路从2行4列出发，经5行4列折向5行2列。","check":"最少1滴。1/4颗水珠可以作为最优首点（2行4列）。可行的首点与朝向组合有2种。参考解法使用全部1个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点2行2列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把5行4列拨成／，再点2行4列（4级）。本次爆开2行4列、2行2列、5行2列、2行5列。2行4列的水花经5行4列折向5行2列。清空。"]},"hints":[{"board":"0000004043000000000004000","left":1,"target":8,"gates":{"23":0}}]},
+    {"id":20,"chapter":1,"name":"一滴跨线","drops":[[13,4],[15,4],[20,3],[22,4],[23,4]],"gates":{"18":1},"budget":1,"title":"让水花走过一个拐角","note":"转闸后点水珠预览，比较不同朝向的出口。","review":{"focus":"第1滴的关键水路从4行1列出发，经4行4列折向3行4列。","check":"最少1滴。1/5颗水珠可以作为最优首点（5行3列）。可行的首点与朝向组合有1种。参考解法使用全部1个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点5行3列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把4行4列拨成／，再点5行3列（4级）。本次爆开5行3列、5行4列、5行1列、4行1列、3行4列。4行1列的水花经4行4列折向3行4列。清空。"]},"hints":[{"board":"0000000000000404000030440","left":1,"target":22,"gates":{"18":0}}]},
+    {"id":21,"chapter":2,"name":"两段回流","drops":[[1,3],[2,3],[9,4],[10,3],[11,4],[14,4]],"gates":{"12":1},"budget":2,"title":"先补满水珠，再改变水路","note":"试着用两轮爆开的水花清空棋盘。","review":{"focus":"第1滴的关键水路从3行5列出发，经3行3列折向1行3列。参考解法在第2滴前会重新拨动3行3列。","check":"最少2滴。2/6颗水珠可以作为最优首点（2行5列、3行5列）。可行的首点与朝向组合有2种。参考解法使用全部1个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点3行2列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点2行5列（4级）。本次爆开2行5列、3行5列。1行3列升至4级。3行5列的水花经3行3列折向1行3列。余4颗。","把3行3列拨成／，再点3行2列（4级）。本次爆开3行2列、1行3列、1行2列、3行1列。3行2列的水花经3行3列折向1行3列。清空。"]},"hints":[{"board":"0330000004340040000000000","left":2,"target":9,"gates":{"12":1}},{"board":"0340000000340000000000000","left":1,"target":11,"gates":{"12":0}}]},
+    {"id":22,"chapter":2,"name":"先蓄后发","drops":[[1,4],[2,4],[7,4],[8,4],[10,4],[16,4],[23,3],[24,4]],"gates":{"14":0},"budget":2,"title":"第一滴用来补水还是起爆？","note":"先想好第二滴要用在哪里。","review":{"focus":"第1滴的关键水路从3行1列出发，经3行5列折向5行5列。","check":"最少2滴。8/8颗水珠可以作为最优首点（1行2列、1行3列、2行3列、2行4列、3行1列、4行2列、5行4列、5行5列）。可行的首点与朝向组合有14种。参考解法使用全部1个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点3行1列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把3行5列拨成＼，再点3行1列（4级）。本次爆开3行1列、5行5列。5行4列升至4级。3行1列的水花经3行5列折向5行5列。余6颗。","点1行2列（4级）。本次爆开1行2列、1行3列、2行3列、4行2列、2行4列、5行4列。清空。"]},"hints":[{"board":"0440000440400000400000034","left":2,"target":10,"gates":{"14":1}},{"board":"0440000440000000400000040","left":1,"target":1,"gates":{"14":1}}]},
+    {"id":23,"chapter":2,"name":"等它满水","drops":[[0,4],[2,4],[3,4],[5,3],[11,4],[18,4],[23,4]],"gates":{"16":0},"budget":2,"title":"第一滴用来补水还是起爆？","note":"先想好第二滴要用在哪里。","review":{"focus":"第1滴的关键水路从4行4列出发，经4行2列折向3行2列。","check":"最少2滴。7/7颗水珠可以作为最优首点（1行1列、1行3列、1行4列、2行1列、3行2列、4行4列、5行4列）。可行的首点与朝向组合有8种。参考解法使用全部1个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点1行1列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把4行2列拨成＼，再点1行1列（4级）。本次爆开1行1列、1行3列、1行4列、4行4列、5行4列、3行2列。2行1列升至4级。4行4列的水花经4行2列折向3行2列。余1颗。","点2行1列（4级）。本次爆开2行1列。清空。"]},"hints":[{"board":"4044030000040000004000040","left":2,"target":0,"gates":{"16":1}},{"board":"0000040000000000000000000","left":1,"target":5,"gates":{"16":1}}]},
+    {"id":24,"chapter":2,"name":"留一个起点","drops":[[6,4],[8,3],[17,4],[23,4],[24,4]],"gates":{"9":0},"budget":2,"title":"第一滴用来补水还是起爆？","note":"先想好第二滴要用在哪里。","review":{"focus":"第1滴的关键水路从5行5列出发，经2行5列折向2行4列。","check":"最少2滴。3/5颗水珠可以作为最优首点（4行3列、5行4列、5行5列）。可行的首点与朝向组合有4种。参考解法使用全部1个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点5行4列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把2行5列拨成＼，再点5行4列（4级）。本次爆开5行4列、5行5列、2行4列、2行2列。5行5列的水花经2行5列折向2行4列。余1颗。","点4行3列（4级）。本次爆开4行3列。清空。"]},"hints":[{"board":"0000004030000000040000044","left":2,"target":23,"gates":{"9":1}},{"board":"0000000000000000040000000","left":1,"target":17,"gates":{"9":1}}]},
+    {"id":25,"chapter":2,"name":"转回原路","drops":[[0,4],[6,4],[8,4],[12,3],[13,3],[20,4]],"gates":{"3":0},"budget":2,"title":"第一滴用来补水还是起爆？","note":"先想好第二滴要用在哪里。","review":{"focus":"第1滴的关键水路从2行4列出发，经1行4列折向1行1列。","check":"最少2滴。3/6颗水珠可以作为最优首点（2行2列、2行4列、3行3列）。可行的首点与朝向组合有4种。参考解法使用全部1个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点2行2列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把1行4列拨成＼，再点2行2列（4级）。本次爆开2行2列、2行4列、1行1列、5行1列、3行4列。3行3列升至4级。2行4列的水花经1行4列折向1行1列。余1颗。","点3行3列（4级）。本次爆开3行3列。清空。"]},"hints":[{"board":"4000004040003300000040000","left":2,"target":6,"gates":{"3":1}},{"board":"0000000000004000000000000","left":1,"target":12,"gates":{"3":1}}]},
+    {"id":26,"chapter":2,"name":"两轮接火","drops":[[1,4],[3,2],[4,3],[8,4],[13,4],[15,3],[19,4],[23,4]],"gates":{"18":1},"budget":2,"title":"第一滴用来补水还是起爆？","note":"先想好第二滴要用在哪里。","review":{"focus":"第1滴的关键水路从3行4列出发，经4行4列折向4行1列。","check":"最少2滴。5/8颗水珠可以作为最优首点（1行4列、2行4列、3行4列、4行1列、5行4列）。可行的首点与朝向组合有7种。参考解法使用全部1个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点3行4列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把4行4列拨成／，再点3行4列（4级）。本次爆开3行4列、2行4列、4行1列。1行4列升至4级。3行4列的水花经4行4列折向4行1列。余5颗。","点1行4列（4级）。本次爆开1行4列、1行2列、1行5列、4行5列、5行4列。4行5列的水花经4行4列折向5行4列。清空。"]},"hints":[{"board":"0402300040000403000400040","left":2,"target":13,"gates":{"18":0}},{"board":"0404300000000000000400040","left":1,"target":3,"gates":{"18":0}}]},
+    {"id":27,"chapter":2,"name":"半满的珠","drops":[[4,4],[6,4],[10,4],[11,3],[13,3],[16,4],[17,3],[19,4]],"gates":{"2":1},"budget":2,"title":"第一滴用来补水还是起爆？","note":"先想好第二滴要用在哪里。","review":{"focus":"第1滴的关键水路从1行5列出发，经1行3列折向4行3列。","check":"最少2滴。4/8颗水珠可以作为最优首点（1行5列、2行2列、3行2列、4行5列）。可行的首点与朝向组合有6种。参考解法使用全部1个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点1行5列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把1行3列拨成／，再点1行5列（4级）。本次爆开1行5列、4行5列、4行3列、4行2列。3行2列升至4级。1行5列的水花经1行3列折向4行3列。余4颗。","点2行2列（4级）。本次爆开2行2列、3行2列、3行1列、3行4列。清空。"]},"hints":[{"board":"0000404000430300430400000","left":2,"target":4,"gates":{"2":0}},{"board":"0000004000440300000000000","left":1,"target":6,"gates":{"2":0}}]},
+    {"id":28,"chapter":2,"name":"空出水路","drops":[[0,3],[4,4],[7,3],[8,4],[14,4],[22,4],[24,4]],"gates":{"2":0},"budget":2,"title":"第一滴用来补水还是起爆？","note":"先想好第二滴要用在哪里。","review":{"focus":"第2滴的关键水路从2行3列出发，经1行3列折向1行1列。参考解法在第2滴前会重新拨动1行3列。","check":"最少2滴。2/7颗水珠可以作为最优首点（2行3列、2行4列）。可行的首点与朝向组合有4种。参考解法使用全部1个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点1行5列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点2行4列（4级）。本次爆开2行4列。2行3列升至4级。余6颗。","把1行3列拨成＼，再点2行3列（4级）。本次爆开2行3列、5行3列、5行5列、3行5列、1行1列、1行5列。2行3列的水花经1行3列折向1行1列。清空。"]},"hints":[{"board":"3000400340000040000000404","left":2,"target":8,"gates":{"2":0}},{"board":"3000400400000040000000404","left":1,"target":7,"gates":{"2":1}}]},
+    {"id":29,"chapter":2,"name":"错开两轮","drops":[[0,4],[4,3],[14,4],[15,4],[16,3],[17,4],[18,4],[24,3]],"gates":{"1":1},"budget":2,"title":"第一滴用来补水还是起爆？","note":"先想好第二滴要用在哪里。","review":{"focus":"第1滴的关键水路从4行2列出发，经1行2列折向1行5列。","check":"最少2滴。2/8颗水珠可以作为最优首点（3行5列、4行3列）。可行的首点与朝向组合有3种。参考解法使用全部1个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点4行3列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把1行2列拨成／，再点4行3列（4级）。本次爆开4行3列、4行4列、4行2列、4行1列、1行1列。1行5列升至4级。4行2列的水花经1行2列折向1行5列。余3颗。","点3行5列（4级）。本次爆开3行5列、1行5列、5行5列。清空。"]},"hints":[{"board":"4000300000000044344000003","left":2,"target":17,"gates":{"1":0}},{"board":"0000400000000040000000003","left":1,"target":14,"gates":{"1":0}}]},
+    {"id":30,"chapter":2,"name":"最后一下","drops":[[4,3],[6,4],[7,4],[11,3],[12,3],[13,4],[19,4]],"gates":{"14":0},"budget":2,"title":"第一滴用来补水还是起爆？","note":"先想好第二滴要用在哪里。","review":{"focus":"第1滴的关键水路从4行5列出发，经3行5列折向3行4列。参考解法在第2滴前会重新拨动3行5列。","check":"最少2滴。1/7颗水珠可以作为最优首点（4行5列）。可行的首点与朝向组合有1种。参考解法使用全部1个闸，转闸2次。","mistake":"误点示例。保持开局朝向，点4行5列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把3行5列拨成＼，再点4行5列（4级）。本次爆开4行5列、3行4列。3行3列升至4级。4行5列的水花经3行5列折向3行4列。余5颗。","把3行5列拨成／，再点2行2列（4级）。本次爆开2行2列、2行3列、3行3列、3行2列、1行5列。3行3列的水花经3行5列折向1行5列。清空。"]},"hints":[{"board":"0000304400033400000400000","left":2,"target":19,"gates":{"14":1}},{"board":"0000304400034000000000000","left":1,"target":6,"gates":{"14":0}}]},
+    {"id":31,"chapter":3,"name":"双闸相望","drops":[[3,4],[13,3],[14,4],[16,4],[18,4],[20,4]],"gates":{"15":1,"21":1},"budget":2,"title":"两扇闸怎样接起来？","note":"瞄准后转任意一个闸，虚线会按新朝向更新。","review":{"focus":"第1滴的关键水路从4行2列出发，经5行2列折向5行1列。","check":"最少2滴。6/6颗水珠可以作为最优首点（1行4列、3行4列、3行5列、4行2列、4行4列、5行1列）。可行的首点与朝向组合有21种。参考解法使用全部2个闸，转闸2次。","mistake":"误点示例。保持开局朝向，点4行2列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把4行1列拨成／，5行2列拨成／，再点4行2列（4级）。本次爆开4行2列、4行4列、5行1列。3行4列升至4级。4行2列的水花经5行2列折向5行1列。余3颗。","点1行4列（4级）。本次爆开1行4列、3行4列、3行5列。清空。"]},"hints":[{"board":"0004000000000340404040000","left":2,"target":16,"gates":{"15":0,"21":0}},{"board":"0004000000000440000000000","left":1,"target":3,"gates":{"15":0,"21":0}}]},
+    {"id":32,"chapter":3,"name":"隔段传水","drops":[[0,3],[5,4],[8,3],[11,4],[16,4],[21,4],[23,4],[24,4]],"gates":{"1":0,"6":1},"budget":2,"title":"两扇闸怎样接起来？","note":"瞄准后转任意一个闸，虚线会按新朝向更新。","review":{"focus":"第1滴的关键水路从2行1列出发，经2行2列、1行2列折向1行1列。","check":"最少2滴。8/8颗水珠可以作为最优首点（1行1列、2行1列、2行4列、3行2列、4行2列、5行2列、5行4列、5行5列）。可行的首点与朝向组合有31种。参考解法使用全部2个闸，转闸2次。","mistake":"误点示例。先将2行2列拨为／，再点2行1列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把1行2列拨成＼，2行2列拨成／，再点2行1列（4级）。本次爆开2行1列、1行1列。2行1列的水花经2行2列、1行2列折向1行1列。余6颗。","点3行2列（4级）。本次爆开3行2列、4行2列、5行2列、5行4列、2行4列、5行5列。3行2列的水花经2行2列折向2行4列。清空。"]},"hints":[{"board":"3000040030040000400004044","left":2,"target":5,"gates":{"1":1,"6":0}},{"board":"0000000030040000400004044","left":1,"target":11,"gates":{"1":1,"6":0}}]},
+    {"id":33,"chapter":3,"name":"远端一点","drops":[[2,4],[3,4],[10,4],[13,4],[20,3],[21,4],[23,3]],"gates":{"15":0,"18":1},"budget":2,"title":"两扇闸怎样接起来？","note":"瞄准后转任意一个闸，虚线会按新朝向更新。","review":{"focus":"第1滴的关键水路从3行4列出发，经4行4列、4行1列折向5行1列。","check":"最少2滴。7/7颗水珠可以作为最优首点（1行3列、1行4列、3行1列、3行4列、5行1列、5行2列、5行4列）。可行的首点与朝向组合有20种。参考解法使用全部2个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点3行1列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把4行4列拨成／，再点3行1列（4级）。本次爆开3行1列、3行4列、1行4列、1行3列、5行1列、5行2列。5行4列升至4级。3行4列的水花经4行4列、4行1列折向5行1列。余1颗。","点5行4列（4级）。本次爆开5行4列。清空。"]},"hints":[{"board":"0044000000400400000034030","left":2,"target":10,"gates":{"15":0,"18":0}},{"board":"0000000000000000000000040","left":1,"target":23,"gates":{"15":0,"18":0}}]},
+    {"id":34,"chapter":3,"name":"错开的出口","drops":[[3,4],[5,3],[11,4],[15,3],[16,3],[18,4],[20,4]],"gates":{"1":0,"21":1},"budget":2,"title":"两扇闸怎样接起来？","note":"瞄准后转任意一个闸，虚线会按新朝向更新。","review":{"focus":"第1滴的关键水路从1行4列出发，经1行2列折向3行2列。","check":"最少2滴。6/7颗水珠可以作为最优首点（1行4列、2行1列、3行2列、4行1列、4行2列、4行4列）。可行的首点与朝向组合有20种。参考解法使用全部2个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点5行1列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把5行2列拨成／，再点1行4列（4级）。本次爆开1行4列、4行4列、3行2列、4行2列、5行1列、4行1列。2行1列升至4级。1行4列的水花经1行2列折向3行2列。余1颗。","点2行1列（4级）。本次爆开2行1列。清空。"]},"hints":[{"board":"0004030000040003304040000","left":2,"target":3,"gates":{"1":0,"21":0}},{"board":"0000040000000000000000000","left":1,"target":5,"gates":{"1":0,"21":0}}]},
+    {"id":35,"chapter":3,"name":"两侧相接","drops":[[1,4],[3,4],[5,4],[7,4],[14,3],[18,4],[21,4],[24,3]],"gates":{"2":1,"12":0},"budget":2,"title":"两扇闸怎样接起来？","note":"瞄准后转任意一个闸，虚线会按新朝向更新。","review":{"focus":"第1滴的关键水路从1行2列出发，经1行3列、3行3列折向3行5列。","check":"最少2滴。7/8颗水珠可以作为最优首点（1行2列、1行4列、2行1列、2行3列、4行4列、5行2列、5行5列）。可行的首点与朝向组合有20种。参考解法使用全部2个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点2行1列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把3行3列拨成＼，再点2行1列（4级）。本次爆开2行1列、2行3列、1行2列、5行2列、3行5列、5行5列。1行2列的水花经1行3列、3行3列折向3行5列。余2颗。","点1行4列（4级）。本次爆开1行4列、4行4列。清空。"]},"hints":[{"board":"0404040400000030004004003","left":2,"target":5,"gates":{"2":1,"12":1}},{"board":"0004000000000000004000000","left":1,"target":3,"gates":{"2":1,"12":1}}]},
+    {"id":36,"chapter":3,"name":"穿过第二闸","drops":[[0,4],[2,4],[6,4],[11,4],[17,3],[19,4]],"gates":{"3":0,"8":1},"budget":2,"title":"两扇闸怎样接起来？","note":"瞄准后转任意一个闸，虚线会按新朝向更新。","review":{"focus":"第1滴的关键水路从1行3列出发，经1行4列、2行4列折向2行2列。","check":"最少2滴。6/6颗水珠可以作为最优首点（1行1列、1行3列、2行2列、3行2列、4行3列、4行5列）。可行的首点与朝向组合有12种。参考解法使用全部2个闸，转闸2次。","mistake":"误点示例。保持开局朝向，点1行1列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把1行4列拨成＼，2行4列拨成／，再点1行1列（4级）。本次爆开1行1列、1行3列、2行2列、3行2列。4行3列升至4级。1行3列的水花经1行4列、2行4列折向2行2列。余2颗。","点4行3列（4级）。本次爆开4行3列、4行5列。清空。"]},"hints":[{"board":"4040004000040000030400000","left":2,"target":0,"gates":{"3":1,"8":0}},{"board":"0000000000000000040400000","left":1,"target":17,"gates":{"3":1,"8":0}}]},
+    {"id":37,"chapter":3,"name":"对角回送","drops":[[0,4],[1,3],[7,4],[9,3],[14,4],[17,4],[18,4]],"gates":{"13":0,"15":0},"budget":2,"title":"两扇闸怎样接起来？","note":"瞄准后转任意一个闸，虚线会按新朝向更新。","review":{"focus":"第1滴的关键水路从1行1列出发，经4行1列折向4行3列。","check":"最少2滴。6/7颗水珠可以作为最优首点（1行1列、1行2列、2行3列、3行5列、4行3列、4行4列）。可行的首点与朝向组合有9种。参考解法使用全部2个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点1行1列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把4行1列拨成＼，再点1行1列（4级）。本次爆开1行1列、4行3列、4行4列、2行3列、3行5列、2行5列。1行2列升至4级。1行1列的水花经4行1列折向4行3列。余1颗。","点1行2列（4级）。本次爆开1行2列。清空。"]},"hints":[{"board":"4300000403000040044000000","left":2,"target":0,"gates":{"13":0,"15":1}},{"board":"0400000000000000000000000","left":1,"target":1,"gates":{"13":0,"15":1}}]},
+    {"id":38,"chapter":3,"name":"牵动远岸","drops":[[0,4],[1,4],[9,4],[18,4],[19,4],[22,3],[24,4]],"gates":{"5":0,"8":0},"budget":2,"title":"两扇闸怎样接起来？","note":"瞄准后转任意一个闸，虚线会按新朝向更新。","review":{"focus":"第1滴的关键水路从1行1列出发，经2行1列、2行4列折向4行4列。","check":"最少2滴。7/7颗水珠可以作为最优首点（1行1列、1行2列、2行5列、4行4列、4行5列、5行3列、5行5列）。可行的首点与朝向组合有10种。参考解法使用全部2个闸，转闸2次。","mistake":"误点示例。保持开局朝向，点1行1列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把2行1列拨成＼，2行4列拨成＼，再点1行1列（4级）。本次爆开1行1列、1行2列、4行4列、4行5列、5行5列、2行5列。5行3列升至4级。1行1列的水花经2行1列、2行4列折向4行4列。余1颗。","点5行3列（4级）。本次爆开5行3列。清空。"]},"hints":[{"board":"4400000004000000004400304","left":2,"target":0,"gates":{"5":1,"8":1}},{"board":"0000000000000000000000400","left":1,"target":22,"gates":{"5":1,"8":1}}]},
+    {"id":39,"chapter":3,"name":"折过两处","drops":[[3,2],[7,4],[8,3],[10,4],[14,4],[20,4],[23,4]],"gates":{"9":0,"22":0},"budget":2,"title":"两扇闸怎样接起来？","note":"瞄准后转任意一个闸，虚线会按新朝向更新。","review":{"focus":"第1滴的关键水路从2行3列出发，经5行3列折向5行1列。","check":"最少2滴。5/7颗水珠可以作为最优首点（1行4列、2行3列、3行1列、3行5列、5行1列）。可行的首点与朝向组合有8种。参考解法使用全部2个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点2行3列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把2行5列拨成＼，再点2行3列（4级）。本次爆开2行3列、5行1列、3行1列、3行5列、2行4列、5行4列。1行4列升至4级。2行3列的水花经5行3列折向5行1列。余1颗。","点1行4列（4级）。本次爆开1行4列。清空。"]},"hints":[{"board":"0002000430400040000040040","left":2,"target":7,"gates":{"9":1,"22":0}},{"board":"0004000000000000000000000","left":1,"target":3,"gates":{"9":1,"22":0}}]},
+    {"id":40,"chapter":3,"name":"双闸收尾","drops":[[0,4],[3,4],[15,4],[17,3],[20,4],[21,3],[22,3],[24,4]],"gates":{"10":1,"13":0},"budget":2,"title":"两扇闸怎样接起来？","note":"瞄准后转任意一个闸，虚线会按新朝向更新。","review":{"focus":"给5行2列补水是解法的一环，目的是让它进入后续连锁。第2滴的关键水路从4行1列出发，经3行1列、3行4列折向1行4列。参考解法在第2滴前会重新拨动3行1列。","check":"最少2滴。2/8颗水珠可以作为最优首点（5行2列、5行3列）。可行的首点与朝向组合有8种。参考解法使用全部2个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点1行1列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点5行2列（3级）。5行2列升至4级。余8颗。","把3行1列拨成／，再点5行2列（4级）。本次爆开5行2列、5行1列、4行1列、5行3列、4行3列、5行5列、1行4列、1行1列。4行1列的水花经3行1列、3行4列折向1行4列。清空。"]},"hints":[{"board":"4004000000000004030043304","left":2,"target":21,"gates":{"10":1,"13":0}},{"board":"4004000000000004030044304","left":1,"target":21,"gates":{"10":0,"13":0}}]},
+    {"id":41,"chapter":4,"name":"中盘重排","drops":[[2,3],[6,3],[14,4],[17,4],[18,4],[20,4],[22,3],[24,3]],"gates":{"1":1,"10":0},"budget":3,"title":"给下一轮留一个起点","note":"一轮连锁结束后，再检查待清的水珠和出口。","review":{"focus":"第1滴的关键水路从3行5列出发，经3行1列折向5行1列。参考解法在第2滴前会重新拨动1行2列。","check":"最少3滴。7/8颗水珠可以作为最优首点（1行3列、2行2列、3行5列、4行3列、4行4列、5行1列、5行3列）。可行的首点与朝向组合有24种。参考解法使用全部2个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点5行5列（3级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点3行5列（4级）。本次爆开3行5列、5行1列。5行3列升至4级、5行5列升至4级。3行5列的水花经3行1列折向5行1列。余6颗。","把1行2列拨成／，再点4行3列（4级）。本次爆开4行3列、4行4列、5行3列、5行5列、1行3列。2行2列升至4级。1行3列的水花经1行2列折向2行2列。余1颗。","点2行2列（4级）。本次爆开2行2列。清空。"]},"hints":[{"board":"0030003000000040044040303","left":3,"target":14,"gates":{"1":1,"10":0}},{"board":"0030003000000000044000404","left":2,"target":17,"gates":{"1":0,"10":0}},{"board":"0000004000000000000000000","left":1,"target":6,"gates":{"1":0,"10":0}}]},
+    {"id":42,"chapter":4,"name":"下游留水","drops":[[5,4],[7,4],[14,4],[16,4],[20,3],[21,2]],"gates":{"10":1,"11":0},"budget":3,"title":"给下一轮留一个起点","note":"一轮连锁结束后，再检查待清的水珠和出口。","review":{"focus":"第1滴的关键水路从2行1列出发，经3行1列、3行2列折向4行2列。参考解法在第2滴前会重新拨动3行2列。","check":"最少3滴。5/6颗水珠可以作为最优首点（2行1列、2行3列、3行5列、4行2列、5行1列）。可行的首点与朝向组合有20种。参考解法使用全部2个闸，转闸4次。","mistake":"误点示例。保持开局朝向，点5行2列（2级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把3行2列拨成＼，再点2行1列（4级）。本次爆开2行1列、2行3列、4行2列。5行2列升至3级。2行1列的水花经3行1列、3行2列折向4行2列。余3颗。","把3行2列拨成／，再点3行5列（4级）。本次爆开3行5列。5行2列升至4级。3行5列的水花经3行2列折向5行2列。余2颗。","把3行1列拨成／，3行2列拨成＼，再点5行2列（4级）。本次爆开5行2列、5行1列。5行2列的水花经3行2列、3行1列折向5行1列。清空。"]},"hints":[{"board":"0000040400000040400032000","left":3,"target":5,"gates":{"10":1,"11":1}},{"board":"0000000000000040000033000","left":2,"target":14,"gates":{"10":1,"11":0}},{"board":"0000000000000000000034000","left":1,"target":21,"gates":{"10":0,"11":1}}]},
+    {"id":43,"chapter":4,"name":"转闸再发","drops":[[2,3],[4,3],[9,4],[11,3],[13,3],[17,4],[19,3],[21,4]],"gates":{"5":1,"10":0},"budget":3,"title":"给下一轮留一个起点","note":"一轮连锁结束后，再检查待清的水珠和出口。","review":{"focus":"第3滴的关键水路从3行2列出发，经3行1列、2行1列折向2行5列。参考解法在第3滴前会重新拨动2行1列、3行1列。","check":"最少3滴。5/8颗水珠可以作为最优首点（1行5列、3行2列、4行3列、4行5列、5行2列）。可行的首点与朝向组合有20种。参考解法使用全部2个闸，转闸2次。","mistake":"误点示例。保持开局朝向，点2行5列（4级）。此后即使改走最省路线，也至少差2滴，需要重开。","steps":["点4行3列（4级）。本次爆开4行3列。1行3列升至4级、4行5列升至4级。余7颗。","点5行2列（4级）。本次爆开5行2列。3行2列升至4级。余6颗。","把2行1列拨成／，3行1列拨成＼，再点3行2列（4级）。本次爆开3行2列、2行5列、4行5列、1行5列、1行3列、3行4列。3行2列的水花经3行1列、2行1列折向2行5列。清空。"]},"hints":[{"board":"0030300004030300040304000","left":3,"target":17,"gates":{"5":1,"10":0}},{"board":"0040300004030300000404000","left":2,"target":21,"gates":{"5":1,"10":0}},{"board":"0040300004040300000400000","left":1,"target":11,"gates":{"5":0,"10":1}}]},
+    {"id":44,"chapter":4,"name":"先清一线","drops":[[3,4],[4,4],[7,3],[9,3],[14,3],[15,4]],"gates":{"8":0,"12":0},"budget":3,"title":"给下一轮留一个起点","note":"一轮连锁结束后，再检查待清的水珠和出口。","review":{"focus":"给2行5列补水是解法的一环，目的是让它进入后续连锁。第3滴的关键水路从1行4列出发，经2行4列折向2行3列。参考解法在第3滴前会重新拨动3行3列。","check":"最少3滴。2/6颗水珠可以作为最优首点（2行5列、4行1列）。可行的首点与朝向组合有8种。参考解法使用全部2个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点1行4列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点4行1列（4级）。本次爆开4行1列。余5颗。","点2行5列（3级）。2行5列升至4级。余5颗。","把3行3列拨成＼，再点2行5列（4级）。本次爆开2行5列、1行5列、1行4列、3行5列、2行3列。1行4列的水花经2行4列折向2行3列。清空。"]},"hints":[{"board":"0004400303000034000000000","left":3,"target":15,"gates":{"8":0,"12":0}},{"board":"0004400303000030000000000","left":2,"target":9,"gates":{"8":0,"12":0}},{"board":"0004400304000030000000000","left":1,"target":9,"gates":{"8":0,"12":1}}]},
+    {"id":45,"chapter":4,"name":"绕开满珠","drops":[[7,3],[9,3],[14,3],[16,4],[23,4],[24,4]],"gates":{"11":0,"13":0},"budget":3,"title":"给下一轮留一个起点","note":"一轮连锁结束后，再检查待清的水珠和出口。","review":{"focus":"给2行3列补水是解法的一环，目的是让它进入后续连锁。第3滴的关键水路从5行4列出发，经3行4列、3行2列折向4行2列。参考解法在第3滴前会重新拨动3行4列。","check":"最少3滴。2/6颗水珠可以作为最优首点（2行3列、3行5列）。可行的首点与朝向组合有8种。参考解法使用全部2个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点4行2列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点2行3列（3级）。2行3列升至4级。余6颗。","点3行5列（3级）。3行5列升至4级。余6颗。","把3行4列拨成＼，再点3行5列（4级）。本次爆开3行5列、5行5列、5行4列、2行5列、2行3列、4行2列。5行4列的水花经3行4列、3行2列折向4行2列。清空。"]},"hints":[{"board":"0000000303000030400000044","left":3,"target":7,"gates":{"11":0,"13":0}},{"board":"0000000403000030400000044","left":2,"target":14,"gates":{"11":0,"13":0}},{"board":"0000000403000040400000044","left":1,"target":14,"gates":{"11":0,"13":1}}]},
+    {"id":46,"chapter":4,"name":"等水路打开","drops":[[2,2],[3,4],[5,3],[6,4],[10,4],[12,4],[13,4],[19,3],[22,3]],"gates":{"8":0,"9":0},"budget":3,"title":"给下一轮留一个起点","note":"一轮连锁结束后，再检查待清的水珠和出口。","review":{"focus":"第1滴的关键水路从3行4列出发，经2行4列、2行5列折向4行5列。","check":"最少3滴。4/9颗水珠可以作为最优首点（1行3列、2行2列、4行5列、5行3列）。可行的首点与朝向组合有13种。参考解法使用全部2个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点2行2列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把2行5列拨成＼，再点2行2列（4级）。本次爆开2行2列、1行4列、2行1列、3行1列、3行3列、3行4列。1行3列升至4级、4行5列升至4级、5行3列升至4级。3行4列的水花经2行4列、2行5列折向4行5列。余3颗。","点1行3列（4级）。本次爆开1行3列、5行3列。余1颗。","点4行5列（4级）。本次爆开4行5列。清空。"]},"hints":[{"board":"0024034000404400000300300","left":3,"target":6,"gates":{"8":0,"9":1}},{"board":"0040000000000000000400400","left":2,"target":2,"gates":{"8":0,"9":1}},{"board":"0000000000000000000400000","left":1,"target":19,"gates":{"8":0,"9":1}}]},
+    {"id":47,"chapter":4,"name":"拨回旧路","drops":[[9,4],[11,4],[18,3],[20,4],[22,3],[24,4]],"gates":{"5":0,"15":0},"budget":3,"title":"给下一轮留一个起点","note":"一轮连锁结束后，再检查待清的水珠和出口。","review":{"focus":"第1滴的关键水路从2行5列出发，经2行1列、4行1列折向4行4列。参考解法在第2滴前会重新拨动4行1列。","check":"最少3滴。4/6颗水珠可以作为最优首点（2行5列、3行2列、5行1列、5行5列）。可行的首点与朝向组合有8种。参考解法使用全部2个闸，转闸2次。","mistake":"误点示例。保持开局朝向，点2行5列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把4行1列拨成＼，再点2行5列（4级）。本次爆开2行5列、5行5列。4行4列升至4级、5行3列升至4级。2行5列的水花经2行1列、4行1列折向4行4列。余4颗。","把4行1列拨成／，再点4行4列（4级）。本次爆开4行4列、5行1列、5行3列。4行4列的水花经4行1列折向5行1列。余1颗。","点3行2列（4级）。本次爆开3行2列。清空。"]},"hints":[{"board":"0000000004040000003040304","left":3,"target":9,"gates":{"5":0,"15":1}},{"board":"0000000000040000004040400","left":2,"target":18,"gates":{"5":0,"15":0}},{"board":"0000000000040000000000000","left":1,"target":11,"gates":{"5":0,"15":0}}]},
+    {"id":48,"chapter":4,"name":"二次蓄水","drops":[[2,3],[4,4],[5,4],[9,4],[10,4],[15,3],[20,3],[23,4]],"gates":{"6":1,"21":1},"budget":3,"title":"给下一轮留一个起点","note":"一轮连锁结束后，再检查待清的水珠和出口。","review":{"focus":"给1行3列补水是解法的一环，目的是让它进入后续连锁。第1滴的关键水路从2行1列出发，经2行2列、5行2列折向5行4列。参考解法在第3滴前会重新拨动2行2列、5行2列。","check":"最少3滴。5/8颗水珠可以作为最优首点（1行3列、1行5列、2行5列、3行1列、5行4列）。可行的首点与朝向组合有11种。参考解法使用全部2个闸，转闸2次。","mistake":"误点示例。保持开局朝向，点1行5列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点3行1列（4级）。本次爆开3行1列、2行1列、4行1列、5行4列。5行1列升至4级。2行1列的水花经2行2列、5行2列折向5行4列。余4颗。","点1行3列（3级）。1行3列升至4级。余4颗。","把2行2列拨成／，5行2列拨成／，再点1行3列（4级）。本次爆开1行3列、1行5列、2行5列、5行1列。2行5列的水花经2行2列、5行2列折向5行1列。清空。"]},"hints":[{"board":"0030440004400003000030040","left":3,"target":10,"gates":{"6":1,"21":1}},{"board":"0030400004000000000040000","left":2,"target":2,"gates":{"6":1,"21":1}},{"board":"0040400004000000000040000","left":1,"target":2,"gates":{"6":0,"21":0}}]},
+    {"id":49,"chapter":4,"name":"折返出口","drops":[[0,3],[1,3],[3,4],[4,4],[14,3],[15,4],[22,4]],"gates":{"2":0,"12":0},"budget":3,"title":"给下一轮留一个起点","note":"一轮连锁结束后，再检查待清的水珠和出口。","review":{"focus":"给1行2列补水是解法的一环，目的是让它进入后续连锁。第3滴的关键水路从1行2列出发，经1行3列、3行3列折向3行5列。参考解法在第3滴前会重新拨动1行3列、3行3列。","check":"最少3滴。2/7颗水珠可以作为最优首点（1行2列、5行3列）。可行的首点与朝向组合有6种。参考解法使用全部2个闸，转闸2次。","mistake":"误点示例。保持开局朝向，点1行4列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点5行3列（4级）。本次爆开5行3列。3行5列升至4级。5行3列的水花经3行3列折向3行5列。余6颗。","点1行2列（3级）。1行2列升至4级。余6颗。","把1行3列拨成＼，3行3列拨成＼，再点1行2列（4级）。本次爆开1行2列、3行5列、1行5列、1行4列、1行1列、4行1列。1行2列的水花经1行3列、3行3列折向3行5列。清空。"]},"hints":[{"board":"3304400000000034000000400","left":3,"target":22,"gates":{"2":0,"12":0}},{"board":"3304400000000044000000000","left":2,"target":1,"gates":{"2":0,"12":0}},{"board":"3404400000000044000000000","left":1,"target":1,"gates":{"2":1,"12":1}}]},
+    {"id":50,"chapter":4,"name":"重启一段","drops":[[3,4],[6,4],[11,3],[12,4],[15,3],[18,4],[19,3],[20,3]],"gates":{"9":1,"16":0},"budget":3,"title":"给下一轮留一个起点","note":"一轮连锁结束后，再检查待清的水珠和出口。","review":{"focus":"第1滴的关键水路从4行4列出发，经4行2列折向3行2列。参考解法在第2滴前会重新拨动4行2列。","check":"最少3滴。3/8颗水珠可以作为最优首点（1行4列、4行4列、5行1列）。可行的首点与朝向组合有8种。参考解法使用全部2个闸，转闸2次。","mistake":"误点示例。保持开局朝向，点1行4列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把4行2列拨成＼，再点1行4列（4级）。本次爆开1行4列、4行4列。3行2列升至4级、4行5列升至4级。4行4列的水花经4行2列折向3行2列。余6颗。","把4行2列拨成／，再点3行2列（4级）。本次爆开3行2列、2行2列、3行3列、4行1列、4行5列。5行1列升至4级。3行2列的水花经4行2列折向4行1列。余1颗。","点5行1列（4级）。本次爆开5行1列。清空。"]},"hints":[{"board":"0004004000034003004330000","left":3,"target":3,"gates":{"9":1,"16":1}},{"board":"0000004000044003000430000","left":2,"target":11,"gates":{"9":1,"16":0}},{"board":"0000000000000000000040000","left":1,"target":20,"gates":{"9":1,"16":0}}]},
+    {"id":51,"chapter":5,"name":"第三道闸","drops":[[1,4],[7,4],[15,3],[16,3],[19,3],[20,4],[22,3],[23,4]],"gates":{"5":0,"12":1,"14":0},"budget":3,"title":"三扇闸接通多段水路","note":"先看哪股水花能帮助低水位的珠子。","review":{"focus":"第1滴的关键水路从2行3列出发，经3行3列、3行5列折向4行5列。参考解法在第3滴前会重新拨动3行3列。","check":"最少3滴。8/8颗水珠可以作为最优首点（1行2列、2行3列、4行1列、4行2列、4行5列、5行1列、5行3列、5行4列）。可行的首点与朝向组合有61种。参考解法使用全部3个闸，转闸2次。","mistake":"误点示例。先将2行1列拨为＼、3行3列拨为／，再点2行3列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把3行5列拨成＼，再点2行3列（4级）。本次爆开2行3列。4行1列升至4级、4行5列升至4级。2行3列的水花经3行3列、3行5列折向4行5列。余7颗。","点4行1列（4级）。本次爆开4行1列、5行1列。4行2列升至4级、5行3列升至4级。余5颗。","把3行3列拨成／，再点1行2列（4级）。本次爆开1行2列、4行2列、4行5列、5行3列、5行4列。4行5列的水花经3行5列、3行3列折向5行3列。清空。"]},"hints":[{"board":"0400000400000003300340340","left":3,"target":7,"gates":{"5":0,"12":1,"14":1}},{"board":"0400000000000004300440340","left":2,"target":15,"gates":{"5":0,"12":1,"14":1}},{"board":"0400000000000000400400440","left":1,"target":1,"gates":{"5":0,"12":0,"14":1}}]},
+    {"id":52,"chapter":5,"name":"分路接水","drops":[[2,4],[5,3],[8,4],[9,2],[16,4],[22,4]],"gates":{"3":0,"7":0,"19":0},"budget":3,"title":"三扇闸接通多段水路","note":"先看哪股水花能帮助低水位的珠子。","review":{"focus":"第1滴的关键水路从1行3列出发，经1行4列折向2行4列。","check":"最少3滴。5/6颗水珠可以作为最优首点（1行3列、2行1列、2行4列、2行5列、4行2列）。可行的首点与朝向组合有24种。参考解法使用全部3个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点1行3列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把1行4列拨成＼，再点1行3列（4级）。本次爆开1行3列、2行4列、5行3列。2行1列升至4级、2行5列升至4级。1行3列的水花经1行4列折向2行4列。余3颗。","点2行5列（4级）。本次爆开2行5列、4行2列。2行5列的水花经4行5列折向4行2列。余1颗。","点2行1列（4级）。本次爆开2行1列。清空。"]},"hints":[{"board":"0040030042000000400000400","left":3,"target":2,"gates":{"3":1,"7":0,"19":0}},{"board":"0000040004000000400000000","left":2,"target":9,"gates":{"3":1,"7":0,"19":0}},{"board":"0000040000000000000000000","left":1,"target":5,"gates":{"3":1,"7":0,"19":0}}]},
+    {"id":53,"chapter":5,"name":"跨过中线","drops":[[0,4],[3,3],[11,4],[13,4],[17,2],[20,3]],"gates":{"1":0,"16":0,"21":1},"budget":3,"title":"三扇闸接通多段水路","note":"先看哪股水花能帮助低水位的珠子。","review":{"focus":"第1滴的关键水路从1行4列出发，经1行2列、4行2列折向4行3列。参考解法在第2滴前会重新拨动4行2列、5行2列。","check":"最少3滴。5/6颗水珠可以作为最优首点（1行1列、1行4列、3行2列、3行4列、5行1列）。可行的首点与朝向组合有30种。参考解法使用全部3个闸，转闸3次。","mistake":"误点示例。保持开局朝向，点3行2列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把4行2列拨成＼，再点3行2列（4级）。本次爆开3行2列、3行4列、1行4列。4行3列升至4级。1行4列的水花经1行2列、4行2列折向4行3列。余3颗。","把4行2列拨成／，5行2列拨成／，再点4行3列（4级）。本次爆开4行3列。5行1列升至4级。4行3列的水花经4行2列、5行2列折向5行1列。余2颗。","点1行1列（4级）。本次爆开1行1列、5行1列。清空。"]},"hints":[{"board":"4003000000040400020030000","left":3,"target":11,"gates":{"1":0,"16":1,"21":1}},{"board":"4000000000000000040030000","left":2,"target":17,"gates":{"1":0,"16":0,"21":0}},{"board":"4000000000000000000040000","left":1,"target":0,"gates":{"1":0,"16":0,"21":0}}]},
+    {"id":54,"chapter":5,"name":"两侧汇水","drops":[[0,2],[7,4],[14,3],[17,3],[18,4],[19,4],[20,4],[21,3],[24,3]],"gates":{"1":0,"10":1,"15":0},"budget":3,"title":"三扇闸接通多段水路","note":"先看哪股水花能帮助低水位的珠子。","review":{"focus":"第1滴的关键水路从4行3列出发，经4行1列折向5行1列。参考解法在第2滴前会重新拨动1行2列。","check":"最少3滴。5/9颗水珠可以作为最优首点（1行1列、3行5列、4行4列、5行2列、5行5列）。可行的首点与朝向组合有36种。参考解法使用全部3个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点2行3列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点4行4列（4级）。本次爆开4行4列、4行5列、4行3列、2行3列、5行1列。3行5列升至4级、5行2列升至4级、5行5列升至4级。4行3列的水花经4行1列折向5行1列。余4颗。","把1行2列拨成＼，再点3行5列（4级）。本次爆开3行5列、5行5列、5行2列。1行1列升至4级。3行5列的水花经3行1列折向1行1列。余1颗。","点1行1列（4级）。本次爆开1行1列。清空。"]},"hints":[{"board":"2000000400000030034443003","left":3,"target":18,"gates":{"1":0,"10":1,"15":0}},{"board":"2000000000000040000004004","left":2,"target":14,"gates":{"1":1,"10":1,"15":0}},{"board":"4000000000000000000000000","left":1,"target":0,"gates":{"1":1,"10":1,"15":0}}]},
+    {"id":55,"chapter":5,"name":"三闸换向","drops":[[1,3],[5,4],[9,4],[10,4],[12,3],[14,3],[16,4],[18,4],[22,3]],"gates":{"6":0,"13":1,"19":0},"budget":3,"title":"三扇闸接通多段水路","note":"先看哪股水花能帮助低水位的珠子。","review":{"focus":"第1滴的关键水路从4行4列出发，经3行4列折向3行3列。","check":"最少3滴。5/9颗水珠可以作为最优首点（1行2列、2行1列、3行1列、4行4列、5行3列）。可行的首点与朝向组合有25种。参考解法使用全部3个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点4行4列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把2行2列拨成＼，再点4行4列（4级）。本次爆开4行4列、4行2列、2行1列、3行5列、3行1列、2行5列、3行3列。1行2列升至4级、5行3列升至4级。4行4列的水花经3行4列折向3行3列。余2颗。","点1行2列（4级）。本次爆开1行2列。余1颗。","点5行3列（4级）。本次爆开5行3列。清空。"]},"hints":[{"board":"0300040004403030404000300","left":3,"target":18,"gates":{"6":1,"13":1,"19":0}},{"board":"0400000000000000000000400","left":2,"target":1,"gates":{"6":1,"13":1,"19":0}},{"board":"0000000000000000000000400","left":1,"target":22,"gates":{"6":1,"13":1,"19":0}}]},
+    {"id":56,"chapter":5,"name":"让开入口","drops":[[8,4],[12,2],[13,3],[18,2],[19,4],[21,4]],"gates":{"9":0,"14":1,"22":1},"budget":3,"title":"三扇闸接通多段水路","note":"先看哪股水花能帮助低水位的珠子。","review":{"focus":"第2滴的关键水路从2行4列出发，经2行5列、3行5列折向3行3列。参考解法在第2滴前会重新拨动2行5列、3行5列。","check":"最少3滴。4/6颗水珠可以作为最优首点（3行3列、3行4列、4行5列、5行2列）。可行的首点与朝向组合有24种。参考解法使用全部3个闸，转闸3次。","mistake":"误点示例。保持开局朝向，点2行4列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点4行5列（4级）。本次爆开4行5列。3行4列升至4级、4行4列升至3级。4行5列的水花经3行5列折向3行4列。余5颗。","把2行5列拨成＼，3行5列拨成／，再点3行4列（4级）。本次爆开3行4列、2行4列、4行4列。3行3列升至4级。2行4列的水花经2行5列、3行5列折向3行3列。余2颗。","把5行3列拨成／，再点3行3列（4级）。本次爆开3行3列、5行2列。3行3列的水花经5行3列折向5行2列。清空。"]},"hints":[{"board":"0000000040002300002404000","left":3,"target":19,"gates":{"9":0,"14":1,"22":1}},{"board":"0000000040002400003004000","left":2,"target":13,"gates":{"9":1,"14":0,"22":1}},{"board":"0000000000004000000004000","left":1,"target":12,"gates":{"9":1,"14":0,"22":0}}]},
+    {"id":57,"chapter":5,"name":"留下末珠","drops":[[1,2],[2,4],[5,4],[7,4],[8,4],[11,4],[19,2],[21,4],[24,4]],"gates":{"6":0,"18":0,"23":1},"budget":3,"title":"三扇闸接通多段水路","note":"先看哪股水花能帮助低水位的珠子。","review":{"focus":"第1滴的关键水路从5行2列出发，经5行4列、4行4列折向4行5列。参考解法在第3滴前会重新拨动5行4列。","check":"最少3滴。7/9颗水珠可以作为最优首点（1行3列、2行1列、2行3列、3行2列、4行5列、5行2列、5行5列）。可行的首点与朝向组合有36种。参考解法使用全部3个闸，转闸3次。","mistake":"误点示例。保持开局朝向，点2行1列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把2行2列拨成＼，5行4列拨成／，再点2行1列（4级）。本次爆开2行1列、3行2列、5行2列。4行5列升至3级。5行2列的水花经5行4列、4行4列折向4行5列。余6颗。","点1行3列（4级）。本次爆开1行3列、2行3列、2行4列、1行2列。2行3列的水花经2行2列折向1行2列。余2颗。","把5行4列拨成＼，再点5行5列（4级）。本次爆开5行5列、4行5列。5行5列的水花经5行4列、4行4列折向4行5列。清空。"]},"hints":[{"board":"0240040440040000000204004","left":3,"target":5,"gates":{"6":1,"18":0,"23":0}},{"board":"0240000440000000000300004","left":2,"target":2,"gates":{"6":1,"18":0,"23":0}},{"board":"0000000000000000000300004","left":1,"target":24,"gates":{"6":1,"18":0,"23":1}}]},
+    {"id":58,"chapter":5,"name":"交汇以前","drops":[[2,4],[4,4],[11,3],[14,4],[15,2],[20,3],[23,2],[24,4]],"gates":{"1":1,"10":0,"18":1},"budget":3,"title":"三扇闸接通多段水路","note":"先看哪股水花能帮助低水位的珠子。","review":{"focus":"给5行4列补水是解法的一环，目的是让它进入后续连锁。第3滴的关键水路从5行4列出发，经4行4列折向4行1列。参考解法在第3滴前会重新拨动1行2列。","check":"最少3滴。1/8颗水珠可以作为最优首点（5行4列）。可行的首点与朝向组合有8种。参考解法使用全部3个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点1行3列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点5行4列（2级）。5行4列升至3级。余8颗。","点5行4列（3级）。5行4列升至4级。余8颗。","把1行2列拨成／，再点5行4列（4级）。本次爆开5行4列、5行5列、3行5列、5行1列、1行5列、1行3列、3行2列、4行1列。5行4列的水花经4行4列折向4行1列。清空。"]},"hints":[{"board":"0040400000030042000030024","left":3,"target":23,"gates":{"1":1,"10":0,"18":1}},{"board":"0040400000030042000030034","left":2,"target":23,"gates":{"1":1,"10":0,"18":1}},{"board":"0040400000030042000030044","left":1,"target":23,"gates":{"1":0,"10":0,"18":1}}]},
+    {"id":59,"chapter":5,"name":"重读水路","drops":[[0,3],[1,3],[5,4],[10,4],[15,3],[16,3],[22,2],[23,4],[24,3]],"gates":{"7":1,"8":1,"17":0},"budget":3,"title":"三扇闸接通多段水路","note":"先看哪股水花能帮助低水位的珠子。","review":{"focus":"第1滴的关键水路从5行4列出发，经2行4列、2行3列、4行3列折向4行2列。参考解法在第2滴前会重新拨动4行3列。","check":"最少3滴。3/9颗水珠可以作为最优首点（5行3列、5行4列、5行5列）。可行的首点与朝向组合有17种。参考解法使用全部3个闸，转闸2次。","mistake":"误点示例。保持开局朝向，点5行4列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把2行3列拨成／，再点5行4列（4级）。本次爆开5行4列。4行2列升至4级、5行3列升至3级、5行5列升至4级。5行4列的水花经2行4列、2行3列、4行3列折向4行2列。余8颗。","把4行3列拨成＼，再点2行1列（4级）。本次爆开2行1列、3行1列、1行1列、4行1列、4行2列、1行2列。5行3列升至4级。4行2列的水花经4行3列折向5行3列。余2颗。","点5行3列（4级）。本次爆开5行3列、5行5列。清空。"]},"hints":[{"board":"3300040000400003300000243","left":3,"target":23,"gates":{"7":0,"8":1,"17":0}},{"board":"3300040000400003400000304","left":2,"target":5,"gates":{"7":0,"8":1,"17":1}},{"board":"0000000000000000000000404","left":1,"target":22,"gates":{"7":0,"8":1,"17":1}}]},
+    {"id":60,"chapter":5,"name":"三路收束","drops":[[2,3],[4,4],[6,3],[8,4],[10,3],[11,4],[13,2],[14,4],[21,3]],"gates":{"5":0,"16":1,"18":1},"budget":3,"title":"三扇闸接通多段水路","note":"先看哪股水花能帮助低水位的珠子。","review":{"focus":"第1滴的关键水路从3行2列出发，经4行2列、4行4列折向3行4列。参考解法在第2滴前会重新拨动4行2列。","check":"最少3滴。2/9颗水珠可以作为最优首点（1行3列、3行2列）。可行的首点与朝向组合有10种。参考解法使用全部3个闸，转闸2次。","mistake":"误点示例。保持开局朝向，点3行2列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把4行4列拨成／，再点3行2列（4级）。本次爆开3行2列。2行2列升至4级、3行1列升至4级、3行4列升至4级。3行2列的水花经4行2列、4行4列折向3行4列。余8颗。","把4行2列拨成／，再点3行1列（4级）。本次爆开3行1列、2行2列、3行4列、2行4列、3行5列、1行5列、5行2列。1行3列升至4级。3行4列的水花经4行4列、4行2列折向5行2列。余1颗。","点1行3列（4级）。本次爆开1行3列。清空。"]},"hints":[{"board":"0030403040340240000003000","left":3,"target":11,"gates":{"5":0,"16":1,"18":0}},{"board":"0030404040400440000003000","left":2,"target":10,"gates":{"5":0,"16":0,"18":0}},{"board":"0040000000000000000000000","left":1,"target":2,"gates":{"5":0,"16":0,"18":0}}]},
+    {"id":61,"chapter":6,"name":"低水位等候","drops":[[1,3],[2,4],[4,2],[7,4],[8,2],[12,4],[15,4]],"gates":{"3":1,"6":0,"10":0},"budget":4,"title":"留意低水位的珠子","note":"试着让后续水花替你补水。","review":{"focus":"给1行5列补水是解法的一环，目的是让它进入后续连锁。第1滴的关键水路从1行3列出发，经1行4列折向2行4列。","check":"最少4滴。6/7颗水珠可以作为最优首点（1行3列、1行5列、2行3列、2行4列、3行3列、4行1列）。可行的首点与朝向组合有28种。参考解法使用全部3个闸，转闸1次。","mistake":"误点示例。保持开局朝向，点1行2列（3级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把2行2列拨成＼，再点1行3列（4级）。本次爆开1行3列、2行3列、3行3列、1行2列、4行1列、2行4列。1行3列的水花经1行4列折向2行4列。余1颗。","点1行5列（2级）。1行5列升至3级。余1颗。","点1行5列（3级）。1行5列升至4级。余1颗。","点1行5列（4级）。本次爆开1行5列。清空。"]},"hints":[{"board":"0340200420004004000000000","left":4,"target":2,"gates":{"3":1,"6":1,"10":0}},{"board":"0000200000000000000000000","left":3,"target":4,"gates":{"3":1,"6":1,"10":0}},{"board":"0000300000000000000000000","left":2,"target":4,"gates":{"3":1,"6":1,"10":0}},{"board":"0000400000000000000000000","left":1,"target":4,"gates":{"3":1,"6":1,"10":0}}]},
+    {"id":62,"chapter":6,"name":"隔着一道闸","drops":[[1,2],[3,3],[13,4],[14,2],[16,4],[17,4],[22,4]],"gates":{"8":1,"9":1,"11":0},"budget":4,"title":"留意低水位的珠子","note":"试着让后续水花替你补水。","review":{"focus":"给1行2列补水是解法的一环，目的是让它进入后续连锁。第1滴的关键水路从3行4列出发，经2行4列、2行5列折向3行5列。参考解法在第4滴前会重新拨动2行4列、3行2列。","check":"最少4滴。6/7颗水珠可以作为最优首点（1行2列、1行4列、3行4列、4行2列、4行3列、5行3列）。可行的首点与朝向组合有38种。参考解法使用全部3个闸，转闸3次。","mistake":"误点示例。保持开局朝向，点4行2列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把2行4列拨成／，再点4行2列（4级）。本次爆开4行2列、4行3列、5行3列、3行4列。3行5列升至4级。3行4列的水花经2行4列、2行5列折向3行5列。余3颗。","点1行2列（2级）。1行2列升至3级。余3颗。","点1行2列（3级）。1行2列升至4级。余3颗。","把2行4列拨成＼，3行2列拨成＼，再点1行2列（4级）。本次爆开1行2列、3行5列、1行4列。3行5列的水花经2行5列、2行4列折向1行4列。清空。"]},"hints":[{"board":"0203000000000420440000400","left":4,"target":16,"gates":{"8":0,"9":1,"11":0}},{"board":"0203000000000040000000000","left":3,"target":1,"gates":{"8":0,"9":1,"11":0}},{"board":"0303000000000040000000000","left":2,"target":1,"gates":{"8":0,"9":1,"11":0}},{"board":"0403000000000040000000000","left":1,"target":1,"gates":{"8":1,"9":1,"11":1}}]},
+    {"id":63,"chapter":6,"name":"先满一颗","drops":[[1,2],[2,3],[4,4],[6,4],[10,3],[13,2],[14,3],[23,2],[24,3]],"gates":{"3":1,"21":0,"22":0},"budget":4,"title":"留意低水位的珠子","note":"试着让后续水花替你补水。","review":{"focus":"第1滴的关键水路从2行2列出发，经5行2列、5行3列折向1行3列。参考解法在第3滴前会重新拨动1行4列。","check":"最少4滴。8/9颗水珠可以作为最优首点（1行2列、1行3列、1行5列、2行2列、3行4列、3行5列、5行4列、5行5列）。可行的首点与朝向组合有54种。参考解法使用全部3个闸，转闸2次。","mistake":"误点示例。保持开局朝向，点2行2列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把5行2列拨成＼，再点2行2列（4级）。本次爆开2行2列。1行2列升至3级、1行3列升至4级。2行2列的水花经5行2列、5行3列折向1行3列。余8颗。","点1行3列（4级）。本次爆开1行3列、1行2列。3行4列升至4级。1行3列的水花经5行3列、5行2列折向1行2列。余6颗。","把1行4列拨成／，再点3行4列（4级）。本次爆开3行4列、1行5列、3行5列、3行1列。5行4列升至4级、5行5列升至4级。3行4列的水花经1行4列折向1行5列。余2颗。","点5行4列（4级）。本次爆开5行4列、5行5列。清空。"]},"hints":[{"board":"0230404000300230000000023","left":4,"target":6,"gates":{"3":1,"21":1,"22":0}},{"board":"0340400000300230000000023","left":3,"target":2,"gates":{"3":1,"21":1,"22":0}},{"board":"0000400000300430000000023","left":2,"target":13,"gates":{"3":0,"21":1,"22":0}},{"board":"0000000000000000000000044","left":1,"target":23,"gates":{"3":0,"21":1,"22":0}}]},
+    {"id":64,"chapter":6,"name":"拆开回路","drops":[[3,3],[6,4],[7,3],[9,2],[11,4],[13,4],[14,1],[15,4],[21,4]],"gates":{"8":1,"18":0,"19":0},"budget":4,"title":"留意低水位的珠子","note":"试着让后续水花替你补水。","review":{"focus":"给1行4列补水是解法的一环，目的是让它进入后续连锁。第1滴的关键水路从2行3列出发，经2行4列、4行4列、4行5列折向3行5列。参考解法在第4滴前会重新拨动2行4列、4行4列。","check":"最少4滴。5/9颗水珠可以作为最优首点（1行4列、2行3列、3行4列、3行5列、4行1列）。可行的首点与朝向组合有34种。参考解法使用全部3个闸，转闸3次。","mistake":"误点示例。保持开局朝向，点3行4列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把4行4列拨成＼，再点3行4列（4级）。本次爆开3行4列、3行2列、2行2列、5行2列、2行3列、3行5列。2行5列升至3级。2行3列的水花经2行4列、4行4列、4行5列折向3行5列。余3颗。","点1行4列（3级）。1行4列升至4级。余3颗。","点1行4列（4级）。本次爆开1行4列。2行5列升至4级。1行4列的水花经2行4列折向2行5列。余2颗。","把2行4列拨成／，4行4列拨成／，再点2行5列（4级）。本次爆开2行5列、4行1列。2行5列的水花经2行4列、4行4列折向4行1列。清空。"]},"hints":[{"board":"0003004302040414000004000","left":4,"target":13,"gates":{"8":1,"18":1,"19":0}},{"board":"0003000003000004000000000","left":3,"target":3,"gates":{"8":1,"18":1,"19":0}},{"board":"0004000003000004000000000","left":2,"target":3,"gates":{"8":1,"18":1,"19":0}},{"board":"0000000004000004000000000","left":1,"target":9,"gates":{"8":0,"18":0,"19":0}}]},
+    {"id":65,"chapter":6,"name":"保住传水点","drops":[[5,4],[8,4],[12,1],[16,1],[17,3],[20,4],[21,4]],"gates":{"11":1,"13":0,"23":1},"budget":4,"title":"留意低水位的珠子","note":"试着让后续水花替你补水。","review":{"focus":"给3行3列补水是解法的一环，目的是让它进入后续连锁。第4滴的关键水路从5行2列出发，经5行4列、3行4列、3行2列折向4行2列。参考解法在第4滴前会重新拨动3行2列、3行4列、5行4列。","check":"最少4滴。2/7颗水珠可以作为最优首点（3行3列、4行2列）。可行的首点与朝向组合有16种。参考解法使用全部3个闸，转闸3次。","mistake":"误点示例。保持开局朝向，点2行1列（4级）。此后即使改走最省路线，也至少差2滴，需要重开。","steps":["点3行3列（1级）。3行3列升至2级。余7颗。","点3行3列（2级）。3行3列升至3级。余7颗。","点3行3列（3级）。3行3列升至4级。余7颗。","把3行2列拨成／，3行4列拨成＼，5行4列拨成／，再点3行3列（4级）。本次爆开3行3列、5行2列、5行1列、2行1列、2行4列、4行2列、4行3列。5行2列的水花经5行4列、3行4列、3行2列折向4行2列。清空。"]},"hints":[{"board":"0000040040001000130044000","left":4,"target":12,"gates":{"11":1,"13":0,"23":1}},{"board":"0000040040002000130044000","left":3,"target":12,"gates":{"11":1,"13":0,"23":1}},{"board":"0000040040003000130044000","left":2,"target":12,"gates":{"11":1,"13":0,"23":1}},{"board":"0000040040004000130044000","left":1,"target":12,"gates":{"11":0,"13":1,"23":0}}]},
+    {"id":66,"chapter":6,"name":"晚一点引爆","drops":[[1,3],[6,4],[7,3],[11,4],[13,2],[15,3],[20,3],[23,3]],"gates":{"16":1,"17":0,"21":1},"budget":4,"title":"留意低水位的珠子","note":"试着让后续水花替你补水。","review":{"focus":"给3行4列补水是解法的一环，目的是让它进入后续连锁。第3滴的关键水路从5行4列出发，经5行2列、4行2列、4行3列折向2行3列。参考解法在第3滴前会重新拨动4行2列。","check":"最少4滴。2/8颗水珠可以作为最优首点（3行4列、5行4列）。可行的首点与朝向组合有16种。参考解法使用全部3个闸，转闸2次。","mistake":"误点示例。保持开局朝向，点2行2列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点3行4列（2级）。3行4列升至3级。余8颗。","点5行4列（3级）。5行4列升至4级。余8颗。","把4行2列拨成／，再点5行4列（4级）。本次爆开5行4列。2行3列升至4级、3行4列升至4级。5行4列的水花经5行2列、4行2列、4行3列折向2行3列。余7颗。","把5行2列拨成／，再点2行2列（4级）。本次爆开2行2列、2行3列、3行2列、1行2列、3行4列、4行1列、5行1列。2行3列的水花经4行3列、4行2列、5行2列折向5行1列。清空。"]},"hints":[{"board":"0300004300040203000030030","left":4,"target":13,"gates":{"16":1,"17":0,"21":1}},{"board":"0300004300040303000030030","left":3,"target":23,"gates":{"16":1,"17":0,"21":1}},{"board":"0300004300040303000030040","left":2,"target":23,"gates":{"16":0,"17":0,"21":1}},{"board":"0300004400040403000030000","left":1,"target":6,"gates":{"16":0,"17":0,"21":0}}]},
+    {"id":67,"chapter":6,"name":"水面下的路","drops":[[1,4],[4,1],[5,4],[6,2],[8,3],[9,4],[22,3],[24,4]],"gates":{"2":0,"18":1,"19":1},"budget":4,"title":"留意低水位的珠子","note":"试着让后续水花替你补水。","review":{"focus":"第2滴的关键水路从5行5列出发，经4行5列、4行4列折向2行4列。参考解法在第2滴前会重新拨动1行3列。","check":"最少4滴。2/8颗水珠可以作为最优首点（1行2列、1行5列）。可行的首点与朝向组合有12种。参考解法使用全部3个闸，转闸3次。","mistake":"误点示例。保持开局朝向，点1行2列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把1行3列拨成＼，再点1行2列（4级）。本次爆开1行2列。2行2列升至3级、5行3列升至4级。1行2列的水花经1行3列折向5行3列。余7颗。","把1行3列拨成／，再点5行3列（4级）。本次爆开5行3列、5行5列。1行5列升至2级、2行4列升至4级。5行5列的水花经4行5列、4行4列折向2行4列。余5颗。","把4行5列拨成／，再点2行4列（4级）。本次爆开2行4列、2行5列、2行2列、2行1列。1行5列升至4级。2行4列的水花经4行4列、4行5列折向1行5列。余1颗。","点1行5列（4级）。本次爆开1行5列。清空。"]},"hints":[{"board":"0400142034000000000000304","left":4,"target":1,"gates":{"2":1,"18":1,"19":1}},{"board":"0000143034000000000000404","left":3,"target":22,"gates":{"2":0,"18":1,"19":1}},{"board":"0000243044000000000000000","left":2,"target":8,"gates":{"2":0,"18":1,"19":0}},{"board":"0000400000000000000000000","left":1,"target":4,"gates":{"2":0,"18":1,"19":0}}]},
+    {"id":68,"chapter":6,"name":"转向补满","drops":[[1,3],[2,4],[4,4],[8,3],[12,3],[13,3],[18,1],[20,3],[22,4]],"gates":{"6":1,"16":0,"17":0},"budget":4,"title":"留意低水位的珠子","note":"试着让后续水花替你补水。","review":{"focus":"给3行3列补水是解法的一环，目的是让它进入后续连锁。第3滴的关键水路从2行4列出发，经2行2列、4行2列、4行3列折向5行3列。参考解法在第2滴前会重新拨动4行3列。","check":"最少4滴。2/9颗水珠可以作为最优首点（3行3列、5行1列）。可行的首点与朝向组合有16种。参考解法使用全部3个闸，转闸3次。","mistake":"误点示例。保持开局朝向，点1行3列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点3行3列（3级）。3行3列升至4级。余9颗。","把4行3列拨成＼，再点3行3列（4级）。本次爆开3行3列、1行3列、1行5列、1行2列。2行4列升至4级、3行4列升至4级、4行4列升至3级。3行3列的水花经4行3列折向4行4列。余5颗。","把2行2列拨成／，4行2列拨成＼，再点3行4列（4级）。本次爆开3行4列、2行4列、4行4列、5行3列。5行1列升至4级。2行4列的水花经2行2列、4行2列、4行3列折向5行3列。余1颗。","点5行1列（4级）。本次爆开5行1列。清空。"]},"hints":[{"board":"0340400030003300001030400","left":4,"target":12,"gates":{"6":1,"16":0,"17":0}},{"board":"0340400030004300001030400","left":3,"target":12,"gates":{"6":1,"16":0,"17":1}},{"board":"0000000040000400003030400","left":2,"target":13,"gates":{"6":0,"16":1,"17":1}},{"board":"0000000000000000000040000","left":1,"target":20,"gates":{"6":0,"16":1,"17":1}}]},
+    {"id":69,"chapter":6,"name":"第四滴","drops":[[3,1],[5,4],[7,2],[13,4],[14,4],[16,2],[20,4],[21,4],[23,3]],"gates":{"2":1,"17":1,"18":1},"budget":4,"title":"留意低水位的珠子","note":"试着让后续水花替你补水。","review":{"focus":"给4行2列补水是解法的一环，目的是让它进入后续连锁。第2滴的关键水路从3行4列出发，经4行4列、4行3列、1行3列折向1行4列。参考解法在第2滴前会重新拨动1行3列、4行4列。","check":"最少4滴。2/9颗水珠可以作为最优首点（4行2列、5行2列）。可行的首点与朝向组合有10种。参考解法使用全部3个闸，转闸3次。","mistake":"误点示例。保持开局朝向，点2行1列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点5行2列（4级）。本次爆开5行2列、5行1列、2行1列、5行4列。2行3列升至4级、4行2列升至3级。5行4列的水花经4行4列、4行3列折向2行3列。余5颗。","把1行3列拨成／，4行4列拨成／，再点2行3列（4级）。本次爆开2行3列、3行4列、3行5列。1行4列升至4级。3行4列的水花经4行4列、4行3列、1行3列折向1行4列。余2颗。","点4行2列（3级）。4行2列升至4级。余2颗。","把4行3列拨成／，再点1行4列（4级）。本次爆开1行4列、4行2列。1行4列的水花经1行3列、4行3列折向4行2列。清空。"]},"hints":[{"board":"0001040200000440200044030","left":4,"target":21,"gates":{"2":1,"17":1,"18":1}},{"board":"0001000400000440300000000","left":3,"target":7,"gates":{"2":0,"17":1,"18":0}},{"board":"0004000000000000300000000","left":2,"target":16,"gates":{"2":0,"17":1,"18":0}},{"board":"0004000000000000400000000","left":1,"target":3,"gates":{"2":0,"17":0,"18":0}}]},
+    {"id":70,"chapter":6,"name":"留住出口","drops":[[0,4],[1,3],[5,3],[6,3],[7,3],[10,4],[16,2],[19,2],[20,2]],"gates":{"11":0,"14":1,"15":0},"budget":4,"title":"留意低水位的珠子","note":"试着让后续水花替你补水。","review":{"focus":"第2滴的关键水路从2行2列出发，经3行2列、3行5列折向4行5列。参考解法在第2滴前会重新拨动3行2列、4行1列。","check":"最少4滴。2/9颗水珠可以作为最优首点（3行1列、5行1列）。可行的首点与朝向组合有10种。参考解法使用全部3个闸，转闸3次。","mistake":"误点示例。保持开局朝向，点1行1列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点3行1列（4级）。本次爆开3行1列。2行1列升至4级、2行2列升至4级。3行1列的水花经3行2列折向2行2列。余8颗。","把3行2列拨成＼，4行1列拨成＼，再点2行2列（4级）。本次爆开2行2列、2行1列、1行1列、2行3列、1行2列。4行2列升至4级、4行5列升至4级。2行2列的水花经3行2列、3行5列折向4行5列。余3颗。","把4行1列拨成／，再点4行2列（4级）。本次爆开4行2列、4行5列。5行1列升至4级。4行2列的水花经4行1列折向5行1列。余1颗。","点5行1列（4级）。本次爆开5行1列。清空。"]},"hints":[{"board":"4300033300400000200220000","left":4,"target":10,"gates":{"11":0,"14":1,"15":0}},{"board":"4300044300000000200220000","left":3,"target":6,"gates":{"11":1,"14":1,"15":1}},{"board":"0000000000000000400420000","left":2,"target":16,"gates":{"11":1,"14":1,"15":0}},{"board":"0000000000000000000040000","left":1,"target":20,"gates":{"11":1,"14":1,"15":0}}]},
+    {"id":71,"chapter":7,"name":"四闸初见","drops":[[4,2],[5,4],[12,4],[16,4],[18,3],[20,3],[24,4]],"gates":{"6":1,"8":0,"21":1,"22":1},"budget":4,"title":"追踪箭头穿过哪几扇闸","note":"金色虚线标记能击中水珠的路径。","review":{"focus":"给1行5列补水是解法的一环，目的是让它进入后续连锁。第1滴的关键水路从4行4列出发，经2行4列、2行2列、5行2列折向5行1列。","check":"最少4滴。4/7颗水珠可以作为最优首点（1行5列、3行3列、4行2列、5行5列）。可行的首点与朝向组合有34种。参考解法使用全部4个闸，转闸3次。","mistake":"误点示例。保持开局朝向，点4行2列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把2行2列拨成／，2行4列拨成＼，5行2列拨成／，再点4行2列（4级）。本次爆开4行2列、4行4列、5行1列、2行1列。4行4列的水花经2行4列、2行2列、5行2列折向5行1列。余3颗。","点3行3列（4级）。本次爆开3行3列、5行5列。1行5列升至3级。3行3列的水花经5行3列折向5行5列。余1颗。","点1行5列（3级）。1行5列升至4级。余1颗。","点1行5列（4级）。本次爆开1行5列。清空。"]},"hints":[{"board":"0000240000004000403030004","left":4,"target":16,"gates":{"6":0,"8":1,"21":0,"22":1}},{"board":"0000200000004000000000004","left":3,"target":12,"gates":{"6":0,"8":1,"21":0,"22":1}},{"board":"0000300000000000000000000","left":2,"target":4,"gates":{"6":0,"8":1,"21":0,"22":1}},{"board":"0000400000000000000000000","left":1,"target":4,"gates":{"6":0,"8":1,"21":0,"22":1}}]},
+    {"id":72,"chapter":7,"name":"错位的水网","drops":[[1,1],[4,3],[6,4],[10,3],[11,4],[16,2],[18,4],[22,1],[23,3]],"gates":{"7":1,"8":0,"9":1,"21":0},"budget":4,"title":"追踪箭头穿过哪几扇闸","note":"金色虚线标记能击中水珠的路径。","review":{"focus":"给3行1列补水是解法的一环，目的是让它进入后续连锁。第1滴的关键水路从4行4列出发，经2行4列、2行5列折向1行5列。参考解法在第4滴前会重新拨动5行2列。","check":"最少4滴。5/9颗水珠可以作为最优首点（3行1列、3行2列、4行2列、4行4列、5行3列）。可行的首点与朝向组合有64种。参考解法使用全部4个闸，转闸2次。","mistake":"误点示例。保持开局朝向，点4行4列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把2行5列拨成／，再点4行4列（4级）。本次爆开4行4列。1行5列升至4级、4行2列升至3级、5行4列升至4级。4行4列的水花经2行4列、2行5列折向1行5列。余8颗。","点3行1列（3级）。3行1列升至4级。余8颗。","点4行2列（3级）。4行2列升至4级。余8颗。","把5行2列拨成＼，再点4行2列（4级）。本次爆开4行2列、3行2列、2行2列、3行1列、5行3列、5行4列、1行5列、1行2列。5行4列的水花经2行4列、2行5列折向1行5列。清空。"]},"hints":[{"board":"0100304000340000204000130","left":4,"target":18,"gates":{"7":1,"8":0,"9":0,"21":0}},{"board":"0100404000340000300000140","left":3,"target":10,"gates":{"7":1,"8":0,"9":0,"21":0}},{"board":"0100404000440000300000140","left":2,"target":16,"gates":{"7":1,"8":0,"9":0,"21":0}},{"board":"0100404000440000400000140","left":1,"target":16,"gates":{"7":1,"8":0,"9":0,"21":1}}]},
+    {"id":73,"chapter":7,"name":"一滴找出口","drops":[[0,3],[1,3],[2,4],[9,3],[10,4],[16,4],[17,1],[20,4]],"gates":{"6":1,"8":0,"18":1,"19":0},"budget":4,"title":"追踪箭头穿过哪几扇闸","note":"金色虚线标记能击中水珠的路径。","review":{"focus":"第1滴的关键水路从4行2列出发，经2行2列、2行4列、4行4列、4行5列折向2行5列。参考解法在第3滴前会重新拨动2行2列、4行4列。","check":"最少4滴。6/8颗水珠可以作为最优首点（1行2列、1行3列、2行5列、3行1列、4行2列、4行3列）。可行的首点与朝向组合有83种。参考解法使用全部4个闸，转闸5次。","mistake":"误点示例。保持开局朝向，点4行2列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把2行2列拨成／，2行4列拨成＼，再点4行2列（4级）。本次爆开4行2列。2行5列升至4级、4行3列升至2级。4行2列的水花经2行2列、2行4列、4行4列、4行5列折向2行5列。余7颗。","点3行1列（4级）。本次爆开3行1列、5行1列、1行1列。1行2列升至4级。余4颗。","把2行2列拨成＼，4行4列拨成／，再点1行2列（4级）。本次爆开1行2列、1行3列。4行3列升至4级。1行2列的水花经2行2列、2行4列、4行4列折向4行3列。余2颗。","把2行4列拨成／，再点2行5列（4级）。本次爆开2行5列、4行3列。2行5列的水花经2行4列、4行4列折向4行3列。清空。"]},"hints":[{"board":"3340000003400000410040000","left":4,"target":16,"gates":{"6":0,"8":1,"18":1,"19":0}},{"board":"3340000004400000020040000","left":3,"target":10,"gates":{"6":0,"8":1,"18":1,"19":0}},{"board":"0440000004000000020000000","left":2,"target":1,"gates":{"6":1,"8":1,"18":0,"19":0}},{"board":"0000000004000000040000000","left":1,"target":9,"gates":{"6":1,"8":0,"18":0,"19":0}}]},
+    {"id":74,"chapter":7,"name":"两端牵引","drops":[[4,3],[8,4],[9,3],[16,1],[17,1],[18,3],[19,4],[23,1],[24,4]],"gates":{"1":0,"5":1,"15":0,"22":0},"budget":4,"title":"追踪箭头穿过哪几扇闸","note":"金色虚线标记能击中水珠的路径。","review":{"focus":"给4行2列补水是解法的一环，目的是让它进入后续连锁。第4滴的关键水路从2行4列出发，经2行1列、4行1列折向4行2列。参考解法在第4滴前会重新拨动2行1列、4行1列、5行3列。","check":"最少4滴。4/9颗水珠可以作为最优首点（4行2列、4行3列、4行4列、5行4列）。可行的首点与朝向组合有64种。参考解法使用全部4个闸，转闸3次。","mistake":"误点示例。保持开局朝向，点2行4列（4级）。此后即使改走最省路线，也至少差2滴，需要重开。","steps":["点4行2列（1级）。4行2列升至2级。余9颗。","点4行3列（1级）。4行3列升至2级。余9颗。","点4行4列（3级）。4行4列升至4级。余9颗。","把2行1列拨成／，4行1列拨成＼，5行3列拨成＼，再点4行4列（4级）。本次爆开4行4列、4行5列、2行4列、5行5列、2行5列、1行5列、4行2列、4行3列、5行4列。2行4列的水花经2行1列、4行1列折向4行2列。清空。"]},"hints":[{"board":"0000300043000000113400014","left":4,"target":16,"gates":{"1":0,"5":1,"15":0,"22":0}},{"board":"0000300043000000213400014","left":3,"target":17,"gates":{"1":0,"5":1,"15":0,"22":0}},{"board":"0000300043000000223400014","left":2,"target":18,"gates":{"1":0,"5":1,"15":0,"22":0}},{"board":"0000300043000000224400014","left":1,"target":18,"gates":{"1":0,"5":0,"15":1,"22":1}}]},
+    {"id":75,"chapter":7,"name":"折线成网","drops":[[2,4],[7,3],[10,3],[13,2],[15,1],[16,2],[18,3],[19,4],[20,4]],"gates":{"6":1,"8":1,"11":0,"21":1},"budget":4,"title":"追踪箭头穿过哪几扇闸","note":"金色虚线标记能击中水珠的路径。","review":{"focus":"给3行4列补水是解法的一环，目的是让它进入后续连锁。第4滴的关键水路从5行1列出发，经5行2列、3行2列折向3行4列。参考解法在第4滴前会重新拨动2行2列、5行2列。","check":"最少4滴。2/9颗水珠可以作为最优首点（3行4列、4行2列）。可行的首点与朝向组合有32种。参考解法使用全部4个闸，转闸2次。","mistake":"误点示例。保持开局朝向，点1行3列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点3行4列（2级）。3行4列升至3级。余9颗。","点4行2列（2级）。4行2列升至3级。余9颗。","点4行2列（3级）。4行2列升至4级。余9颗。","把2行2列拨成／，5行2列拨成／，再点4行2列（4级）。本次爆开4行2列、5行1列、3行4列、4行4列、4行5列、2行3列、1行3列、4行1列、3行1列。5行1列的水花经5行2列、3行2列折向3行4列。清空。"]},"hints":[{"board":"0040000300300201203440000","left":4,"target":13,"gates":{"6":1,"8":1,"11":0,"21":1}},{"board":"0040000300300301203440000","left":3,"target":16,"gates":{"6":1,"8":1,"11":0,"21":1}},{"board":"0040000300300301303440000","left":2,"target":16,"gates":{"6":1,"8":1,"11":0,"21":1}},{"board":"0040000300300301403440000","left":1,"target":16,"gates":{"6":0,"8":1,"11":0,"21":0}}]},
+    {"id":76,"chapter":7,"name":"翻面回送","drops":[[3,4],[4,4],[12,3],[13,4],[18,3],[21,3],[23,1],[24,3]],"gates":{"8":0,"9":0,"19":0,"22":1},"budget":4,"title":"追踪箭头穿过哪几扇闸","note":"金色虚线标记能击中水珠的路径。","review":{"focus":"给4行4列补水是解法的一环，目的是让它进入后续连锁。第4滴的关键水路从3行4列出发，经2行4列、2行5列折向1行5列。参考解法在第3滴前会重新拨动5行3列。","check":"最少4滴。2/8颗水珠可以作为最优首点（4行4列、5行2列）。可行的首点与朝向组合有32种。参考解法使用全部4个闸，转闸3次。","mistake":"误点示例。保持开局朝向，点1行4列（4级）。此后即使改走最省路线，也至少差2滴，需要重开。","steps":["点4行4列（3级）。4行4列升至4级。余8颗。","点5行2列（3级）。5行2列升至4级。余8颗。","把5行3列拨成／，再点5行2列（4级）。本次爆开5行2列。3行3列升至4级。5行2列的水花经5行3列折向3行3列。余7颗。","把4行5列拨成＼，5行3列拨成＼，再点4行4列（4级）。本次爆开4行4列、3行4列、3行3列、1行5列、1行4列、5行4列、5行5列。3行4列的水花经2行4列、2行5列折向1行5列。清空。"]},"hints":[{"board":"0004400000003400003003013","left":4,"target":18,"gates":{"8":0,"9":0,"19":0,"22":1}},{"board":"0004400000003400004003013","left":3,"target":21,"gates":{"8":0,"9":0,"19":0,"22":1}},{"board":"0004400000003400004004013","left":2,"target":21,"gates":{"8":0,"9":0,"19":0,"22":0}},{"board":"0004400000004400004000013","left":1,"target":18,"gates":{"8":0,"9":0,"19":1,"22":1}}]},
+    {"id":77,"chapter":7,"name":"多股水归来","drops":[[0,4],[1,2],[2,4],[6,1],[7,4],[10,3],[19,2],[20,2],[21,3]],"gates":{"3":1,"14":1,"18":0,"22":1},"budget":4,"title":"追踪箭头穿过哪几扇闸","note":"金色虚线标记能击中水珠的路径。","review":{"focus":"给2行2列补水是解法的一环，目的是让它进入后续连锁。第4滴的关键水路从1行3列出发，经1行4列、4行4列折向4行5列。参考解法在第4滴前会重新拨动4行4列、5行3列。","check":"最少4滴。1/9颗水珠可以作为最优首点（2行2列）。可行的首点与朝向组合有16种。参考解法使用全部4个闸，转闸2次。","mistake":"误点示例。保持开局朝向，点1行1列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点2行2列（1级）。2行2列升至2级。余9颗。","点2行2列（2级）。2行2列升至3级。余9颗。","点2行2列（3级）。2行2列升至4级。余9颗。","把4行4列拨成＼，5行3列拨成／，再点2行2列（4级）。本次爆开2行2列、2行3列、1行3列、5行2列、1行2列、1行1列、4行5列、3行1列、5行1列。1行3列的水花经1行4列、4行4列折向4行5列。清空。"]},"hints":[{"board":"4240001400300000000223000","left":4,"target":6,"gates":{"3":1,"14":1,"18":0,"22":1}},{"board":"4240002400300000000223000","left":3,"target":6,"gates":{"3":1,"14":1,"18":0,"22":1}},{"board":"4240003400300000000223000","left":2,"target":6,"gates":{"3":1,"14":1,"18":0,"22":1}},{"board":"4240004400300000000223000","left":1,"target":6,"gates":{"3":1,"14":1,"18":1,"22":0}}]},
+    {"id":78,"chapter":7,"name":"穿行次序","drops":[[4,2],[6,3],[8,3],[15,3],[19,3],[22,4],[24,4]],"gates":{"1":1,"3":1,"16":1,"17":0},"budget":4,"title":"追踪箭头穿过哪几扇闸","note":"金色虚线标记能击中水珠的路径。","review":{"focus":"给1行5列补水是解法的一环，目的是让它进入后续连锁。第4滴的关键水路从2行4列出发，经1行4列、1行2列、4行2列折向4行1列。参考解法在第3滴前会重新拨动1行4列、4行3列。","check":"最少4滴。2/7颗水珠可以作为最优首点（1行5列、4行5列）。可行的首点与朝向组合有32种。参考解法使用全部4个闸，转闸5次。","mistake":"误点示例。保持开局朝向，点5行3列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点1行5列（2级）。1行5列升至3级。余7颗。","点4行5列（3级）。4行5列升至4级。余7颗。","把1行4列拨成／，4行3列拨成＼，再点4行5列（4级）。本次爆开4行5列、5行5列、5行3列、1行5列。2行2列升至4级、2行4列升至4级。5行3列的水花经4行3列、4行2列折向2行2列。余3颗。","把1行2列拨成／，1行4列拨成＼，4行2列拨成／，再点2行2列（4级）。本次爆开2行2列、2行4列、4行1列。2行4列的水花经1行4列、1行2列、4行2列折向4行1列。清空。"]},"hints":[{"board":"0000203030000003000300404","left":4,"target":4,"gates":{"1":1,"3":1,"16":1,"17":0}},{"board":"0000303030000003000300404","left":3,"target":19,"gates":{"1":1,"3":1,"16":1,"17":0}},{"board":"0000303030000003000400404","left":2,"target":19,"gates":{"1":1,"3":0,"16":1,"17":1}},{"board":"0000004040000003000000000","left":1,"target":6,"gates":{"1":0,"3":1,"16":0,"17":1}}]},
+    {"id":79,"chapter":7,"name":"沿弯路前进","drops":[[0,3],[7,1],[9,4],[19,4],[20,3],[21,3],[22,3],[23,2]],"gates":{"2":1,"6":1,"15":1,"17":0},"budget":4,"title":"追踪箭头穿过哪几扇闸","note":"金色虚线标记能击中水珠的路径。","review":{"focus":"第2滴的关键水路从5行3列出发，经4行3列、4行1列折向1行1列。参考解法在第2滴前会重新拨动4行3列。","check":"最少4滴。2/8颗水珠可以作为最优首点（2行5列、4行5列）。可行的首点与朝向组合有16种。参考解法使用全部4个闸，转闸4次。","mistake":"误点示例。保持开局朝向，点1行1列（3级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点2行5列（4级）。本次爆开2行5列、4行5列。2行3列升至2级、5行3列升至4级。4行5列的水花经4行3列折向5行3列。余6颗。","把4行3列拨成＼，再点5行3列（4级）。本次爆开5行3列。1行1列升至4级、5行2列升至4级、5行4列升至3级。5行3列的水花经4行3列、4行1列折向1行1列。余5颗。","把4行3列拨成／，再点1行1列（4级）。本次爆开1行1列。2行3列升至4级。1行1列的水花经4行1列、4行3列折向2行3列。余4颗。","把2行2列拨成／，4行1列拨成／，再点2行3列（4级）。本次爆开2行3列、5行2列、5行1列、5行4列。2行3列的水花经4行3列、4行1列折向5行1列。清空。"]},"hints":[{"board":"3000000104000000000433320","left":4,"target":9,"gates":{"2":1,"6":1,"15":1,"17":0}},{"board":"3000000200000000000033420","left":3,"target":22,"gates":{"2":1,"6":1,"15":1,"17":1}},{"board":"4000000200000000000034030","left":2,"target":0,"gates":{"2":1,"6":1,"15":1,"17":0}},{"board":"0000000400000000000034030","left":1,"target":7,"gates":{"2":1,"6":0,"15":0,"17":0}}]},
+    {"id":80,"chapter":7,"name":"四闸合流","drops":[[0,4],[3,1],[4,4],[5,4],[7,4],[11,2],[12,3],[14,2],[15,1]],"gates":{"1":0,"8":0,"9":1,"18":1},"budget":4,"title":"追踪箭头穿过哪几扇闸","note":"金色虚线标记能击中水珠的路径。","review":{"focus":"第1滴的关键水路从1行5列出发，经2行5列、2行4列、4行4列折向4行1列。参考解法在第2滴前会重新拨动1行2列。","check":"最少4滴。2/9颗水珠可以作为最优首点（1行5列、2行3列）。可行的首点与朝向组合有6种。参考解法使用全部4个闸，转闸7次。","mistake":"误点示例。保持开局朝向，点1行5列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把2行5列拨成／，4行4列拨成／，再点1行5列（4级）。本次爆开1行5列。1行4列升至2级、4行1列升至2级。1行5列的水花经2行5列、2行4列、4行4列折向4行1列。余8颗。","把1行2列拨成＼，再点2行3列（4级）。本次爆开2行3列、2行1列、1行1列。1行4列升至4级、3行2列升至3级、3行3列升至4级、4行1列升至4级。2行3列的水花经2行4列折向1行4列。余5颗。","把1行2列拨成／，2行4列拨成＼，2行5列拨成＼，再点1行4列（4级）。本次爆开1行4列。3行2列升至4级、3行5列升至3级。1行4列的水花经2行4列、2行5列折向3行5列。余4颗。","把2行4列拨成／，再点3行3列（4级）。本次爆开3行3列、3行2列、3行5列、4行1列。3行5列的水花经2行5列、2行4列、4行4列折向4行1列。清空。"]},"hints":[{"board":"4001440400023021000000000","left":4,"target":4,"gates":{"1":0,"8":0,"9":0,"18":0}},{"board":"4002040400023022000000000","left":3,"target":7,"gates":{"1":1,"8":0,"9":0,"18":0}},{"board":"0004000000034024000000000","left":2,"target":3,"gates":{"1":0,"8":1,"9":1,"18":0}},{"board":"0000000000044034000000000","left":1,"target":12,"gates":{"1":0,"8":0,"9":1,"18":0}}]},
+    {"id":81,"chapter":8,"name":"远端先行","drops":[[3,2],[4,1],[13,4],[15,4],[18,4],[19,2],[23,1],[24,2]],"gates":{"1":0,"6":0,"9":1,"21":1},"budget":5,"title":"把棋盘拆成几段想","note":"打通一段后，下一滴可以沿新空出的格子走。","review":{"focus":"给1行5列补水是解法的一环，目的是让它进入后续连锁。第2滴的关键水路从4行5列出发，经2行5列、2行2列、5行2列折向5行4列。参考解法在第3滴前会重新拨动2行2列。","check":"最少5滴。7/8颗水珠可以作为最优首点（1行4列、1行5列、3行4列、4行4列、4行5列、5行4列、5行5列）。可行的首点与朝向组合有112种。参考解法使用全部4个闸，转闸3次。","mistake":"误点示例。保持开局朝向，点4行1列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点3行4列（4级）。本次爆开3行4列、4行4列、4行1列。1行4列升至4级、4行5列升至4级、5行4列升至2级。余5颗。","点4行5列（4级）。本次爆开4行5列。5行4列升至3级、5行5列升至3级。4行5列的水花经2行5列、2行2列、5行2列折向5行4列。余4颗。","把2行2列拨成＼，再点1行4列（4级）。本次爆开1行4列。1行5列升至2级、5行4列升至4级、5行5列升至4级。1行4列的水花经1行2列、2行2列、2行5列折向5行5列。余3颗。","点1行5列（2级）。1行5列升至3级。余3颗。","把2行2列拨成／，2行5列拨成／，再点5行4列（4级）。本次爆开5行4列、5行5列、1行5列。5行4列的水花经5行2列、2行2列、2行5列折向1行5列。清空。"]},"hints":[{"board":"0002100000000404004200012","left":5,"target":13,"gates":{"1":0,"6":0,"9":1,"21":1}},{"board":"0004100000000000000400022","left":4,"target":19,"gates":{"1":0,"6":0,"9":1,"21":1}},{"board":"0004100000000000000000033","left":3,"target":3,"gates":{"1":0,"6":1,"9":1,"21":1}},{"board":"0000200000000000000000044","left":2,"target":4,"gates":{"1":0,"6":1,"9":1,"21":1}},{"board":"0000300000000000000000044","left":1,"target":23,"gates":{"1":0,"6":0,"9":0,"21":1}}]},
+    {"id":82,"chapter":8,"name":"切开一路","drops":[[0,4],[1,2],[4,3],[6,2],[7,3],[8,4],[9,1],[12,3],[15,4],[20,2]],"gates":{"16":0,"17":1,"21":1,"23":0},"budget":5,"title":"把棋盘拆成几段想","note":"打通一段后，下一滴可以沿新空出的格子走。","review":{"focus":"第1滴的关键水路从2行4列出发，经5行4列、5行2列、4行2列、4行3列折向3行3列。参考解法在第3滴前会重新拨动4行2列。","check":"最少5滴。8/10颗水珠可以作为最优首点（1行2列、1行5列、2行2列、2行4列、2行5列、3行3列、4行1列、5行1列）。可行的首点与朝向组合有126种。参考解法使用全部4个闸，转闸2次。","mistake":"误点示例。保持开局朝向，点1行1列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把4行3列拨成／，再点2行4列（4级）。本次爆开2行4列。2行3列升至4级、2行5列升至2级、3行3列升至4级。2行4列的水花经5行4列、5行2列、4行2列、4行3列折向3行3列。余9颗。","点4行1列（4级）。本次爆开4行1列、1行1列。1行2列升至3级、2行2列升至3级、5行1列升至4级。4行1列的水花经4行2列折向2行2列。余7颗。","把4行2列拨成＼，再点3行3列（4级）。本次爆开3行3列、2行3列、2行2列、1行2列。1行5列升至4级、2行5列升至4级。3行3列的水花经4行3列、4行2列折向2行2列。余3颗。","点1行5列（4级）。本次爆开1行5列、2行5列。余1颗。","点5行1列（4级）。本次爆开5行1列。清空。"]},"hints":[{"board":"4200302341003004000020000","left":5,"target":8,"gates":{"16":0,"17":0,"21":1,"23":0}},{"board":"4200302402004004000020000","left":4,"target":15,"gates":{"16":0,"17":0,"21":1,"23":0}},{"board":"0300303402004000000040000","left":3,"target":12,"gates":{"16":1,"17":0,"21":1,"23":0}},{"board":"0000400004000000000040000","left":2,"target":4,"gates":{"16":1,"17":0,"21":1,"23":0}},{"board":"0000000000000000000040000","left":1,"target":20,"gates":{"16":1,"17":0,"21":1,"23":0}}]},
+    {"id":83,"chapter":8,"name":"把水送回去","drops":[[0,4],[1,4],[9,2],[17,2],[18,2],[19,2],[20,3],[22,3],[24,3]],"gates":{"2":0,"6":1,"8":0,"21":0},"budget":5,"title":"把棋盘拆成几段想","note":"打通一段后，下一滴可以沿新空出的格子走。","review":{"focus":"第2滴的关键水路从5行1列出发，经5行2列、2行2列、2行4列折向4行4列。参考解法在第2滴前会重新拨动2行2列。","check":"最少5滴。5/9颗水珠可以作为最优首点（1行2列、2行5列、4行5列、5行3列、5行5列）。可行的首点与朝向组合有66种。参考解法使用全部4个闸，转闸4次。","mistake":"误点示例。保持开局朝向，点1行2列（4级）。此后即使改走最省路线，也至少差2滴，需要重开。","steps":["把1行3列拨成＼，2行4列拨成＼，再点1行2列（4级）。本次爆开1行2列、1行1列。4行3列升至4级、4行4列升至3级、5行1列升至4级。1行2列的水花经2行2列、2行4列折向4行4列。余7颗。","把2行2列拨成／，再点5行1列（4级）。本次爆开5行1列。4行4列升至4级。5行1列的水花经5行2列、2行2列、2行4列折向4行4列。余6颗。","把5行2列拨成＼，再点4行4列（4级）。本次爆开4行4列、4行3列、5行3列。4行5列升至4级、5行5列升至4级。4行4列的水花经2行4列、2行2列、5行2列折向5行3列。余3颗。","点4行5列（4级）。本次爆开4行5列、5行5列。2行5列升至4级。余1颗。","点2行5列（4级）。本次爆开2行5列。清空。"]},"hints":[{"board":"4400000002000000022230303","left":5,"target":1,"gates":{"2":1,"6":1,"8":1,"21":0}},{"board":"0000000002000000043240303","left":4,"target":20,"gates":{"2":1,"6":0,"8":1,"21":0}},{"board":"0000000002000000044200303","left":3,"target":18,"gates":{"2":1,"6":0,"8":1,"21":1}},{"board":"0000000002000000000400004","left":2,"target":19,"gates":{"2":1,"6":0,"8":1,"21":1}},{"board":"0000000004000000000000000","left":1,"target":9,"gates":{"2":1,"6":0,"8":1,"21":1}}]},
+    {"id":84,"chapter":8,"name":"四角留白","drops":[[1,1],[6,4],[8,4],[12,3],[13,2],[17,4],[20,4],[23,3]],"gates":{"5":1,"7":1,"9":1,"14":1},"budget":5,"title":"把棋盘拆成几段想","note":"打通一段后，下一滴可以沿新空出的格子走。","review":{"focus":"给1行2列补水是解法的一环，目的是让它进入后续连锁。第1滴的关键水路从2行4列出发，经2行5列、3行5列折向3行4列。参考解法在第2滴前会重新拨动2行1列、2行3列。","check":"最少5滴。4/8颗水珠可以作为最优首点（1行2列、2行2列、2行4列、5行1列）。可行的首点与朝向组合有28种。参考解法使用全部4个闸，转闸4次。","mistake":"误点示例。保持开局朝向，点2行4列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把2行3列拨成／，3行5列拨成／，再点2行4列（4级）。本次爆开2行4列。3行3列升至4级、3行4列升至4级。2行4列的水花经2行5列、3行5列折向3行4列。余7颗。","把2行1列拨成／，2行3列拨成＼，再点2行2列（4级）。本次爆开2行2列、3行3列、3行4列、4行3列、5行1列、5行4列。1行2列升至2级。2行2列的水花经2行3列折向3行3列。余1颗。","点1行2列（2级）。1行2列升至3级。余1颗。","点1行2列（3级）。1行2列升至4级。余1颗。","点1行2列（4级）。本次爆开1行2列。清空。"]},"hints":[{"board":"0100004040003200040040030","left":5,"target":8,"gates":{"5":1,"7":0,"9":1,"14":0}},{"board":"0100004000004400040040030","left":4,"target":6,"gates":{"5":0,"7":1,"9":1,"14":0}},{"board":"0200000000000000000000000","left":3,"target":1,"gates":{"5":0,"7":1,"9":1,"14":0}},{"board":"0300000000000000000000000","left":2,"target":1,"gates":{"5":0,"7":1,"9":1,"14":0}},{"board":"0400000000000000000000000","left":1,"target":1,"gates":{"5":0,"7":1,"9":1,"14":0}}]},
+    {"id":85,"chapter":8,"name":"交叉以后","drops":[[3,3],[5,3],[7,2],[9,4],[10,2],[12,3],[19,2],[20,3],[22,4]],"gates":{"1":0,"6":1,"15":0,"21":0},"budget":5,"title":"把棋盘拆成几段想","note":"打通一段后，下一滴可以沿新空出的格子走。","review":{"focus":"给3行1列补水是解法的一环，目的是让它进入后续连锁。第3滴的关键水路从5行3列出发，经5行2列、2行2列折向2行1列。参考解法在第3滴前会重新拨动5行2列。","check":"最少5滴。2/9颗水珠可以作为最优首点（3行1列、3行3列）。可行的首点与朝向组合有32种。参考解法使用全部4个闸，转闸4次。","mistake":"误点示例。保持开局朝向，点2行5列（4级）。此后即使改走最省路线，也至少差2滴，需要重开。","steps":["点3行1列（2级）。3行1列升至3级。余9颗。","点3行3列（3级）。3行3列升至4级。余9颗。","把5行2列拨成＼，再点3行3列（4级）。本次爆开3行3列、5行3列。2行1列升至4级、2行3列升至4级、3行1列升至4级。5行3列的水花经5行2列、2行2列折向2行1列。余7颗。","把4行1列拨成＼，5行2列拨成／，再点3行1列（4级）。本次爆开3行1列、2行1列。4行5列升至4级、5行1列升至4级。2行1列的水花经2行2列、5行2列折向5行1列。余5颗。","把4行1列拨成／，再点2行3列（4级）。本次爆开2行3列、2行5列、4行5列、1行4列、5行1列。2行3列的水花经2行2列、1行2列折向1行4列。清空。"]},"hints":[{"board":"0003030204203000000230400","left":5,"target":10,"gates":{"1":0,"6":1,"15":0,"21":0}},{"board":"0003030204303000000230400","left":4,"target":12,"gates":{"1":0,"6":1,"15":0,"21":0}},{"board":"0003030204304000000230400","left":3,"target":12,"gates":{"1":0,"6":1,"15":0,"21":1}},{"board":"0003040404400000000230000","left":2,"target":10,"gates":{"1":0,"6":1,"15":1,"21":0}},{"board":"0003000404000000000440000","left":1,"target":7,"gates":{"1":0,"6":1,"15":0,"21":0}}]},
+    {"id":86,"chapter":8,"name":"两次读盘","drops":[[2,4],[4,2],[6,2],[7,2],[9,3],[10,4],[16,4],[20,3],[23,2]],"gates":{"1":1,"8":1,"15":1,"18":1},"budget":5,"title":"把棋盘拆成几段想","note":"打通一段后，下一滴可以沿新空出的格子走。","review":{"focus":"给2行2列补水是解法的一环，目的是让它进入后续连锁。第4滴的关键水路从2行3列出发，经2行4列、4行4列、4行1列折向5行1列。参考解法在第4滴前会重新拨动4行1列、4行4列。","check":"最少5滴。2/9颗水珠可以作为最优首点（1行3列、2行2列）。可行的首点与朝向组合有24种。参考解法使用全部4个闸，转闸4次。","mistake":"误点示例。保持开局朝向，点1行3列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把1行2列拨成／，再点1行3列（4级）。本次爆开1行3列。1行5列升至3级、2行2列升至3级、2行3列升至3级。1行3列的水花经1行2列折向2行2列。余8颗。","点2行2列（3级）。2行2列升至4级。余8颗。","点2行2列（4级）。本次爆开2行2列、4行2列、3行1列、1行5列。2行3列升至4级、2行5列升至4级、5行4列升至4级。3行1列的水花经4行1列、4行4列折向5行4列。余4颗。","把4行1列拨成／，4行4列拨成／，再点2行3列（4级）。本次爆开2行3列。5行1列升至4级。2行3列的水花经2行4列、4行4列、4行1列折向5行1列。余3颗。","把2行4列拨成／，再点2行5列（4级）。本次爆开2行5列、5行1列、5行4列。2行5列的水花经2行4列、4行4列、4行1列折向5行1列。清空。"]},"hints":[{"board":"0040202203400000400030020","left":5,"target":2,"gates":{"1":0,"8":1,"15":1,"18":1}},{"board":"0000303303400000400030020","left":4,"target":6,"gates":{"1":0,"8":1,"15":1,"18":1}},{"board":"0000304303400000400030020","left":3,"target":6,"gates":{"1":0,"8":1,"15":1,"18":1}},{"board":"0000000404000000000030040","left":2,"target":7,"gates":{"1":0,"8":1,"15":0,"18":0}},{"board":"0000000004000000000040040","left":1,"target":9,"gates":{"1":0,"8":0,"15":0,"18":0}}]},
+    {"id":87,"chapter":8,"name":"让最后一颗等一等","drops":[[0,1],[6,3],[12,2],[15,4],[18,3],[20,4],[23,4],[24,2]],"gates":{"13":1,"16":1,"17":1,"19":0},"budget":5,"title":"把棋盘拆成几段想","note":"打通一段后，下一滴可以沿新空出的格子走。","review":{"focus":"给1行1列补水是解法的一环，目的是让它进入后续连锁。第2滴的关键水路从2行2列出发，经4行2列、4行3列折向3行3列。参考解法在第2滴前会重新拨动4行2列、4行3列。","check":"最少5滴。2/8颗水珠可以作为最优首点（1行1列、4行1列）。可行的首点与朝向组合有24种。参考解法使用全部4个闸，转闸5次。","mistake":"误点示例。保持开局朝向，点4行1列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把4行2列拨成／，再点4行1列（4级）。本次爆开4行1列、5行1列、5行4列。1行1列升至3级、2行2列升至4级、4行4列升至4级、5行5列升至3级。4行1列的水花经4行2列折向2行2列。余5颗。","把4行2列拨成＼，4行3列拨成／，再点2行2列（4级）。本次爆开2行2列。3行3列升至3级。2行2列的水花经4行2列、4行3列折向3行3列。余4颗。","把4行3列拨成＼，4行5列拨成＼，再点4行4列（4级）。本次爆开4行4列、3行3列、5行5列。3行3列的水花经4行3列、4行5列折向5行5列。余1颗。","点1行1列（3级）。1行1列升至4级。余1颗。","点1行1列（4级）。本次爆开1行1列。清空。"]},"hints":[{"board":"1000003000002004003040042","left":5,"target":15,"gates":{"13":1,"16":0,"17":1,"19":0}},{"board":"3000004000002000004000003","left":4,"target":6,"gates":{"13":1,"16":1,"17":0,"19":0}},{"board":"3000000000003000004000003","left":3,"target":18,"gates":{"13":1,"16":1,"17":1,"19":1}},{"board":"3000000000000000000000000","left":2,"target":0,"gates":{"13":1,"16":1,"17":1,"19":1}},{"board":"4000000000000000000000000","left":1,"target":0,"gates":{"13":1,"16":1,"17":1,"19":1}}]},
+    {"id":88,"chapter":8,"name":"连续换闸","drops":[[3,1],[9,2],[15,4],[16,1],[17,3],[19,1],[20,4],[23,4],[24,4]],"gates":{"6":0,"7":1,"18":0,"22":0},"budget":5,"title":"把棋盘拆成几段想","note":"打通一段后，下一滴可以沿新空出的格子走。","review":{"focus":"给2行5列补水是解法的一环，目的是让它进入后续连锁。第4滴的关键水路从5行4列出发，经5行3列、2行3列、2行2列折向4行2列。参考解法在第3滴前会重新拨动2行3列。","check":"最少5滴。1/9颗水珠可以作为最优首点（2行5列）。可行的首点与朝向组合有16种。参考解法使用全部4个闸，转闸4次。","mistake":"误点示例。保持开局朝向，点4行1列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点2行5列（2级）。2行5列升至3级。余9颗。","点2行5列（3级）。2行5列升至4级。余9颗。","把2行3列拨成／，再点2行5列（4级）。本次爆开2行5列。4行3列升至4级、4行5列升至2级。2行5列的水花经2行3列折向4行3列。余8颗。","把2行3列拨成＼，5行3列拨成＼，再点4行3列（4级）。本次爆开4行3列、5行4列、5行5列、4行2列、4行1列、5行1列。1行4列升至4级、4行5列升至4级。5行4列的水花经5行3列、2行3列、2行2列折向4行2列。余2颗。","把4行4列拨成＼，再点1行4列（4级）。本次爆开1行4列、4行5列。1行4列的水花经4行4列折向4行5列。清空。"]},"hints":[{"board":"0001000002000004130140044","left":5,"target":9,"gates":{"6":0,"7":1,"18":0,"22":0}},{"board":"0001000003000004130140044","left":4,"target":9,"gates":{"6":0,"7":1,"18":0,"22":0}},{"board":"0001000004000004130140044","left":3,"target":9,"gates":{"6":0,"7":0,"18":0,"22":0}},{"board":"0001000000000004140240044","left":2,"target":17,"gates":{"6":0,"7":1,"18":0,"22":1}},{"board":"0004000000000000000400000","left":1,"target":3,"gates":{"6":0,"7":1,"18":1,"22":1}}]},
+    {"id":89,"chapter":8,"name":"找回下游","drops":[[2,2],[3,3],[4,3],[5,4],[6,3],[7,2],[12,4],[16,3],[19,3],[24,1]],"gates":{"8":1,"15":1,"17":1,"18":0},"budget":5,"title":"把棋盘拆成几段想","note":"打通一段后，下一滴可以沿新空出的格子走。","review":{"focus":"给5行5列补水是解法的一环，目的是让它进入后续连锁。第1滴的关键水路从3行3列出发，经4行3列、4行4列、2行4列折向2行3列。参考解法在第4滴前会重新拨动2行4列、4行3列。","check":"最少5滴。2/10颗水珠可以作为最优首点（3行3列、5行5列）。可行的首点与朝向组合有18种。参考解法使用全部4个闸，转闸4次。","mistake":"误点示例。保持开局朝向，点2行1列（4级）。此后即使改走最省路线，也至少差2滴，需要重开。","steps":["点3行3列（4级）。本次爆开3行3列。2行3列升至4级。3行3列的水花经4行3列、4行4列、2行4列折向2行3列。余9颗。","点5行5列（1级）。5行5列升至2级。余9颗。","点5行5列（2级）。5行5列升至3级。余9颗。","把2行4列拨成／，4行3列拨成／，再点2行3列（4级）。本次爆开2行3列。1行3列升至3级、1行4列升至4级、2行2列升至4级、4行2列升至4级。2行3列的水花经2行4列折向1行4列。余8颗。","把2行4列拨成＼，4行4列拨成＼，再点2行2列（4级）。本次爆开2行2列、2行1列、4行2列、4行5列、1行3列、1行4列、1行5列、5行5列。2行2列的水花经2行4列、4行4列折向4行5列。清空。"]},"hints":[{"board":"0023343200004000300300001","left":5,"target":12,"gates":{"8":1,"15":1,"17":1,"18":0}},{"board":"0023343400000000300300001","left":4,"target":24,"gates":{"8":1,"15":1,"17":1,"18":0}},{"board":"0023343400000000300300002","left":3,"target":24,"gates":{"8":1,"15":1,"17":1,"18":0}},{"board":"0023343400000000300300003","left":2,"target":7,"gates":{"8":0,"15":1,"17":0,"18":0}},{"board":"0034344000000000400300003","left":1,"target":6,"gates":{"8":1,"15":1,"17":0,"18":1}}]},
+    {"id":90,"chapter":8,"name":"分段收网","drops":[[0,4],[2,1],[3,4],[7,2],[8,2],[9,4],[15,3],[16,2],[23,3],[24,1]],"gates":{"10":0,"12":0,"19":1,"21":0},"budget":5,"title":"把棋盘拆成几段想","note":"打通一段后，下一滴可以沿新空出的格子走。","review":{"focus":"给2行4列补水是解法的一环，目的是让它进入后续连锁。第1滴的关键水路从1行1列出发，经3行1列、3行3列折向2行3列。参考解法在第4滴前会重新拨动3行1列、4行5列、5行2列。","check":"最少5滴。2/10颗水珠可以作为最优首点（1行1列、2行4列）。可行的首点与朝向组合有20种。参考解法使用全部4个闸，转闸5次。","mistake":"误点示例。保持开局朝向，点1行1列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把3行1列拨成＼，再点1行1列（4级）。本次爆开1行1列。1行3列升至2级、2行3列升至3级。1行1列的水花经3行1列、3行3列折向2行3列。余9颗。","点2行4列（2级）。2行4列升至3级。余9颗。","点2行4列（3级）。2行4列升至4级。余9颗。","把3行1列拨成／，4行5列拨成／，5行2列拨成＼，再点2行4列（4级）。本次爆开2行4列、1行4列、2行5列、2行3列、5行4列。1行3列升至4级、4行1列升至4级、4行2列升至4级、5行5列升至2级。2行3列的水花经3行3列、3行1列折向4行1列。余4颗。","把4行5列拨成＼，再点4行2列（4级）。本次爆开4行2列、4行1列、1行3列、5行5列。4行1列的水花经3行1列、3行3列折向1行3列。清空。"]},"hints":[{"board":"4014000224000003200000031","left":5,"target":0,"gates":{"10":1,"12":0,"19":1,"21":0}},{"board":"0024000324000003200000031","left":4,"target":8,"gates":{"10":1,"12":0,"19":1,"21":0}},{"board":"0024000334000003200000031","left":3,"target":8,"gates":{"10":1,"12":0,"19":1,"21":0}},{"board":"0024000344000003200000031","left":2,"target":8,"gates":{"10":0,"12":0,"19":0,"21":1}},{"board":"0040000000000004400000002","left":1,"target":16,"gates":{"10":0,"12":0,"19":1,"21":1}}]},
+    {"id":91,"chapter":9,"name":"花园长路","drops":[[4,3],[6,4],[7,1],[8,2],[13,2],[14,4],[15,3],[16,2],[17,2],[21,4]],"gates":{"1":0,"11":1,"12":0,"23":1},"budget":5,"title":"把要用的水和要转的闸一起规划","note":"先试射，确认出口和下一轮起点后再点水。","review":{"focus":"给3行4列补水是解法的一环，目的是让它进入后续连锁。第5滴的关键水路从1行5列出发，经1行2列、3行2列、3行3列折向4行3列。参考解法在第4滴前会重新拨动3行2列、5行4列。","check":"最少5滴。2/10颗水珠可以作为最优首点（3行4列、4行2列）。可行的首点与朝向组合有32种。参考解法使用全部4个闸，转闸4次。","mistake":"误点示例。保持开局朝向，点2行2列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点3行4列（2级）。3行4列升至3级。余10颗。","点4行2列（2级）。4行2列升至3级。余10颗。","点4行2列（3级）。4行2列升至4级。余10颗。","把3行2列拨成／，5行4列拨成／，再点4行2列（4级）。本次爆开4行2列、5行2列。2行3列升至3级、3行4列升至4级、4行1列升至4级、4行3列升至3级。4行2列的水花经3行2列、3行3列折向2行3列。余8颗。","把3行2列拨成＼，3行3列拨成＼，再点3行4列（4级）。本次爆开3行4列、3行5列、2行3列、2行2列、2行4列、1行5列、4行3列、4行1列。1行5列的水花经1行2列、3行2列、3行3列折向4行3列。清空。"]},"hints":[{"board":"0000304120000243220004000","left":5,"target":13,"gates":{"1":0,"11":1,"12":0,"23":1}},{"board":"0000304120000343220004000","left":4,"target":16,"gates":{"1":0,"11":1,"12":0,"23":1}},{"board":"0000304120000343320004000","left":3,"target":16,"gates":{"1":0,"11":1,"12":0,"23":1}},{"board":"0000304120000343420004000","left":2,"target":16,"gates":{"1":0,"11":0,"12":0,"23":0}},{"board":"0000304320000444030000000","left":1,"target":13,"gates":{"1":0,"11":1,"12":1,"23":0}}]},
+    {"id":92,"chapter":9,"name":"等满再破","drops":[[4,3],[6,4],[7,2],[9,3],[11,4],[17,2],[19,3],[20,1],[21,4]],"gates":{"3":1,"12":0,"18":1,"23":1},"budget":5,"title":"把要用的水和要转的闸一起规划","note":"先试射，确认出口和下一轮起点后再点水。","review":{"focus":"给2行3列补水是解法的一环，目的是让它进入后续连锁。第3滴的关键水路从5行2列出发，经5行4列、4行4列折向4行5列。参考解法在第3滴前会重新拨动1行4列、3行3列、4行4列、5行4列。","check":"最少5滴。2/9颗水珠可以作为最优首点（2行3列、5行1列）。可行的首点与朝向组合有32种。参考解法使用全部4个闸，转闸5次。","mistake":"误点示例。保持开局朝向，点2行2列（4级）。此后即使改走最省路线，也至少差2滴，需要重开。","steps":["点2行3列（2级）。2行3列升至3级。余9颗。","点2行3列（3级）。2行3列升至4级。余9颗。","把1行4列拨成／，3行3列拨成＼，4行4列拨成／，5行4列拨成／，再点2行3列（4级）。本次爆开2行3列、2行2列、3行2列、2行5列、5行2列、4行5列、1行5列。4行3列升至4级、5行1列升至3级。5行2列的水花经5行4列、4行4列折向4行5列。余2颗。","点5行1列（3级）。5行1列升至4级。余2颗。","把4行4列拨成＼，再点4行3列（4级）。本次爆开4行3列、5行1列。4行3列的水花经4行4列、5行4列折向5行1列。清空。"]},"hints":[{"board":"0000304203040000020314000","left":5,"target":7,"gates":{"3":1,"12":0,"18":1,"23":1}},{"board":"0000304303040000020314000","left":4,"target":7,"gates":{"3":1,"12":0,"18":1,"23":1}},{"board":"0000304403040000020314000","left":3,"target":7,"gates":{"3":0,"12":1,"18":0,"23":0}},{"board":"0000000000000000040030000","left":2,"target":20,"gates":{"3":0,"12":1,"18":0,"23":0}},{"board":"0000000000000000040040000","left":1,"target":17,"gates":{"3":0,"12":1,"18":1,"23":0}}]},
+    {"id":93,"chapter":9,"name":"沿边折回","drops":[[1,1],[4,3],[7,3],[9,1],[13,4],[16,4],[19,3],[20,4],[22,4]],"gates":{"2":0,"3":1,"8":1,"21":1},"budget":5,"title":"把要用的水和要转的闸一起规划","note":"先试射，确认出口和下一轮起点后再点水。","review":{"focus":"给2行5列补水是解法的一环，目的是让它进入后续连锁。第4滴的关键水路从2行5列出发，经2行4列、1行4列、1行3列折向2行3列。参考解法在第4滴前会重新拨动2行4列。","check":"最少5滴。2/9颗水珠可以作为最优首点（2行5列、3行4列）。可行的首点与朝向组合有24种。参考解法使用全部4个闸，转闸6次。","mistake":"误点示例。保持开局朝向，点3行4列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把2行4列拨成／，再点3行4列（4级）。本次爆开3行4列。2行5列升至2级。3行4列的水花经2行4列折向2行5列。余8颗。","点2行5列（2级）。2行5列升至3级。余8颗。","点2行5列（3级）。2行5列升至4级。余8颗。","把2行4列拨成＼，再点2行5列（4级）。本次爆开2行5列。1行5列升至4级、2行3列升至4级、4行5列升至4级。2行5列的水花经2行4列、1行4列、1行3列折向2行3列。余7颗。","把1行3列拨成＼，1行4列拨成／，2行4列拨成／，5行2列拨成／，再点1行5列（4级）。本次爆开1行5列、4行5列、2行3列、4行2列、5行3列、5行1列、1行2列。1行5列的水花经1行4列、2行4列折向2行3列。清空。"]},"hints":[{"board":"0100300301000400400340400","left":5,"target":13,"gates":{"2":0,"3":1,"8":0,"21":1}},{"board":"0100300302000000400340400","left":4,"target":9,"gates":{"2":0,"3":1,"8":0,"21":1}},{"board":"0100300303000000400340400","left":3,"target":9,"gates":{"2":0,"3":1,"8":0,"21":1}},{"board":"0100300304000000400340400","left":2,"target":9,"gates":{"2":0,"3":1,"8":1,"21":1}},{"board":"0100400400000000400440400","left":1,"target":4,"gates":{"2":1,"3":0,"8":0,"21":0}}]},
+    {"id":94,"chapter":9,"name":"多轮调闸","drops":[[0,3],[2,4],[7,2],[8,2],[9,4],[15,1],[20,4],[22,4],[23,3],[24,2]],"gates":{"6":1,"11":1,"13":0,"16":1},"budget":5,"title":"把要用的水和要转的闸一起规划","note":"先试射，确认出口和下一轮起点后再点水。","review":{"focus":"给4行1列补水是解法的一环，目的是让它进入后续连锁。第3滴的关键水路从5行4列出发，经3行4列、3行2列、4行2列折向4行1列。参考解法在第3滴前会重新拨动3行2列、3行4列、4行2列。","check":"最少5滴。2/10颗水珠可以作为最优首点（4行1列、5行4列）。可行的首点与朝向组合有32种。参考解法使用全部4个闸，转闸6次。","mistake":"误点示例。保持开局朝向，点1行3列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点4行1列（1级）。4行1列升至2级。余10颗。","点5行4列（3级）。5行4列升至4级。余10颗。","把3行2列拨成／，3行4列拨成＼，4行2列拨成／，再点5行4列（4级）。本次爆开5行4列、5行3列、5行1列、5行5列、2行5列。2行3列升至3级、2行4列升至3级、4行1列升至4级。5行4列的水花经3行4列、3行2列、4行2列折向4行1列。余5颗。","把3行4列拨成／，再点4行1列（4级）。本次爆开4行1列。1行1列升至4级、2行4列升至4级。4行1列的水花经4行2列、3行2列、3行4列折向2行4列。余4颗。","把2行2列拨成／，3行2列拨成＼，再点2行4列（4级）。本次爆开2行4列、2行3列、1行3列、1行1列。2行4列的水花经3行4列、3行2列、2行2列折向2行3列。清空。"]},"hints":[{"board":"3040000224000001000040432","left":5,"target":15,"gates":{"6":1,"11":1,"13":0,"16":1}},{"board":"3040000224000002000040432","left":4,"target":23,"gates":{"6":1,"11":1,"13":0,"16":1}},{"board":"3040000224000002000040442","left":3,"target":23,"gates":{"6":1,"11":0,"13":1,"16":0}},{"board":"3040000330000004000000000","left":2,"target":15,"gates":{"6":1,"11":0,"13":0,"16":0}},{"board":"4040000340000000000000000","left":1,"target":8,"gates":{"6":0,"11":1,"13":0,"16":0}}]},
+    {"id":95,"chapter":9,"name":"远角接力","drops":[[1,3],[5,1],[7,2],[11,4],[16,2],[18,4],[19,3],[21,3],[22,1]],"gates":{"8":0,"10":0,"13":0,"15":0},"budget":5,"title":"把要用的水和要转的闸一起规划","note":"先试射，确认出口和下一轮起点后再点水。","review":{"focus":"给5行3列补水是解法的一环，目的是让它进入后续连锁。第2滴的关键水路从4行2列出发，经4行1列、3行1列、3行4列、2行4列折向2行3列。参考解法在第2滴前会重新拨动2行4列、3行1列、3行4列、4行1列。","check":"最少5滴。2/9颗水珠可以作为最优首点（3行2列、5行3列）。可行的首点与朝向组合有20种。参考解法使用全部4个闸，转闸7次。","mistake":"误点示例。保持开局朝向，点3行2列（4级）。此后即使改走最省路线，也至少差2滴，需要重开。","steps":["把3行1列拨成＼，3行4列拨成＼，再点3行2列（4级）。本次爆开3行2列、4行4列。1行2列升至4级、2行1列升至3级、4行2列升至4级、4行5列升至4级。4行4列的水花经3行4列、3行1列折向2行1列。余7颗。","把2行4列拨成＼，3行1列拨成／，3行4列拨成／，4行1列拨成＼，再点4行2列（4级）。本次爆开4行2列、1行2列、4行5列、5行2列。2行3列升至4级、5行3列升至2级。4行2列的水花经4行1列、3行1列、3行4列、2行4列折向2行3列。余3颗。","把3行1列拨成＼，再点2行3列（4级）。本次爆开2行3列、2行1列。5行3列升至3级。2行3列的水花经2行4列、3行4列、3行1列折向2行1列。余1颗。","点5行3列（3级）。5行3列升至4级。余1颗。","点5行3列（4级）。本次爆开5行3列。清空。"]},"hints":[{"board":"0300010200040000204303100","left":5,"target":11,"gates":{"8":0,"10":1,"13":1,"15":0}},{"board":"0400030200000000400403100","left":4,"target":16,"gates":{"8":1,"10":0,"13":0,"15":1}},{"board":"0000030400000000000000200","left":3,"target":7,"gates":{"8":1,"10":1,"13":0,"15":1}},{"board":"0000000000000000000000300","left":2,"target":22,"gates":{"8":1,"10":1,"13":0,"15":1}},{"board":"0000000000000000000000400","left":1,"target":22,"gates":{"8":1,"10":1,"13":0,"15":1}}]},
+    {"id":96,"chapter":9,"name":"回流关口","drops":[[6,2],[9,2],[10,2],[11,1],[12,3],[18,4],[19,2],[20,3],[23,4]],"gates":{"7":0,"14":0,"15":0,"17":0},"budget":5,"title":"把要用的水和要转的闸一起规划","note":"先试射，确认出口和下一轮起点后再点水。","review":{"focus":"第2滴的关键水路从5行1列出发，经4行1列、4行3列、2行3列折向2行2列。参考解法在第2滴前会重新拨动2行3列、4行3列。","check":"最少5滴。2/9颗水珠可以作为最优首点（4行4列、5行4列）。可行的首点与朝向组合有16种。参考解法使用全部4个闸，转闸9次。","mistake":"误点示例。保持开局朝向，点4行4列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把4行3列拨成＼，再点4行4列（4级）。本次爆开4行4列、5行4列。3行3列升至4级、4行5列升至3级、5行1列升至4级。4行4列的水花经4行3列折向3行3列。余7颗。","把2行3列拨成＼，4行3列拨成／，再点3行3列（4级）。本次爆开3行3列、5行1列。2行2列升至4级、2行5列升至3级、3行2列升至2级。5行1列的水花经4行1列、4行3列、2行3列折向2行2列。余5颗。","把4行3列拨成＼，再点2行2列（4级）。本次爆开2行2列。3行2列升至3级、4行5列升至4级。2行2列的水花经2行3列、4行3列折向4行5列。余4颗。","把2行3列拨成／，3行5列拨成＼，再点4行5列（4级）。本次爆开4行5列。2行5列升至4级、3行2列升至4级。4行5列的水花经4行3列、2行3列折向2行5列。余3颗。","把3行5列拨成／，4行1列拨成＼，4行3列拨成／，再点3行2列（4级）。本次爆开3行2列、2行5列、3行1列。2行5列的水花经2行3列、4行3列、4行1列折向3行1列。清空。"]},"hints":[{"board":"0000002002213000004230040","left":5,"target":18,"gates":{"7":0,"14":0,"15":0,"17":1}},{"board":"0000002002214000000340000","left":4,"target":12,"gates":{"7":1,"14":0,"15":0,"17":0}},{"board":"0000004003220000000300000","left":3,"target":6,"gates":{"7":1,"14":0,"15":0,"17":1}},{"board":"0000000003230000000400000","left":2,"target":19,"gates":{"7":0,"14":1,"15":0,"17":1}},{"board":"0000000004240000000000000","left":1,"target":11,"gates":{"7":0,"14":0,"15":1,"17":0}}]},
+    {"id":97,"chapter":9,"name":"六滴起手","drops":[[4,1],[6,4],[7,1],[9,2],[10,4],[11,4],[14,1],[15,4],[16,4],[20,1]],"gates":{"1":0,"8":1,"18":1,"19":0},"budget":6,"title":"把要用的水和要转的闸一起规划","note":"先试射，确认出口和下一轮起点后再点水。","review":{"focus":"给3行5列补水是解法的一环，目的是让它进入后续连锁。第3滴的关键水路从3行5列出发，经4行5列、4行4列、2行4列折向2行3列。参考解法在第3滴前会重新拨动2行4列、4行4列。","check":"最少6滴。3/10颗水珠可以作为最优首点（2行2列、3行5列、5行1列）。可行的首点与朝向组合有34种。参考解法使用全部4个闸，转闸4次。","mistake":"误点示例。保持开局朝向，点2行2列（4级）。此后即使改走最省路线，也至少差2滴，需要重开。","steps":["把2行4列拨成／，4行4列拨成／，再点2行2列（4级）。本次爆开2行2列、3行2列、4行2列、3行1列、4行1列。1行5列升至4级、2行3列升至2级、2行5列升至4级、3行5列升至3级、5行1列升至2级。4行2列的水花经4行4列、2行4列折向2行5列。余5颗。","点3行5列（3级）。3行5列升至4级。余5颗。","把2行4列拨成＼，4行4列拨成＼，再点3行5列（4级）。本次爆开3行5列、2行5列、1行5列、2行3列。3行5列的水花经4行5列、4行4列、2行4列折向2行3列。余1颗。","点5行1列（2级）。5行1列升至3级。余1颗。","点5行1列（3级）。5行1列升至4级。余1颗。","点5行1列（4级）。本次爆开5行1列。清空。"]},"hints":[{"board":"0000104102440014400010000","left":6,"target":6,"gates":{"1":0,"8":0,"18":0,"19":0}},{"board":"0000400204000030000020000","left":5,"target":14,"gates":{"1":0,"8":0,"18":0,"19":0}},{"board":"0000400204000040000020000","left":4,"target":14,"gates":{"1":0,"8":1,"18":1,"19":0}},{"board":"0000000000000000000020000","left":3,"target":20,"gates":{"1":0,"8":1,"18":1,"19":0}},{"board":"0000000000000000000030000","left":2,"target":20,"gates":{"1":0,"8":1,"18":1,"19":0}},{"board":"0000000000000000000040000","left":1,"target":20,"gates":{"1":0,"8":1,"18":1,"19":0}}]},
+    {"id":98,"chapter":9,"name":"最后一次换向","drops":[[1,4],[5,1],[6,1],[8,4],[9,2],[15,2],[20,4],[21,4],[22,2],[23,2]],"gates":{"2":0,"13":1,"14":0,"17":0},"budget":6,"title":"把要用的水和要转的闸一起规划","note":"先试射，确认出口和下一轮起点后再点水。","review":{"focus":"给2行2列补水是解法的一环，目的是让它进入后续连锁。第1滴的关键水路从1行2列出发，经1行3列、4行3列折向4行1列。参考解法在第5滴前会重新拨动3行4列、4行3列。","check":"最少6滴。3/10颗水珠可以作为最优首点（1行2列、2行2列、5行3列）。可行的首点与朝向组合有36种。参考解法使用全部4个闸，转闸4次。","mistake":"误点示例。保持开局朝向，点1行2列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把1行3列拨成＼，再点1行2列（4级）。本次爆开1行2列。2行2列升至2级、4行1列升至3级。1行2列的水花经1行3列、4行3列折向4行1列。余9颗。","点2行2列（2级）。2行2列升至3级。余9颗。","点5行3列（2级）。5行3列升至3级。余9颗。","点5行3列（3级）。5行3列升至4级。余9颗。","把3行4列拨成／，4行3列拨成＼，再点5行3列（4级）。本次爆开5行3列、5行2列、5行1列、4行1列、5行4列。2行1列升至2级、2行2列升至4级、2行5列升至3级。5行4列的水花经3行4列、3行5列折向2行5列。余4颗。","把3行4列拨成＼，再点2行2列（4级）。本次爆开2行2列、2行4列、2行5列、2行1列。2行4列的水花经3行4列、3行5列折向2行5列。清空。"]},"hints":[{"board":"0400011042000002000044220","left":6,"target":1,"gates":{"2":1,"13":1,"14":0,"17":0}},{"board":"0000012042000003000044220","left":5,"target":6,"gates":{"2":1,"13":1,"14":0,"17":0}},{"board":"0000013042000003000044220","left":4,"target":22,"gates":{"2":1,"13":1,"14":0,"17":0}},{"board":"0000013042000003000044320","left":3,"target":22,"gates":{"2":1,"13":1,"14":0,"17":0}},{"board":"0000013042000003000044420","left":2,"target":22,"gates":{"2":1,"13":0,"14":0,"17":1}},{"board":"0000024043000000000000000","left":1,"target":6,"gates":{"2":1,"13":1,"14":0,"17":1}}]},
+    {"id":99,"chapter":9,"name":"沿途蓄水","drops":[[1,1],[2,2],[4,4],[8,4],[9,3],[11,4],[16,3],[18,1],[23,3]],"gates":{"6":1,"12":0,"14":1,"17":0},"budget":6,"title":"把要用的水和要转的闸一起规划","note":"先试射，确认出口和下一轮起点后再点水。","review":{"focus":"给1行2列补水是解法的一环，目的是让它进入后续连锁。第2滴的关键水路从4行2列出发，经4行3列、3行3列、3行5列折向2行5列。参考解法在第2滴前会重新拨动3行3列、3行5列、4行3列。","check":"最少6滴。3/9颗水珠可以作为最优首点（1行2列、3行2列、4行4列）。可行的首点与朝向组合有34种。参考解法使用全部4个闸，转闸6次。","mistake":"误点示例。保持开局朝向，点3行2列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["把3行3列拨成＼，4行3列拨成＼，再点3行2列（4级）。本次爆开3行2列。4行2列升至4级、4行4列升至2级。3行2列的水花经3行3列、4行3列折向4行4列。余8颗。","把3行3列拨成／，3行5列拨成／，4行3列拨成／，再点4行2列（4级）。本次爆开4行2列。2行5列升至4级。4行2列的水花经4行3列、3行3列、3行5列折向2行5列。余7颗。","点1行2列（1级）。1行2列升至2级。余7颗。","点4行4列（2级）。4行4列升至3级。余7颗。","点4行4列（3级）。4行4列升至4级。余7颗。","把3行3列拨成＼，再点4行4列（4级）。本次爆开4行4列、2行4列、2行5列、1行5列、5行4列、1行3列、1行2列。2行5列的水花经3行5列、3行3列折向1行3列。清空。"]},"hints":[{"board":"0120400043040000301000030","left":6,"target":11,"gates":{"6":1,"12":1,"14":1,"17":1}},{"board":"0120400043000000402000030","left":5,"target":16,"gates":{"6":1,"12":0,"14":0,"17":0}},{"board":"0120400044000000002000030","left":4,"target":1,"gates":{"6":1,"12":0,"14":0,"17":0}},{"board":"0220400044000000002000030","left":3,"target":18,"gates":{"6":1,"12":0,"14":0,"17":0}},{"board":"0220400044000000003000030","left":2,"target":18,"gates":{"6":1,"12":0,"14":0,"17":0}},{"board":"0220400044000000004000030","left":1,"target":18,"gates":{"6":1,"12":1,"14":0,"17":0}}]},
+    {"id":100,"chapter":9,"name":"花园终局","drops":[[0,3],[1,1],[3,4],[5,4],[6,1],[12,3],[14,4],[15,1],[18,3],[24,3]],"gates":{"9":0,"10":0,"11":1,"17":1},"budget":6,"title":"把要用的水和要转的闸一起规划","note":"先试射，确认出口和下一轮起点后再点水。","review":{"focus":"给4行1列补水是解法的一环，目的是让它进入后续连锁。第4滴的关键水路从4行1列出发，经3行1列、3行2列折向2行2列。参考解法在第4滴前会重新拨动3行2列、4行3列。","check":"最少6滴。1/10颗水珠可以作为最优首点（4行1列）。可行的首点与朝向组合有16种。参考解法使用全部4个闸，转闸7次。","mistake":"误点示例。保持开局朝向，点1行4列（4级）。此后若按最省路线走，配额耗尽时可补1滴救回。","steps":["点4行1列（1级）。4行1列升至2级。余10颗。","点4行1列（2级）。4行1列升至3级。余10颗。","点4行1列（3级）。4行1列升至4级。余10颗。","把3行2列拨成／，4行3列拨成／，再点4行1列（4级）。本次爆开4行1列。2行2列升至2级、3行3列升至4级。4行1列的水花经3行1列、3行2列折向2行2列。余9颗。","把2行5列拨成＼，3行2列拨成＼，4行3列拨成＼，再点3行5列（4级）。本次爆开3行5列、3行3列。2行2列升至4级、4行4列升至4级、5行5列升至4级。3行5列的水花经2行5列折向2行2列。余7颗。","把3行1列拨成＼，3行2列拨成／，再点2行1列（4级）。本次爆开2行1列、2行2列、1行1列、5行5列、1行2列、1行4列、4行4列。2行1列的水花经3行1列、3行2列折向1行2列。清空。"]},"hints":[{"board":"3104041000003041003000003","left":6,"target":15,"gates":{"9":0,"10":0,"11":1,"17":1}},{"board":"3104041000003042003000003","left":5,"target":15,"gates":{"9":0,"10":0,"11":1,"17":1}},{"board":"3104041000003043003000003","left":4,"target":15,"gates":{"9":0,"10":0,"11":1,"17":1}},{"board":"3104041000003044003000003","left":3,"target":15,"gates":{"9":0,"10":0,"11":0,"17":0}},{"board":"3104042000004040003000003","left":2,"target":14,"gates":{"9":1,"10":0,"11":1,"17":1}},{"board":"3104044000000000004000004","left":1,"target":5,"gates":{"9":1,"10":1,"11":0,"17":1}}]}
+  ]}
+  </script>
+  <script>
+    const size = 5;
+    const directions = [[-1, 0], [0, 1], [1, 0], [0, -1]];
+    const reflected = [[1, 0, 3, 2], [3, 2, 1, 0]];
+    const {chapters, stages} = JSON.parse(document.querySelector('#level-data').textContent);
+
+    function boardFor(stage) {
+      const board = Array(size * size).fill(0);
+      for (const [index, level] of stage.drops) board[index] = level;
+      return board;
+    }
+
+    function simulate(board, gates, target, record = true) {
+      const next = board.slice();
+      const frames = [];
+      const firstTracks = [];
+      const connections = [];
+      const routes = [];
+      let exploded = 0;
+      const newRays = (index, first = false) => directions.map((_, direction) => ({index, direction, first, visited: new Set(), path: []}));
+      const addWater = (index, amount) => {
+        next[index] += amount;
+        if (next[index] <= 4) return false;
+        next[index] = 0;
+        exploded++;
+        return true;
+      };
+      const firstBurst = addWater(target, 1);
+      if (record) frames.push({board: next.slice(), rays: [], hits: [target], bursts: firstBurst ? [target] : []});
+      let rays = firstBurst ? newRays(target, true) : [];
+
+      while (rays.length) {
+        const following = [];
+        const tracks = [];
+        const hits = new Map();
+        const bursts = [];
+        for (const ray of rays) {
+          const [dy, dx] = directions[ray.direction];
+          const row = Math.floor(ray.index / size) + dy;
+          const col = ray.index % size + dx;
+          if (row < 0 || row >= size || col < 0 || col >= size) continue;
+          const index = row * size + col;
+          const visit = index * directions.length + ray.direction;
+          if (ray.visited.has(visit)) continue;
+          ray.visited.add(visit);
+          if (record) {
+            const segment = [ray.index, index];
+            tracks.push(segment);
+            if (ray.first) firstTracks.push(segment);
+            ray.path.push(segment);
+          }
+          if (index in gates) {
+            following.push({...ray, index, direction: reflected[gates[index]][ray.direction]});
+          } else if (next[index]) {
+            hits.set(index, (hits.get(index) || 0) + 1);
+            if (record) {
+              connections.push(...ray.path);
+              routes.push(ray.path);
+            }
+          } else {
+            following.push({...ray, index});
+          }
+        }
+        for (const [index, amount] of hits) {
+          if (!addWater(index, amount)) continue;
+          bursts.push(index);
+          following.push(...newRays(index));
+        }
+        if (record && tracks.length) frames.push({board: next.slice(), rays: tracks, hits: [...hits.keys()], bursts});
+        rays = following;
+      }
+      return {board: next, frames, exploded, firstTracks, connections, routes};
+    }
+
+    function gateArrangements(gates) {
+      const positions = Object.keys(gates);
+      return Array.from({length: 2 ** positions.length}, (_, mask) => {
+        const result = {...gates};
+        positions.forEach((position, offset) => { result[position] ^= (mask >> offset) & 1; });
+        return result;
+      });
+    }
+
+    function findHint(board, gates, water) {
+      if (!water) return null;
+      const arrangements = gateArrangements(gates);
+      const queue = [{board, water, first: null}];
+      const seen = new Set([board.join('')]);
+      for (let cursor = 0; cursor < queue.length; cursor++) {
+        const state = queue[cursor];
+        for (const turns of arrangements) {
+          for (let target = 0; target < state.board.length; target++) {
+            if (!state.board[target]) continue;
+            const result = simulate(state.board, turns, target, false);
+            const first = state.first || {target, gates: turns};
+            if (!result.board.some(Boolean)) return first;
+            if (state.water === 1) continue;
+            const key = result.board.join('');
+            if (seen.has(key)) continue;
+            seen.add(key);
+            queue.push({board: result.board, water: state.water - 1, first});
+          }
+        }
+      }
+      return null;
+    }
+
+    const $ = selector => document.querySelector(selector);
+    const effects = $('#effects');
+    const primary = $('#primary');
+    const restart = $('#restart');
+    const aimButton = $('#aim');
+    const chapterSelect = $('#chapter-select');
+    const stageSelect = $('#stage-select');
+    const rescueDialog = $('#rescue-dialog');
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const cells = [];
+    let state;
+    let hint = null;
+    let aimed = null;
+    let shownGate = null;
+    let shownChapter = null;
+    let animationTimer;
+    let record = {};
+    try {
+      const saved = localStorage.getItem('drop-garden-record-v2');
+      if (saved) record = JSON.parse(saved) || {};
+      else {
+        const old = JSON.parse(localStorage.getItem('drop-garden-record-v1') || '{}') || {};
+        [1, 11, 21].forEach((id, index) => { if (old[index]) record[id] = old[index]; });
+      }
+    } catch {}
+
+    function coordinate(index) {
+      return `第 ${Math.floor(index / size) + 1} 行第 ${index % size + 1} 列`;
+    }
+
+    function dropMarkup(level) {
+      return `<span class="drop" data-lvl="${level}" aria-hidden="true"><b>${level}</b></span>`;
+    }
+
+    $('#drop-states').innerHTML = ['小滴', '中滴', '大滴', '待爆'].map((name, index) =>
+      `<li class="drop-state" aria-label="水位 ${index + 1}，${name}"><span class="drop-sample">${dropMarkup(index + 1)}</span><span>${name}</span></li>`
+    ).join('');
+
+    for (let index = 0; index < size * size; index++) {
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'cell';
+      cell.style.setProperty('--wobble-delay', `${-((index * 11) % 37) / 10}s`);
+      cell.addEventListener('click', () => interact(index));
+      $('#board').insertBefore(cell, effects);
+      cells.push(cell);
+    }
+
+    chapters.forEach((chapter, index) => {
+      chapterSelect.add(new Option(`${index + 1} · ${chapter.name}`, index));
+    });
+    chapterSelect.addEventListener('change', () => reset(stages.findIndex(stage => stage.chapter === Number(chapterSelect.value))));
+    stageSelect.addEventListener('change', () => reset(Number(stageSelect.value)));
+
+    function renderStage(definition) {
+      const chapter = chapters[definition.chapter];
+      if (shownChapter !== definition.chapter) {
+        stageSelect.replaceChildren();
+        stages.forEach((stage, index) => {
+          if (stage.chapter === definition.chapter) stageSelect.add(new Option(`${stage.id} · ${stage.name}`, index));
+        });
+        shownChapter = definition.chapter;
+      }
+      chapterSelect.value = definition.chapter;
+      stageSelect.value = state.stage;
+      $('#review-title').textContent = `第 ${definition.id} 关 · ${chapter.name}`;
+      $('#review-focus').textContent = definition.review.focus;
+      $('#review-check').textContent = definition.review.check;
+      $('#review-mistake').textContent = definition.review.mistake;
+      const steps = definition.review.steps.map(text => {
+        const item = document.createElement('li');
+        item.textContent = text;
+        return item;
+      });
+      $('#review-plan').replaceChildren(...steps);
+      $('#stage-review').open = false;
+    }
+
+    function announce(title, text) {
+      $('#status-title').textContent = title;
+      $('#status-text').textContent = text;
+    }
+
+    function renderBoard(frame = null) {
+      const board = frame ? frame.board : state.board;
+      cells.forEach((cell, index) => {
+        const isGate = index in state.gates;
+        const level = board[index];
+        const kind = isGate ? 'gate' : level ? 'drop' : 'empty';
+        const gateTurn = state.gates[index];
+        const label = isGate ? `折水闸 ${gateTurn ? '＼' : '／'}` : level ? `水位 ${level}${level === 4 ? '，再加一滴会爆开' : ''}` : '空格';
+        const contentKey = `${kind}-${level}-${gateTurn}`;
+        if (cell.dataset.content !== contentKey) {
+          cell.dataset.content = contentKey;
+          cell.dataset.kind = kind;
+          cell.innerHTML = isGate ? `<span class="gate" data-turn="${gateTurn}" aria-hidden="true"></span>` : level ? dropMarkup(level) : '';
+          cell.setAttribute('aria-label', `${coordinate(index)}，${label}`);
+        }
+        cell.tabIndex = kind === 'empty' ? -1 : 0;
+        cell.setAttribute('aria-disabled', String(state.mode !== 'playing' || kind === 'empty'));
+        cell.classList.toggle('is-hint', hint?.index === index || aimed?.index === index || shownGate === index);
+        cell.classList.toggle('is-hit', Boolean(frame?.hits.includes(index)));
+        cell.classList.toggle('is-burst', Boolean(frame?.bursts.includes(index)));
+      });
+      $('#drop-count').textContent = `待清水珠 ${board.filter(Boolean).length} 颗`;
+    }
+
+    function renderControls() {
+      const {stage, water, mode, canRescue, aiming} = state;
+      const definition = stages[stage];
+      $('#board').setAttribute('aria-busy', String(mode === 'animating'));
+      $('#water-count').textContent = water;
+      $('#stage-index').textContent = `第 ${definition.id} 关 / 共 ${stages.length} 关`;
+      $('#stage-name').textContent = definition.name;
+      $('#budget').textContent = `配额 ${definition.budget} 滴`;
+      chapterSelect.disabled = stageSelect.disabled = mode === 'animating';
+      aimButton.disabled = mode !== 'playing';
+      aimButton.setAttribute('aria-pressed', String(aiming && mode === 'playing'));
+      restart.disabled = mode === 'animating';
+      restart.hidden = mode === 'lost' && !canRescue;
+      primary.disabled = mode === 'animating' || (mode === 'playing' && aiming && !aimed);
+      primary.textContent = {
+        playing: aiming ? (aimed ? '确认点水' : '选水珠') : hint ? '收起提示' : '看提示', animating: '水花连锁中',
+        lost: canRescue ? '看广告补 1 滴' : '重开本关', won: stage === stages.length - 1 ? '从头再玩' : '下一关',
+      }[mode];
+    }
+
+    function reset(stage) {
+      clearTimeout(animationTimer);
+      if (rescueDialog.open) rescueDialog.close();
+      const definition = stages[stage];
+      state = {
+        stage, water: definition.budget, board: boardFor(definition), gates: {...definition.gates},
+        clicks: 0, mode: 'playing', canRescue: false, rescued: false, aiming: false,
+      };
+      clearOverlays();
+      const best = record[definition.id] && record[definition.id] <= definition.budget ? `独立通关纪录 ${record[definition.id]} 次点水。` : '';
+      announce(definition.title, `${definition.note}${best}`);
+      renderStage(definition);
+      renderBoard();
+      renderControls();
+    }
+
+    function clearOverlays() {
+      hint = aimed = shownGate = null;
+      effects.removeAttribute('data-preview');
+      effects.replaceChildren();
+    }
+
+    function makeRay([x, y], [endX, endY], className) {
+      const dx = endX - x;
+      const dy = endY - y;
+      const ray = document.createElement('span');
+      ray.className = className;
+      Object.assign(ray.style, {left: `${x}px`, top: `${y - 1}px`, width: `${Math.hypot(dx, dy)}px`, transform: `rotate(${Math.atan2(dy, dx)}rad)`});
+      return ray;
+    }
+
+    function paintTracks(tracks, preview = false, connections = null, firstTracks = null) {
+      effects.removeAttribute('data-preview');
+      effects.replaceChildren();
+      const origin = effects.getBoundingClientRect();
+      const centers = cells.map(cell => {
+        const rect = cell.getBoundingClientRect();
+        return [rect.left - origin.left + rect.width / 2, rect.top - origin.top + rect.height / 2];
+      });
+      const children = [];
+      const segments = new Set();
+      const hitSegments = connections && new Set(connections.map(([from, to]) => `${from}:${to}`));
+      const firstSegments = firstTracks && new Set(firstTracks.map(([from, to]) => `${from}:${to}`));
+      for (const [from, to] of tracks) {
+        const key = `${from}:${to}`;
+        if (preview && segments.has(key)) continue;
+        segments.add(key);
+        const [endX, endY] = centers[to];
+        const classes = ['ray'];
+        if (preview) classes.push('preview');
+        if (preview && from in state.gates && (!firstSegments || firstSegments.has(key) || hitSegments.has(key))) classes.push('exit');
+        if (hitSegments && !hitSegments.has(key)) classes.push('weak');
+        children.push(makeRay(centers[from], [endX, endY], classes.join(' ')));
+        if (!preview) {
+          const dot = document.createElement('span');
+          dot.className = 'impact';
+          Object.assign(dot.style, {left: `${endX}px`, top: `${endY}px`});
+          children.push(dot);
+        }
+      }
+      effects.append(...children);
+    }
+
+    function neighbor(index, direction) {
+      const [dy, dx] = directions[direction];
+      const row = Math.floor(index / size) + dy;
+      const col = index % size + dx;
+      return row >= 0 && row < size && col >= 0 && col < size ? row * size + col : null;
+    }
+
+    function gateApproach(index) {
+      const approaches = new Set();
+      state.board.forEach((level, target) => {
+        if (level !== 4) return;
+        const {firstTracks} = simulate(state.board, state.gates, target);
+        for (const [from, to] of firstTracks) {
+          if (to === index) approaches.add(directions.findIndex((_, direction) => neighbor(from, direction) === index));
+        }
+      });
+      const order = [1, 2, 3, 0];
+      const actual = order.find(direction => approaches.has(direction));
+      return actual ?? order.find(direction => neighbor(index, (direction + 2) % 4) !== null);
+    }
+
+    function paintGate(index) {
+      effects.dataset.preview = 'gate';
+      effects.replaceChildren();
+      const origin = effects.getBoundingClientRect();
+      const cell = cells[index].getBoundingClientRect();
+      const center = [cell.left - origin.left + cell.width / 2, cell.top - origin.top + cell.height / 2];
+      const incoming = gateApproach(index);
+      const entry = (incoming + 2) % 4;
+      const outgoing = reflected[state.gates[index]][incoming];
+      const edge = direction => {
+        const [dy, dx] = directions[direction];
+        const next = neighbor(index, direction);
+        const rect = next === null ? null : cells[next].getBoundingClientRect();
+        const length = rect ? Math.hypot(rect.left - cell.left, rect.top - cell.top) * .85 : cell.width * .44;
+        return [center[0] + dx * length, center[1] + dy * length];
+      };
+      effects.append(makeRay(edge(entry), center, 'ray preview'), makeRay(center, edge(outgoing), 'ray preview exit'));
+      const sides = ['上', '右', '下', '左'];
+      return `从${sides[entry]}进阀，向${sides[outgoing]}反弹。`;
+    }
+
+    function showAim(index) {
+      const result = simulate(state.board, state.gates, index);
+      aimed = {index, tracks: result.frames.flatMap(frame => frame.rays), connections: result.connections, firstTracks: result.firstTracks};
+      paintTracks(aimed.tracks, true, aimed.connections, aimed.firstTracks);
+      const summary = result.exploded ? `预计爆开 ${result.exploded} 颗` : `预计水位升至 ${result.board[index]}`;
+      announce(`瞄准 · ${summary}`, result.exploded ? '金色虚线会命中水珠，箭头标出出闸方向。' : '确认点水后才会消耗 1 滴。');
+    }
+
+    function startTurn(index) {
+      clearOverlays();
+      const result = simulate(state.board, state.gates, index);
+      state.mode = 'animating';
+      state.water--;
+      state.clicks++;
+      renderControls();
+      if (reduceMotion.matches) finishTurn(result);
+      else animateTurn(result, 0);
+    }
+
+    function interact(index) {
+      if (state.mode !== 'playing') return;
+      if (index in state.gates) {
+        state.gates[index] ^= 1;
+        hint = null;
+        shownGate = index;
+        const direction = state.gates[index] ? '＼' : '／';
+        if (aimed) showAim(aimed.index);
+        else {
+          const route = paintGate(index);
+          announce(`折水闸已转为 ${direction}`, `${route}转闸免费。`);
+        }
+        renderBoard();
+        renderControls();
+      } else if (state.board[index]) {
+        if (!state.aiming) return startTurn(index);
+        shownGate = null;
+        showAim(index);
+        renderBoard();
+        renderControls();
+      }
+    }
+
+    function animateTurn(result, index) {
+      const frame = result.frames[index];
+      renderBoard(frame);
+      paintTracks(frame.rays);
+      const last = index === result.frames.length - 1;
+      animationTimer = setTimeout(() => {
+        if (last) finishTurn(result);
+        else animateTurn(result, index + 1);
+      }, last ? 170 : 67);
+    }
+
+    function finishTurn(result) {
+      state.board = result.board;
+      effects.replaceChildren();
+      if (!state.board.some(Boolean)) {
+        state.mode = 'won';
+        const {id} = stages[state.stage];
+        if (!state.rescued && (!record[id] || state.clicks < record[id])) {
+          record[id] = state.clicks;
+          try { localStorage.setItem('drop-garden-record-v2', JSON.stringify(record)); } catch {}
+        }
+        const combo = result.exploded > 1 ? `最后一滴连锁 ${result.exploded} 颗。` : '';
+        announce(state.rescued ? '补水通关' : '配额内通关', `${combo}本关点水 ${state.clicks} 次。`);
+      } else if (!state.water) {
+        state.mode = 'lost';
+        state.canRescue = !state.rescued && Boolean(findHint(state.board, state.gates, 1));
+        if (state.canRescue) {
+          announce('差 1 滴就能通关', '补水后可以在原棋盘上继续，也可以重开。');
+        } else {
+          announce('水滴用完了', `还有 ${state.board.filter(Boolean).length} 颗水珠，重开后试试另一条水路。`);
+        }
+      } else {
+        state.mode = 'playing';
+        if (result.exploded) {
+          announce(`${result.exploded > 1 ? '连锁' : '爆开'} ${result.exploded} 颗`, '看看下一滴能连到哪里。');
+        } else {
+          announce('水位 +1', '水位 4 的水珠再收到一滴就会爆开。');
+        }
+      }
+      renderBoard();
+      renderControls();
+    }
+
+    function showHint() {
+      if (hint) {
+        hint = null;
+        effects.replaceChildren();
+        announce('提示已收起', '可以继续转闸或点水。');
+      } else {
+        clearOverlays();
+        const preset = stages[state.stage].hints.find(turn => turn.board === state.board.join('') && turn.left <= state.water);
+        const move = preset || findHint(state.board, state.gates, state.water);
+        if (!move) {
+          announce('当前余水内没有清空路线', '重开本关后可以再试一条路。');
+          renderBoard();
+          return;
+        }
+        const gate = Object.keys(move.gates).find(index => move.gates[index] !== state.gates[index]);
+        if (gate !== undefined) {
+          hint = {index: Number(gate)};
+          announce('提示 · 先转高亮的黄闸', '转闸不耗水。转好后可以再看一次提示。');
+        } else {
+          hint = {index: move.target, tracks: simulate(state.board, move.gates, move.target).connections};
+          paintTracks(hint.tracks, true);
+          announce('提示 · 点高亮的水珠', hint.tracks.length ? '虚线预览哪些水珠会被水花命中。' : '先给这颗水珠补一滴水。');
+        }
+      }
+      renderBoard();
+      renderControls();
+    }
+
+    primary.addEventListener('click', () => {
+      if (state.mode === 'won') {
+        reset((state.stage + 1) % stages.length);
+      } else if (state.mode === 'lost') {
+        if (state.canRescue) rescueDialog.showModal();
+        else reset(state.stage);
+      } else if (state.mode === 'playing') {
+        if (state.aiming && aimed) startTurn(aimed.index);
+        else if (!state.aiming) showHint();
+      }
+    });
+
+    aimButton.addEventListener('click', () => {
+      if (state.mode !== 'playing') return;
+      state.aiming = !state.aiming;
+      clearOverlays();
+      if (state.aiming) announce('瞄准已打开', '点一颗水珠看路线，也可以先转闸再比较。');
+      else announce('瞄准已收起', '点击水珠可直接点水。');
+      renderBoard();
+      renderControls();
+    });
+
+    $('#ad-cancel').addEventListener('click', () => rescueDialog.close());
+    $('#ad-complete').addEventListener('click', () => {
+      if (!rescueDialog.open || state.mode !== 'lost' || !state.canRescue) return;
+      rescueDialog.close();
+      state.water = 1;
+      state.canRescue = false;
+      state.rescued = true;
+      state.mode = 'playing';
+      announce('已补 1 滴水', '回到原棋盘。需要时可以点「看提示」找最后一步。');
+      renderBoard();
+      renderControls();
+    });
+
+    restart.addEventListener('click', () => reset(state.stage));
+    window.addEventListener('resize', () => {
+      if (aimed) paintTracks(aimed.tracks, true, aimed.connections, aimed.firstTracks);
+      else if (hint?.tracks) paintTracks(hint.tracks, true);
+      else if (shownGate !== null) paintGate(shownGate);
+    });
+    reset(0);
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "5a992291-5ca9-49f5-b41e-b68c44c930b2",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleConfigID": "pop-it-game-resources",
+    "bundleName": "resources",
+    "priority": 8
+  }
+}

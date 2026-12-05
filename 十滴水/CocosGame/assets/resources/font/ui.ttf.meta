@@ -1,0 +1,12 @@
+{
+  "ver": "1.0.1",
+  "importer": "ttf-font",
+  "imported": true,
+  "uuid": "35fb5daf-a4bd-44dd-8064-0152ee5f3cd0",
+  "files": [
+    ".json",
+    "ui.ttf"
+  ],
+  "subMetas": {},
+  "userData": {}
+}
