@@ -1,0 +1,55 @@
+{
+  "ver": "2.3.14",
+  "importer": "fbx",
+  "imported": false,
+  "uuid": "e4c46cb3-aa05-46b6-accb-1e79a885146e",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "imageMetas": [
+      {
+        "name": "coin",
+        "uri": "db://assets/res/model/prop/coin.jpg"
+      }
+    ],
+    "legacyFbxImporter": true,
+    "disableMeshSplit": true,
+    "assetFinder": {
+      "meshes": [
+        "e4c46cb3-aa05-46b6-accb-1e79a885146e@5092a"
+      ],
+      "skeletons": [],
+      "textures": [
+        "e4c46cb3-aa05-46b6-accb-1e79a885146e@2fd37"
+      ],
+      "materials": [
+        "e4c46cb3-aa05-46b6-accb-1e79a885146e@cf9a9"
+      ],
+      "scenes": [
+        "e4c46cb3-aa05-46b6-accb-1e79a885146e@8038b"
+      ]
+    },
+    "fbx": {
+      "smartMaterialEnabled": false,
+      "matchMeshNames": false
+    },
+    "lods": {
+      "enable": false,
+      "hasBuiltinLOD": false,
+      "options": [
+        {
+          "screenRatio": 0.25,
+          "faceCount": 1
+        },
+        {
+          "screenRatio": 0.125,
+          "faceCount": 0.25
+        },
+        {
+          "screenRatio": 0.01,
+          "faceCount": 0.1
+        }
+      ]
+    }
+  }
+}

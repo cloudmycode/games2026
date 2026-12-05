@@ -1,0 +1,79 @@
+CCEffect %{
+  techniques:
+  - name: transparent
+    passes:
+    - vert: mist-vs:vert
+      frag: mist-fs:frag
+      rasterizerState:
+        cullMode: none
+      depthStencilState:
+        depthTest: true
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+          blendSrcAlpha: one
+          blendDstAlpha: one_minus_src_alpha
+      properties:
+        mistTint: { value: [0.16, 0.18, 0.19, 0.42], linear: true, editor: { type: color } }
+}%
+
+CCProgram mist-vs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+  #include <builtin/uniforms/cc-local>
+
+  in vec3 a_position;
+  in vec2 a_texCoord;
+  out vec3 v_worldPosition;
+  out float v_layerDensity;
+
+  vec4 vert () {
+    vec4 world = cc_matWorld * vec4(a_position, 1.0);
+    v_worldPosition = world.xyz;
+    v_layerDensity = a_texCoord.x;
+    return cc_matViewProj * world;
+  }
+}%
+
+CCProgram mist-fs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+  #include <legacy/output-standard>
+
+  in vec3 v_worldPosition;
+  in float v_layerDensity;
+  uniform Tint {
+    vec4 mistTint;
+  };
+
+  float hashCell (vec2 cell) {
+    vec3 p = fract(vec3(cell.xyx) * 0.1031);
+    p += dot(p, p.yzx + 33.33);
+    return fract((p.x + p.y) * p.z);
+  }
+
+  float softNoise (vec2 p) {
+    vec2 cell = floor(p);
+    vec2 f = fract(p);
+    vec2 s = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hashCell(cell), hashCell(cell + vec2(1.0, 0.0)), s.x),
+      mix(hashCell(cell + vec2(0.0, 1.0)), hashCell(cell + vec2(1.0)), s.x),
+      s.y
+    );
+  }
+
+  vec4 frag () {
+    vec2 world = v_worldPosition.xz;
+    vec2 flow = world * vec2(0.15, 0.25) + vec2(-0.065, 0.028) * cc_time.x;
+    flow.y += v_worldPosition.y * 0.44;
+    float cloud = softNoise(flow) * 0.72 + softNoise(flow * 2.1 + vec2(3.7, 1.8)) * 0.28;
+    float haze = mix(0.26, 1.0, smoothstep(0.25, 0.78, cloud));
+    float depth = smoothstep(16.0, 42.0, distance(v_worldPosition, cc_cameraPos.xyz));
+    float opacity = mistTint.a * v_layerDensity * haze * mix(0.56, 1.0, depth);
+    return CCFragOutput(vec4(mistTint.rgb, opacity));
+  }
+}%

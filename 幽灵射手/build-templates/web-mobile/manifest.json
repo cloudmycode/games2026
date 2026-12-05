@@ -1,0 +1,21 @@
+{
+  "name": "地牢射手",
+  "short_name": "地牢射手",
+  "lang": "zh-Hans",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "dungeon-archer-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "dungeon-archer-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

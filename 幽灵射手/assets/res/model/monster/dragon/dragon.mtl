@@ -1,0 +1,26 @@
+{
+  "__type__": "cc.Material",
+  "_name": "",
+  "_objFlags": 0,
+  "_native": "",
+  "_effectAsset": {
+    "__uuid__": "f38bba13-68fe-4786-ac10-f324148af80d"
+  },
+  "_techIdx": 0,
+  "_defines": [
+    {
+      "USE_ALBEDO_MAP": true,
+      "USE_DRAGON_DETAIL": true
+    }
+  ],
+  "_states": [
+    {}
+  ],
+  "_props": [
+    {
+      "mainTexture": {
+        "__uuid__": "c47de9f2-d5ab-5705-8e90-3bae0106d852@6c48a"
+      }
+    }
+  ]
+}

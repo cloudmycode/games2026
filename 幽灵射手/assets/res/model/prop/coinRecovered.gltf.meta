@@ -1,0 +1,75 @@
+{
+  "ver": "2.3.14",
+  "importer": "gltf",
+  "imported": true,
+  "uuid": "6516d800-1646-46d3-9b45-dd229f9bd266",
+  "files": [],
+  "subMetas": {
+    "815ec": {
+      "importer": "gltf-mesh",
+      "uuid": "6516d800-1646-46d3-9b45-dd229f9bd266@815ec",
+      "displayName": "",
+      "id": "815ec",
+      "name": "coinRecovered.mesh",
+      "userData": {
+        "gltfIndex": 0,
+        "triangleCount": 512
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "7764f": {
+      "importer": "gltf-scene",
+      "uuid": "6516d800-1646-46d3-9b45-dd229f9bd266@7764f",
+      "displayName": "",
+      "id": "7764f",
+      "name": "coinRecovered.prefab",
+      "userData": {
+        "gltfIndex": 0
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "imageMetas": [],
+    "lods": {
+      "enable": false,
+      "hasBuiltinLOD": false,
+      "options": [
+        {
+          "screenRatio": 0.25,
+          "faceCount": 1
+        },
+        {
+          "screenRatio": 0.125,
+          "faceCount": 0.25
+        },
+        {
+          "screenRatio": 0.01,
+          "faceCount": 0.1
+        }
+      ]
+    },
+    "assetFinder": {
+      "meshes": [
+        "6516d800-1646-46d3-9b45-dd229f9bd266@815ec"
+      ],
+      "skeletons": [],
+      "textures": [],
+      "materials": [],
+      "scenes": [
+        "6516d800-1646-46d3-9b45-dd229f9bd266@7764f"
+      ]
+    }
+  }
+}

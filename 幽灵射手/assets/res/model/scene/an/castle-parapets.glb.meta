@@ -1,0 +1,75 @@
+{
+  "ver": "2.3.14",
+  "importer": "gltf",
+  "imported": true,
+  "uuid": "37876f26-73c9-44ce-8757-6c4bb21551b4",
+  "files": [],
+  "subMetas": {
+    "ceb83": {
+      "importer": "gltf-mesh",
+      "uuid": "37876f26-73c9-44ce-8757-6c4bb21551b4@ceb83",
+      "displayName": "",
+      "id": "ceb83",
+      "name": "CastleParapets.mesh",
+      "userData": {
+        "gltfIndex": 0,
+        "triangleCount": 504
+      },
+      "ver": "1.1.1",
+      "imported": true,
+      "files": [
+        ".bin",
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "e71d4": {
+      "importer": "gltf-scene",
+      "uuid": "37876f26-73c9-44ce-8757-6c4bb21551b4@e71d4",
+      "displayName": "",
+      "id": "e71d4",
+      "name": "castle-parapets.prefab",
+      "userData": {
+        "gltfIndex": 0
+      },
+      "ver": "1.0.14",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "imageMetas": [],
+    "lods": {
+      "enable": false,
+      "hasBuiltinLOD": false,
+      "options": [
+        {
+          "screenRatio": 0.25,
+          "faceCount": 1
+        },
+        {
+          "screenRatio": 0.125,
+          "faceCount": 0.25
+        },
+        {
+          "screenRatio": 0.01,
+          "faceCount": 0.1
+        }
+      ]
+    },
+    "assetFinder": {
+      "meshes": [
+        "37876f26-73c9-44ce-8757-6c4bb21551b4@ceb83"
+      ],
+      "skeletons": [],
+      "textures": [],
+      "materials": [],
+      "scenes": [
+        "37876f26-73c9-44ce-8757-6c4bb21551b4@e71d4"
+      ]
+    }
+  }
+}

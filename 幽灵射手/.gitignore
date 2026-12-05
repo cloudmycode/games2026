@@ -1,0 +1,10 @@
+/build/
+/release/
+/library/
+/temp/
+/local/
+/profiles/
+/.playwright-mcp/
+node_modules/
+.DS_Store
+/native/engine/common/localCfg.cmake

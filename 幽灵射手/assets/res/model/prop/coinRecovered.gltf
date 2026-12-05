@@ -1,0 +1,109 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "Codex coin asset recovery"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "coin",
+      "mesh": 0
+    }
+  ],
+  "meshes": [
+    {
+      "name": "coinRecovered",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3
+        }
+      ]
+    }
+  ],
+  "buffers": [
+    {
+      "uri": "coinRecovered.bin",
+      "byteLength": 19520
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 6168,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 6168,
+      "byteLength": 6168,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 12336,
+      "byteLength": 4112,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 16448,
+      "byteLength": 3072,
+      "target": 34963
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 514,
+      "type": "VEC3",
+      "min": [
+        -0.082,
+        -0.082,
+        -0.012
+      ],
+      "max": [
+        0.082,
+        0.082,
+        0.012
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 514,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 514,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 1536,
+      "type": "SCALAR",
+      "min": [
+        0
+      ],
+      "max": [
+        513
+      ]
+    }
+  ]
+}
