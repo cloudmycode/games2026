@@ -1,0 +1,19 @@
+<%- include(versionCheckTemplate, { version: '1.0.0'}) %>
+export class Application {
+    init(engine) {
+        this.engine = engine;
+    }
+
+    start() {
+        const cc = this.engine;
+        const overrideSettings = { profiling: { showFPS: <%= showFPS %> } };
+        if (cc.sys.os === cc.sys.OS.ANDROID) {
+            overrideSettings.splashScreen = { totalTime: 0 };
+        }
+        return cc.game.init({
+            debugMode: <%= debugMode %> ? cc.DebugMode.INFO : cc.DebugMode.ERROR,
+            settingsPath: '<%= settingsJsonPath %>',
+            overrideSettings,
+        }).then(() => cc.game.run());
+    }
+}

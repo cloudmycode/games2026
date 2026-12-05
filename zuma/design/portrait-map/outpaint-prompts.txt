@@ -1,0 +1,27 @@
+Built-in ImageGen prompts for the eight shared game backgrounds
+
+Use case: illustration-story. Make one beautifully finished full-bleed 2:3 portrait videogame terrain painting, orthographic camera exactly overhead. Reference image is the style and environment for THIS theme. Repaint as ONE coherent larger scene suitable for shared terrain under interactive overlays. All outside regions fully drawn, not stretched, mirrored, fog-filled or copied. Maintain the exact detailed game-painterly style, materials, principal palette, ambient lighting and coherent feature scale of the reference. The broad entire middle 56% of width and 66% of height is a QUIET, OPEN but richly textured region for arbitrary later tracks and devices. Any large leaves, heroes, pits, rocks, bones, monuments, lava channels, land boundaries and high-contrast detail stay near the outside. No pre-drawn path of any kind in the center. No game pieces, shooters, UI, text, watermarks, central rectangle, apparent boundary, or patterned repeat.
+
+jungle (reference artwork for level 2)
+Deep saturated jade jungle. The clearing is low lush moss, short grass, a few embedded unobtrusive flat pebbles and tangles of ferns. Layer broad leaves, flowers, weathered roots and blue-gray stones around the outside, with natural complete object contours. No cut log tunnels, routes, circular paving or holes in the clearing.
+
+fossils (reference artwork for level 17)
+Sunlit ochre fossil canyon. A broad quiet walkable floor of ochre wind-swept sediment, granular rock dust and muted variations. Ancient bones and stone shelves can be near the perimeter, not in the central clearing. Preserve the reference's warm stony textures and softly engraved material.
+
+temple (reference artwork for level 35)
+Moss-grown green gray temple courtyard. A broad open pavement of mostly small near-level irregular flagstones and soft moss. The ruined terraces, tiny blossoms and fallen carved blocks hug the outer edges. Avoid raised walls, rings, grid frames or stairs crossing the central courtyard.
+
+coast (reference artwork for level 44)
+Overhead turquoise coastal shallows with realistic painted small water ripples. A broad navigable area of teal shallows occupies the center with gentle depth variation. The edges form gently curving sandy beaches, a few rounded stone outcrops and outer blue water, with dense palm foliage off to the sides. No white path, stone totem or secondary beach island in the middle.
+
+frost (reference artwork for level 56)
+Blue ice cavern surface seen from directly above, a broad pale deep-blue frost floor in the middle with soft clouding and fine icy striations, textured frozen rock, small ice crystals and complex rugged icy forms outside the clearing. No tracks, rings, repeated grooves or dark pits.
+
+volcano (reference artwork for level 71)
+Dark sienna basalt volcanic plateau, an uninterrupted low cooled black and burgundy rock terrain surface within the central clearing. Dramatic branching lava ravines and heat-lit stratified basalt only around the outside of the full image. Keep the central field mostly matte and readable for many different later glowing routes. No isolated black holes or bright lava crossing the central playfield.
+
+woodland (reference artwork for level 102)
+Warm shady woodland clearing of mottled sage moss and brown green earth, with the reference's painted clover and incidental moss in the center. Perimeter illuminated leaf clusters, cinnamon soil, mossy carved ancient rocks and delicate small flowers. No track or disk in the center.
+
+midnight (reference artwork for level 120)
+Deep blue moonlit jungle ruins, level slate and blue stone flooring with subtle verdigris and weathering in the center. Large sculpted blue rocks and dark emerald foliage form the organic outside. Soft cobalt moonlight and crisp top-down hand-painted textures. No cut maze, pedestal, portal or route in the clearing.

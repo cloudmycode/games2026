@@ -1,0 +1,138 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": true,
+  "uuid": "ad520830-ac13-4dd2-be5b-dcaa897257a8",
+  "files": [
+    ".json",
+    ".png"
+  ],
+  "subMetas": {
+    "6c48a": {
+      "importer": "texture",
+      "uuid": "ad520830-ac13-4dd2-be5b-dcaa897257a8@6c48a",
+      "displayName": "track51",
+      "id": "6c48a",
+      "name": "texture",
+      "userData": {
+        "wrapModeS": "clamp-to-edge",
+        "wrapModeT": "clamp-to-edge",
+        "imageUuidOrDatabaseUri": "ad520830-ac13-4dd2-be5b-dcaa897257a8",
+        "isUuid": true,
+        "visible": false,
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "none",
+        "anisotropy": 0
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "f9941": {
+      "importer": "sprite-frame",
+      "uuid": "ad520830-ac13-4dd2-be5b-dcaa897257a8@f9941",
+      "displayName": "track51",
+      "id": "f9941",
+      "name": "spriteFrame",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": -1.5,
+        "offsetY": -1.5,
+        "trimX": 7,
+        "trimY": 13,
+        "width": 951,
+        "height": 1561,
+        "rawWidth": 968,
+        "rawHeight": 1584,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [
+            -475.5,
+            -780.5,
+            0,
+            475.5,
+            -780.5,
+            0,
+            -475.5,
+            780.5,
+            0,
+            475.5,
+            780.5,
+            0
+          ],
+          "indexes": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            3
+          ],
+          "uv": [
+            7,
+            1571,
+            958,
+            1571,
+            7,
+            10,
+            958,
+            10
+          ],
+          "nuv": [
+            0.007231404958677686,
+            0.006313131313131313,
+            0.9896694214876033,
+            0.006313131313131313,
+            0.007231404958677686,
+            0.9917929292929293,
+            0.9896694214876033,
+            0.9917929292929293
+          ],
+          "minPos": [
+            -475.5,
+            -780.5,
+            0
+          ],
+          "maxPos": [
+            475.5,
+            780.5,
+            0
+          ]
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "ad520830-ac13-4dd2-be5b-dcaa897257a8@6c48a",
+        "atlasUuid": "",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "type": "sprite-frame",
+    "fixAlphaTransparencyArtifacts": false,
+    "hasAlpha": true,
+    "redirect": "ad520830-ac13-4dd2-be5b-dcaa897257a8@6c48a",
+    "compressSettings": {
+      "useCompressTexture": true,
+      "presetId": "zuma-android-art"
+    }
+  }
+}

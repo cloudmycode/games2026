@@ -1,0 +1,21 @@
+{
+  "__version__": "1.0.6",
+  "general": {
+    "designResolution": {
+      "width": 480,
+      "height": 900,
+      "fitWidth": true,
+      "fitHeight": false
+    }
+  },
+  "layer": [
+    {
+      "name": "default",
+      "value": 1
+    },
+    {
+      "name": "Default",
+      "value": 2
+    }
+  ]
+}

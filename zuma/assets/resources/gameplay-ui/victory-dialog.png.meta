@@ -1,0 +1,138 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": true,
+  "uuid": "30ae8dac-cdcd-45ee-9d0f-4f9b788b459b",
+  "files": [
+    ".json",
+    ".png"
+  ],
+  "subMetas": {
+    "6c48a": {
+      "importer": "texture",
+      "uuid": "30ae8dac-cdcd-45ee-9d0f-4f9b788b459b@6c48a",
+      "displayName": "victory-dialog",
+      "id": "6c48a",
+      "name": "texture",
+      "userData": {
+        "wrapModeS": "clamp-to-edge",
+        "wrapModeT": "clamp-to-edge",
+        "imageUuidOrDatabaseUri": "30ae8dac-cdcd-45ee-9d0f-4f9b788b459b",
+        "isUuid": true,
+        "visible": false,
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "none",
+        "anisotropy": 0
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "f9941": {
+      "importer": "sprite-frame",
+      "uuid": "30ae8dac-cdcd-45ee-9d0f-4f9b788b459b@f9941",
+      "displayName": "victory-dialog",
+      "id": "f9941",
+      "name": "spriteFrame",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": -1,
+        "offsetY": -1,
+        "trimX": 5,
+        "trimY": 11,
+        "width": 746,
+        "height": 1090,
+        "rawWidth": 758,
+        "rawHeight": 1110,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [
+            -373,
+            -545,
+            0,
+            373,
+            -545,
+            0,
+            -373,
+            545,
+            0,
+            373,
+            545,
+            0
+          ],
+          "indexes": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            3
+          ],
+          "uv": [
+            5,
+            1099,
+            751,
+            1099,
+            5,
+            9,
+            751,
+            9
+          ],
+          "nuv": [
+            0.006596306068601583,
+            0.008108108108108109,
+            0.9907651715039578,
+            0.008108108108108109,
+            0.006596306068601583,
+            0.9900900900900901,
+            0.9907651715039578,
+            0.9900900900900901
+          ],
+          "minPos": [
+            -373,
+            -545,
+            0
+          ],
+          "maxPos": [
+            373,
+            545,
+            0
+          ]
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "30ae8dac-cdcd-45ee-9d0f-4f9b788b459b@6c48a",
+        "atlasUuid": "",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "type": "sprite-frame",
+    "fixAlphaTransparencyArtifacts": true,
+    "hasAlpha": true,
+    "redirect": "30ae8dac-cdcd-45ee-9d0f-4f9b788b459b@6c48a",
+    "compressSettings": {
+      "useCompressTexture": true,
+      "presetId": "zuma-android-art"
+    }
+  }
+}

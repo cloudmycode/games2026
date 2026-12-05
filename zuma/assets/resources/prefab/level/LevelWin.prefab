@@ -1,0 +1,215 @@
+[
+  {
+    "__type__": "cc.Prefab",
+    "_name": "LevelWin",
+    "_objFlags": 0,
+    "_native": "",
+    "data": {
+      "__id__": 1
+    },
+    "optimizationPolicy": 0,
+    "asyncLoadAssets": false,
+    "readonly": false,
+    "persistent": false
+  },
+  {
+    "__type__": "cc.Node",
+    "_name": "LevelWin",
+    "_objFlags": 0,
+    "_parent": null,
+    "_children": [],
+    "_active": true,
+    "_components": [
+      {
+        "__id__": 2
+      },
+      {
+        "__id__": 4
+      },
+      {
+        "__id__": 6
+      },
+      {
+        "__id__": 8
+      }
+    ],
+    "_prefab": {
+      "__id__": 10
+    },
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": 400,
+      "y": 240,
+      "z": 0
+    },
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "w": 1
+    },
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 1,
+      "y": 1,
+      "z": 1
+    },
+    "_layer": 2,
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_skewX": 0,
+    "_skewY": 0,
+    "_is3DNode": false,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.Widget",
+    "_name": "",
+    "_objFlags": 0,
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 3
+    },
+    "_alignFlags": 45,
+    "_target": null,
+    "_left": 0,
+    "_right": 0,
+    "_top": 0,
+    "_bottom": 0,
+    "_horizontalCenter": 0,
+    "_verticalCenter": 0,
+    "_isAbsLeft": true,
+    "_isAbsRight": true,
+    "_isAbsTop": true,
+    "_isAbsBottom": true,
+    "_isAbsHorizontalCenter": true,
+    "_isAbsVerticalCenter": true,
+    "_originalWidth": 0,
+    "_originalHeight": 0,
+    "_alignMode": 2,
+    "_lockFlags": 0,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "5ce93HRelApaFVNHJOt4nj"
+  },
+  {
+    "__type__": "06098Y2VfJI+owCNy3tIKwY",
+    "_name": "",
+    "_objFlags": 0,
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "levelItemPrefab": {
+      "__uuid__": "a68cd8f9-3e69-428b-a6dd-06a276ba84d8"
+    },
+    "_id": "",
+    "__prefab": {
+      "__id__": 5
+    },
+    "scenicCover": {
+      "__uuid__": "fa355c1f-f2c7-4b98-a559-d698903895f3@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "pageArt": {
+      "__uuid__": "eba7b0e9-bd99-411c-a997-90fc949abe54@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "arrowArt": {
+      "__uuid__": "7ef8eb71-bbe1-4474-8ca3-67d9bb47acb0@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "claySurface": {
+      "__uuid__": "b038dff0-190b-4c5d-9da7-5ecfe4e3226b@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "leftColumn": {
+      "__uuid__": "47ad48f9-ded9-43c0-8d1d-d2868fd22ba9@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "rightColumn": {
+      "__uuid__": "9d577b85-663f-4a15-ab1b-5ef5bec349a1@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "lintel": {
+      "__uuid__": "4cb055b1-6a7e-4254-bec7-608925106b6e@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "foundation": {
+      "__uuid__": "a64affbb-f34d-4e12-807a-ad59f20fa449@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "backPlate": {
+      "__uuid__": "894a0551-6bdf-4fc8-9b42-ed269a00db89@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    }
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "2f2unma9dKJplGwFJ9HUuY"
+  },
+  {
+    "__type__": "cc.UIOpacity",
+    "_name": "",
+    "_objFlags": 0,
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 7
+    },
+    "_opacity": 255
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "51c6Xbbo5IL4cVl+g8+rwS"
+  },
+  {
+    "__type__": "cc.UITransform",
+    "_name": "",
+    "_objFlags": 0,
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 9
+    },
+    "_priority": 0,
+    "_contentSize": {
+      "__type__": "cc.Size",
+      "width": 800,
+      "height": 480
+    },
+    "_anchorPoint": {
+      "__type__": "cc.Vec2",
+      "x": 0.5,
+      "y": 0.5
+    }
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "502TGYz3dH5ZACJunVWuIw"
+  },
+  {
+    "__type__": "cc.PrefabInfo",
+    "root": {
+      "__id__": 1
+    },
+    "asset": {
+      "__id__": 0
+    },
+    "fileId": "acee4mI8JPMrU8juoxldt9"
+  }
+]

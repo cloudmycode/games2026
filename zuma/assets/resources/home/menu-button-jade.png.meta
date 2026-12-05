@@ -1,0 +1,138 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": true,
+  "uuid": "eba7b0e9-bd99-411c-a997-90fc949abe54",
+  "files": [
+    ".json",
+    ".png"
+  ],
+  "subMetas": {
+    "6c48a": {
+      "importer": "texture",
+      "uuid": "eba7b0e9-bd99-411c-a997-90fc949abe54@6c48a",
+      "displayName": "menu-button-jade",
+      "id": "6c48a",
+      "name": "texture",
+      "userData": {
+        "wrapModeS": "clamp-to-edge",
+        "wrapModeT": "clamp-to-edge",
+        "imageUuidOrDatabaseUri": "eba7b0e9-bd99-411c-a997-90fc949abe54",
+        "isUuid": true,
+        "visible": false,
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "none",
+        "anisotropy": 0
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "f9941": {
+      "importer": "sprite-frame",
+      "uuid": "eba7b0e9-bd99-411c-a997-90fc949abe54@f9941",
+      "displayName": "menu-button-jade",
+      "id": "f9941",
+      "name": "spriteFrame",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 4,
+        "trimY": 4,
+        "width": 992,
+        "height": 227,
+        "rawWidth": 1000,
+        "rawHeight": 235,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [
+            -496,
+            -113.5,
+            0,
+            496,
+            -113.5,
+            0,
+            -496,
+            113.5,
+            0,
+            496,
+            113.5,
+            0
+          ],
+          "indexes": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            3
+          ],
+          "uv": [
+            4,
+            231,
+            996,
+            231,
+            4,
+            4,
+            996,
+            4
+          ],
+          "nuv": [
+            0.004,
+            0.01702127659574468,
+            0.996,
+            0.01702127659574468,
+            0.004,
+            0.9829787234042553,
+            0.996,
+            0.9829787234042553
+          ],
+          "minPos": [
+            -496,
+            -113.5,
+            0
+          ],
+          "maxPos": [
+            496,
+            113.5,
+            0
+          ]
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "eba7b0e9-bd99-411c-a997-90fc949abe54@6c48a",
+        "atlasUuid": "",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "type": "sprite-frame",
+    "fixAlphaTransparencyArtifacts": true,
+    "hasAlpha": true,
+    "redirect": "eba7b0e9-bd99-411c-a997-90fc949abe54@6c48a",
+    "compressSettings": {
+      "useCompressTexture": true,
+      "presetId": "zuma-web-download"
+    }
+  }
+}

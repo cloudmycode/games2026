@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>关卡地图新旧对照</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101719;--surface:#182123;--line:#334144;--ink:#eef1e9;--muted:#a9b9b6;--accent:#d9c18d}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+    main{max-width:1340px;margin:auto;padding:clamp(16px,4vw,44px)}
+    h1{font-size:clamp(23px,3vw,34px);font-weight:660;margin:0 0 5px}
+    h2{font-size:17px;font-weight:620;margin:0}
+    header p{color:var(--muted);margin:0 0 24px}
+    .layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+    aside{border-top:1px solid var(--line);padding-top:13px}
+    .picker{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:10px}
+    button{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:6px;cursor:pointer;min-height:34px}
+    button[aria-current="true"]{color:var(--bg);background:var(--accent);border-color:var(--accent);font-weight:700}
+    button:hover{border-color:var(--accent)}
+    button:disabled{opacity:.35;cursor:default}
+    button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+    .tools{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:12px}
+    .tools button{padding:0 13px}
+    .route-switch{display:inline-flex;align-items:center;gap:6px;margin-left:auto;color:var(--muted)}
+    input{accent-color:var(--accent)}
+    .pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,2vw,20px)}
+    figure{margin:0;min-width:0}
+    figcaption{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--muted);padding:7px 0 8px}
+    a{color:var(--accent)}
+    .art{position:relative;aspect-ratio:528/916;background:#0b1112;overflow:hidden;border-radius:5px}
+    img,svg{position:absolute;display:block;width:100%;height:100%;inset:0}
+    #oldImage{inset:6.3319% auto auto 4.54545%;width:90.9091%;height:87.3362%}
+    #newImage.first{object-fit:cover;object-position:center}
+    svg{pointer-events:none;display:none}
+    .routes svg{display:block}
+    .status{color:var(--muted);margin:10px 0 0}
+    .missing #newImage,.missing #newLink{display:none}
+    .missing #newArt:after{content:"重绘稿待校准";position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
+    @media(max-width:780px){.layout{grid-template-columns:minmax(0,1fr)}aside{order:2}.picker{grid-template-columns:repeat(auto-fit,minmax(35px,1fr))}.tools{gap:5px}.tools button{padding:0 7px}}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>关卡地图新旧对照</h1>
+      <p id="summary"></p>
+    </header>
+    <div class="layout">
+      <aside>
+        <h2>选择关卡</h2>
+        <div class="picker" id="picker" aria-label="关卡目录"></div>
+      </aside>
+      <section id="comparison" aria-label="新旧地图">
+        <div class="tools">
+          <button id="prev" type="button" aria-label="上一关">‹</button>
+          <h2 id="levelTitle"></h2>
+          <button id="next" type="button" aria-label="下一关">›</button>
+          <label class="route-switch"><input id="routes" type="checkbox"> 显示轨道坐标</label>
+        </div>
+        <div class="pair">
+          <figure>
+            <figcaption><span>原图</span><a id="oldLink" target="_blank" rel="noopener">查看原图</a></figcaption>
+            <div class="art">
+              <img id="oldImage" alt="">
+              <svg viewBox="0 0 528 916" aria-hidden="true"><path class="shade"/><path class="center"/></svg>
+            </div>
+          </figure>
+          <figure>
+            <figcaption><span>新版 · 竖屏延展</span><a id="newLink" target="_blank" rel="noopener">查看大图</a></figcaption>
+            <div id="newArt" class="art">
+              <img id="newImage" alt="">
+              <svg viewBox="0 0 528 916" aria-hidden="true"><path class="shade"/><path class="center"/></svg>
+            </div>
+          </figure>
+        </div>
+        <p id="status" class="status" aria-live="polite"></p>
+      </section>
+    </div>
+  </main>
+  <script src="comparison-data.js"></script>
+  <script>
+    const byId = id => document.getElementById(id);
+    const { levels, oldBase, newBase, first } = window.mapComparison;
+    const comparison = byId('comparison');
+    const picker = byId('picker');
+    const buttons = new Map();
+    let current;
+    byId('summary').textContent = '共 ' + levels.length + ' 关。左右切换关卡，打开轨道坐标可查看游戏使用的原始曲线。';
+    for (const level of levels) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = level.number;
+      button.setAttribute('aria-label', '第 ' + level.number + ' 关');
+      button.onclick = () => { location.hash = level.number; };
+      buttons.set(level.number, button);
+      picker.append(button);
+    }
+    function select(number) {
+      const index = levels.findIndex(level => level.number === number);
+      if (index < 0 || current === number) return;
+      if (current) buttons.get(current).removeAttribute('aria-current');
+      current = number;
+      buttons.get(number).setAttribute('aria-current','true');
+      const { path, routes, ready } = levels[index];
+      const old = oldBase + '/m' + number + '.jpg';
+      const newImage = number === 1 ? first : newBase + '/m' + number + '.jpg';
+      byId('levelTitle').textContent = '第 ' + number + ' 关';
+      byId('prev').disabled = index === 0;
+      byId('next').disabled = index === levels.length-1;
+      byId('prev').onclick = () => { location.hash = levels[index-1].number; };
+      byId('next').onclick = () => { location.hash = levels[index+1].number; };
+      byId('oldImage').src = byId('oldLink').href = old;
+      byId('oldImage').alt = '第 ' + number + ' 关原图';
+      byId('newImage').classList.toggle('first',number === 1);
+      byId('newImage').alt = '第 ' + number + ' 关的高清竖屏地图';
+      if (ready) byId('newImage').src = byId('newLink').href = newImage;
+      else byId('newImage').removeAttribute('src');
+      comparison.classList.toggle('missing',!ready);
+      for (const node of document.querySelectorAll('svg path')) {
+        node.setAttribute('d',path);
+        node.setAttribute('fill','none');
+        node.setAttribute('stroke',node.classList.contains('center') ? '#56f0ff' : '#092125');
+        node.setAttribute('stroke-width',node.classList.contains('center') ? '1.2' : '3.4');
+      }
+      byId('status').textContent = number === 1 ? '第一关为已确认的样板。' : routes + ' 条原始轨道';
+    }
+    byId('routes').onchange = event => comparison.classList.toggle('routes',event.target.checked);
+    const readHash = () => {
+      const requested = Number(location.hash.slice(1));
+      select(buttons.has(requested) ? requested : 2);
+    };
+    window.addEventListener('hashchange',readHash);
+    document.addEventListener('keydown',event => {
+      if (event.altKey || event.metaKey || event.ctrlKey || event.target instanceof HTMLInputElement) return;
+      if (event.key === 'ArrowLeft' && !byId('prev').disabled) byId('prev').click();
+      if (event.key === 'ArrowRight' && !byId('next').disabled) byId('next').click();
+    });
+    readHash();
+  </script>
+</body>
+</html>

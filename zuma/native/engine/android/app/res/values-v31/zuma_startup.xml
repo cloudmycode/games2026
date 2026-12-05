@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="ZumaGameTheme" parent="ZumaGameThemeBase">
+        <item name="android:windowSplashScreenBackground">@color/zuma_loading_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/zuma_system_splash_icon</item>
+    </style>
+</resources>

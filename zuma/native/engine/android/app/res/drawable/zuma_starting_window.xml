@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/zuma_loading_background" />
+    <item>
+        <bitmap android:gravity="center" android:src="@drawable/zuma_loading_emblem" />
+    </item>
+</layer-list>

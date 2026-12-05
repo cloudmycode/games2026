@@ -1,0 +1,205 @@
+{
+  "ver": "1.0.8",
+  "importer": "sprite-atlas",
+  "imported": true,
+  "uuid": "12be7d41-4c89-431b-b0f8-b1d9019cee05",
+  "files": [
+    ".json"
+  ],
+  "subMetas": {
+    "4cfdf": {
+      "importer": "sprite-frame",
+      "uuid": "12be7d41-4c89-431b-b0f8-b1d9019cee05@4cfdf",
+      "displayName": "",
+      "id": "4cfdf",
+      "name": "lightball1",
+      "userData": {
+        "importer": "sprite-frame",
+        "atlasUuid": "12be7d41-4c89-431b-b0f8-b1d9019cee05",
+        "trimType": "auto",
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 1,
+        "trimX": 2,
+        "trimY": 144,
+        "width": 69,
+        "height": 67,
+        "rawWidth": 69,
+        "rawHeight": 69,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [],
+          "indexes": [],
+          "uv": [],
+          "nuv": [],
+          "minPos": [],
+          "maxPos": []
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "05ff789f-7159-4b4f-8ccd-6b2c70a348b7@6c48a"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "8ff1e": {
+      "importer": "sprite-frame",
+      "uuid": "12be7d41-4c89-431b-b0f8-b1d9019cee05@8ff1e",
+      "displayName": "",
+      "id": "8ff1e",
+      "name": "lightball2",
+      "userData": {
+        "importer": "sprite-frame",
+        "atlasUuid": "12be7d41-4c89-431b-b0f8-b1d9019cee05",
+        "trimType": "auto",
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 2,
+        "trimY": 73,
+        "width": 69,
+        "height": 69,
+        "rawWidth": 69,
+        "rawHeight": 69,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [],
+          "indexes": [],
+          "uv": [],
+          "nuv": [],
+          "minPos": [],
+          "maxPos": []
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "05ff789f-7159-4b4f-8ccd-6b2c70a348b7@6c48a"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "4c422": {
+      "importer": "sprite-frame",
+      "uuid": "12be7d41-4c89-431b-b0f8-b1d9019cee05@4c422",
+      "displayName": "",
+      "id": "4c422",
+      "name": "lightball3",
+      "userData": {
+        "importer": "sprite-frame",
+        "atlasUuid": "12be7d41-4c89-431b-b0f8-b1d9019cee05",
+        "trimType": "auto",
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 2,
+        "trimY": 2,
+        "width": 69,
+        "height": 69,
+        "rawWidth": 69,
+        "rawHeight": 69,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [],
+          "indexes": [],
+          "uv": [],
+          "nuv": [],
+          "minPos": [],
+          "maxPos": []
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "05ff789f-7159-4b4f-8ccd-6b2c70a348b7@6c48a"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "662dd": {
+      "importer": "sprite-frame",
+      "uuid": "12be7d41-4c89-431b-b0f8-b1d9019cee05@662dd",
+      "displayName": "",
+      "id": "662dd",
+      "name": "lightball4",
+      "userData": {
+        "importer": "sprite-frame",
+        "atlasUuid": "12be7d41-4c89-431b-b0f8-b1d9019cee05",
+        "trimType": "auto",
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 1,
+        "offsetY": 0,
+        "trimX": 2,
+        "trimY": 213,
+        "width": 67,
+        "height": 67,
+        "rawWidth": 69,
+        "rawHeight": 69,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [],
+          "indexes": [],
+          "uv": [],
+          "nuv": [],
+          "minPos": [],
+          "maxPos": []
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "05ff789f-7159-4b4f-8ccd-6b2c70a348b7@6c48a"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "atlasTextureName": "lightball.png",
+    "format": 2,
+    "textureUuid": "05ff789f-7159-4b4f-8ccd-6b2c70a348b7@6c48a",
+    "uuid": "12be7d41-4c89-431b-b0f8-b1d9019cee05"
+  }
+}

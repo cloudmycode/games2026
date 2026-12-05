@@ -1,0 +1,17 @@
+export class Application {
+    init(engine) {
+        this.engine = engine;
+    }
+
+    start() {
+        const cc = this.engine;
+        return cc.game.init({
+            debugMode: <%= debugMode %> ? cc.DebugMode.INFO : cc.DebugMode.ERROR,
+            settingsPath: '<%= settingsJsonPath %>',
+            overrideSettings: {
+                profiling: { showFPS: false },
+                splashScreen: { totalTime: 0 },
+            },
+        }).then(() => cc.game.run());
+    }
+}

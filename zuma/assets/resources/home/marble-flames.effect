@@ -1,0 +1,109 @@
+CCEffect %{
+  techniques:
+  - passes:
+    - vert: cover-vs:vert
+      frag: flames-fs:frag
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+          blendDstAlpha: one_minus_src_alpha
+      rasterizerState:
+        cullMode: none
+}%
+
+CCProgram cover-vs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+  #if USE_LOCAL
+    #include <builtin/uniforms/cc-local>
+  #endif
+
+  in vec3 a_position;
+  in vec2 a_texCoord;
+  in vec4 a_color;
+  out vec2 uv;
+  out vec4 color;
+
+  vec4 vert () {
+    vec4 pos = vec4(a_position, 1.0);
+    #if USE_LOCAL
+      pos = cc_matWorld * pos;
+    #endif
+    uv = a_texCoord;
+    color = a_color;
+    return cc_matViewProj * pos;
+  }
+}%
+
+CCProgram flames-fs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+  #include <builtin/internal/embedded-alpha>
+
+  in vec2 uv;
+  in vec4 color;
+  #pragma builtin(local)
+  layout(set = 2, binding = 12) uniform sampler2D cc_spriteTexture;
+
+  float hash (vec2 p) {
+    vec3 v = fract(vec3(p.xyx) * 0.1031);
+    v += dot(v, v.yzx + 33.33);
+    return fract((v.x + v.y) * v.z);
+  }
+
+  float noise (vec2 p) {
+    vec2 cell = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(cell), hash(cell + vec2(1.0, 0.0)), f.x),
+               mix(hash(cell + vec2(0.0, 1.0)), hash(cell + vec2(1.0, 1.0)), f.x), f.y);
+  }
+
+  vec3 flameLight (vec2 p, float time) {
+    if (abs(p.x) > 0.99 || p.y < 0.18 || p.y > 1.92) return vec3(0.0);
+
+    // Measure the rise from the upper arc so the light follows the marble's silhouette.
+    float rim = sqrt(max(0.0, 1.0 - p.x * p.x));
+    float height = p.y - rim;
+    if (height < -0.19 || height > 0.91) return vec3(0.0);
+
+    float lift = max(height, 0.0);
+    float bend = 0.13 * sin(time * 3.2 - lift * 6.2 + p.x * 4.0) * smoothstep(0.0, 0.62, lift);
+    vec2 flow = vec2((p.x + bend) * 7.0, height * 3.6 - time * 2.0);
+    float grain = 0.72 * noise(flow) + 0.28 * noise(flow * vec2(2.4, 1.8) + vec2(13.0, 3.0));
+    float tongueHeight = mix(0.22, 0.81, smoothstep(0.27, 0.85, grain));
+    float flame = smoothstep(-0.11, 0.08, height)
+      * (1.0 - smoothstep(tongueHeight * 0.38, tongueHeight, height))
+      * smoothstep(0.31, 0.72, grain);
+    float halo = (1.0 - smoothstep(0.02, 0.19, abs(height + 0.01))) * (0.07 + grain * 0.17);
+
+    // Each column releases a small ember at a different point in its cycle.
+    float column = floor(p.x * 4.0);
+    float seed = hash(vec2(column, 17.0));
+    float life = fract(time * (0.39 + seed * 0.24) + seed * 7.0);
+    float sparkX = (column + 0.5) / 4.0 + sin(seed * 19.0 + life * 4.0) * 0.059;
+    float sparkY = sqrt(max(0.0, 1.0 - sparkX * sparkX)) + 0.12 + life * 0.72;
+    float spark = (1.0 - smoothstep(0.008, 0.039, length((p - vec2(sparkX, sparkY)) * vec2(1.0, 0.7))))
+      * smoothstep(0.0, 0.14, life) * (1.0 - smoothstep(0.35, 0.98, life));
+
+    float edge = 1.0 - smoothstep(0.70, 0.99, abs(p.x));
+    const vec3 tint = vec3(0.12, 0.99, 0.91);
+    vec3 core = mix(tint, vec3(1.0), 0.38);
+    return (tint * (halo + 0.72 * flame) + core * (0.24 * flame * flame + 0.70 * spark)) * edge;
+  }
+
+  vec4 frag () {
+    vec4 texel = CCSampleWithAlphaSeparated(cc_spriteTexture, uv);
+    // Anchor the flame to the marble in the frog's mouth in jungle-cover.jpg.
+    vec2 pixel = uv * vec2(992.0, 1585.0);
+    vec2 marble = (pixel - vec2(518.0, 666.0)) / vec2(80.0, -76.0);
+    vec3 light = flameLight(marble, cc_time.x);
+    texel.rgb += (1.0 - texel.rgb) * clamp(light, 0.0, 1.0);
+    return texel * color;
+  }
+}%

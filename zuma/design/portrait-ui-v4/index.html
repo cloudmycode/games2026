@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <title>祖玛探险 · 竖屏对局演示</title>
+    <link rel="stylesheet" href="design.css">
+    <script defer src="track.js"></script>
+    <script defer src="crystals.js"></script>
+    <script defer src="design.js"></script>
+</head>
+<body>
+    <main class="game" id="game" data-label="game">
+        <img class="forest" id="forest" src="artwork/forest-portrait.png" alt="">
+        <div class="board" id="board" aria-hidden="true">
+            <img class="terrain" id="terrain" src="artwork/level-01-terrain.png" alt="">
+            <canvas class="trench" id="trench" width="960" height="1600"></canvas>
+            <img class="destination destination-base" src="references/dst0.png" alt="">
+            <img class="launcher" id="launcher" src="references/frog.png" alt="">
+            <canvas class="crystals" id="crystals"></canvas>
+            <canvas class="crystals" id="crystal-fallback" hidden></canvas>
+            <img class="destination destination-top" src="references/dst1.png" alt="">
+        </div>
+
+        <header class="hud" id="hud">
+            <div class="hud-row">
+                <div class="score">
+                    <div class="level"><span data-text="level">关卡</span> <b>01</b></div>
+                    <div class="score-line">
+                        <strong>2,450</strong><span data-text="score">分数</span>
+                    </div>
+                </div>
+                <div class="hud-actions">
+                    <button type="button" id="pause" class="rock-button" data-label="pause" aria-pressed="false">
+                        <span class="pause-icon" aria-hidden="true"></span>
+                    </button>
+                    <button type="button" id="menu" class="rock-button" data-label="menu" aria-haspopup="dialog">
+                        <span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+                    </button>
+                </div>
+            </div>
+            <div class="progress-row">
+                <span data-text="progress">进度</span>
+                <div class="progress" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-label="progress">
+                    <span></span>
+                </div>
+            </div>
+        </header>
+
+        <footer class="dock" id="dock">
+            <div class="ammo-slot">
+                <div class="socket"><span class="gem" id="loaded" data-gem="3"></span></div>
+                <span data-text="loaded">当前球</span>
+            </div>
+            <button type="button" id="swap" class="rock-button swap" data-label="swap">
+                <span class="swap-icon" aria-hidden="true">⇄</span><span data-text="swap">换球</span>
+            </button>
+            <div class="ammo-slot">
+                <div class="socket"><span class="gem" id="next" data-gem="2"></span></div>
+                <span data-text="next">下一颗</span>
+            </div>
+        </footer>
+
+        <dialog id="options" aria-labelledby="options-title">
+            <h1 id="options-title" data-text="demo">滚动演示</h1>
+            <button type="button" id="replay" class="option" data-text="replay">重新演示</button>
+            <fieldset class="speeds">
+                <legend data-text="speed">播放速度</legend>
+                <label><input type="radio" name="speed" value="0.5"><span>0.5×</span></label>
+                <label><input type="radio" name="speed" value="1" checked><span>1×</span></label>
+            </fieldset>
+            <form method="dialog"><button type="submit" class="option" data-text="back">返回对局</button></form>
+        </dialog>
+    </main>
+</body>
+</html>

@@ -1,0 +1,78 @@
+{
+  "__version__": "1.3.9",
+  "common": {
+    "startScene": "49ffa074-23f9-4a3e-9032-85f53c1a8277",
+    "replaceSplashScreen": true
+  },
+  "hasSetSplash": true,
+  "splash-setting": {
+    "totalTime": 0,
+    "displayRatio": 1.25,
+    "autoFit": true,
+    "logo": {
+      "type": "none",
+      "image": ""
+    },
+    "background": {
+      "type": "color",
+      "color": {
+        "x": 0.03137254901960784,
+        "y": 0.09411764705882353,
+        "z": 0.07058823529411765,
+        "w": 1
+      },
+      "image": ""
+    },
+    "watermarkLocation": "default"
+  },
+  "textureCompressConfig": {
+    "userPreset": {
+      "zuma-web-download": {
+        "name": "Zuma Web",
+        "options": {
+          "web": {
+            "webp": {
+              "quality": 94
+            },
+            "png": {
+              "quality": 100
+            }
+          },
+          "android": {
+            "webp": {
+              "quality": 93
+            }
+          }
+        }
+      },
+      "zuma-web-photo": {
+        "name": "Zuma Web background",
+        "options": {
+          "web": {
+            "webp": {
+              "quality": 90
+            },
+            "jpg": {
+              "quality": 94
+            }
+          },
+          "android": {
+            "webp": {
+              "quality": 89
+            }
+          }
+        }
+      },
+      "zuma-android-art": {
+        "name": "Zuma Android artwork",
+        "options": {
+          "android": {
+            "webp": {
+              "quality": 92
+            }
+          }
+        }
+      }
+    }
+  }
+}

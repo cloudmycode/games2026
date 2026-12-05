@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="zuma_loading_background">#081812</color>
+    <color name="zuma_loading_gold">#EDC372</color>
+    <string name="zuma_loading_label">Loading…</string>
+    <style name="ZumaGameThemeBase" parent="@android:style/Theme.NoTitleBar.Fullscreen">
+        <item name="android:windowBackground">@drawable/zuma_starting_window</item>
+        <item name="android:statusBarColor">@color/zuma_loading_background</item>
+        <item name="android:navigationBarColor">@color/zuma_loading_background</item>
+    </style>
+    <style name="ZumaGameTheme" parent="ZumaGameThemeBase" />
+</resources>

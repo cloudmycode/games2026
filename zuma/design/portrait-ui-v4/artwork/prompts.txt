@@ -1,0 +1,12 @@
+PORTRAIT UI · FOURTH DRAFT
+Mode: built-in ImageGen.
+Reference for both images: third-draft artwork/level-01-terrain.png.
+
+soil-clay.png
+Use case: game asset. Create a square 1024×1024 overhead hand-painted soil material swatch for the recessed EARTH TRENCH in an original mobile marble shooter. Image 1 is a style and color reference for the game's overhead forest floor only. The new image is a texture atlas tile of uninterrupted compact damp clay, visible everywhere edge to edge. Detail: small organically compressed soil grains, fine reddish umber and desaturated ochre inclusions, tiny subtle roots and worn earthy fiber. Overall medium dark warm brown, gentle value variation and understated granularity. Low contrast overhead diffuse light with no directional cast shadows or edges. It should read as clean natural dirt when reduced to a 22-pixel-wide channel. No grass, no objects, no noticeable stones, no pavers, no crafted edges, no isolated border, no trenches drawn in this texture, no perspective, no frame or text.
+
+forest-portrait.png
+Use case: game asset. Create a high-definition 9:20 very tall portrait background artwork for the forest-themed marble shooter in image 1. Image 1 shows the hand-painted overhead woodland style and palette. This new background is a continuous richly painted top-down forest border designed for a portrait screen. Clusters of broad fern and rounded moss-green leaves, a few slate rocks and ochre berries along the far left/right edges and especially the top and bottom. Use a deep subdued olive-green ground midtone (#293623), especially through the center. Gentle downward shadows and no horizon, no shafts of light. Restrained palette of forest moss, sage, warm umber, subtle amber accents, matching the reference. Leave the vertical central 70% relatively quiet as an existing board will blend over it. Design top and bottom foliage that stays identifiable after a centered aspect-ratio crop. Top 15% and bottom 15% form rich, darker leaf clusters behind UI controls. No path, no tiled track, no objects in the quiet area, no characters, no shooter, no UI, no layout frames, no text. True overhead, hand-painted game world; carry natural canvas texture, meticulous sharp leaves, and illustrated stone like the level reference.
+
+The trench shape, banks and shadows are rendered from the original Level 01 controls in track.js. The forest background is cropped proportionally. The rolling facets are rendered in crystals.js.
+
