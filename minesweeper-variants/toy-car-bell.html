@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="点一辆玩具车，看看它能不能接力撞响铃铛。">
+  <title>小车碰铃</title>
+  <style>
+    :root {
+      color-scheme: light;
+      color: #293831;
+      background: #edf3ec;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { min-height: 100svh; margin: 0; }
+    h1, h2, p { margin: 0; }
+    button { font: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    button:enabled { cursor: pointer; }
+    button:focus-visible { outline: 3px solid #2f7458; outline-offset: 3px; }
+    .shell {
+      width: min(100%, 520px);
+      margin: 0 auto;
+      padding: clamp(15px, 4vw, 28px) clamp(12px, 4vw, 22px);
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    }
+    .head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    h1 { font-size: clamp(1.65rem, 6.6vw, 2.35rem); line-height: 1.15; letter-spacing: .015em; }
+    .rules { margin-bottom: 12px; color: #45594e; font-size: .96rem; line-height: 1.55; }
+    .sound {
+      min-height: 44px;
+      padding: 5px 11px;
+      border: 1px solid #c5d5ca;
+      border-radius: 10px;
+      color: #365344;
+      background: #f9fcf7;
+      font-size: .875rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .play {
+      display: grid;
+      gap: 10px;
+      padding: clamp(9px, 2.9vw, 15px);
+      border: 1px solid #d2dfd3;
+      border-radius: 17px;
+      background: #fefffa;
+    }
+    .score {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 3px 10px;
+      min-height: 24px;
+      color: #4c6257;
+      font-size: .875rem;
+    }
+    .score strong { color: #2b493a; font-weight: 750; }
+    .track {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      aspect-ratio: 1;
+      overflow: hidden;
+      border: 1px solid #b9cdbd;
+      border-radius: 16px;
+      background: #e1ecdc;
+      box-shadow: inset 0 2px 6px #4d6d531f;
+    }
+    .squares {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      pointer-events: none;
+    }
+    .square { border: 1px solid #edf3e8a0; border-radius: 7px; background: #f3f7ec; }
+    .square[data-shaded] { background: #e9f0e3; }
+    .square[data-ahead] { background: #d6e9d9; }
+    .car, .bell {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: 24%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+    }
+    .car {
+      z-index: 2;
+      min-width: 44px;
+      min-height: 44px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+    }
+    .car:focus-visible { outline-offset: -3px; }
+    .car[data-id="red"] { --paint: #cf4d47; --body-light: #fa887a; --trim: #983c45; }
+    .car[data-id="yellow"] { --paint: #eaaa3b; --body-light: #ffde77; --trim: #9e6325; }
+    .car[data-id="blue"] { --paint: #478fcd; --body-light: #8cccf3; --trim: #2b5a99; }
+    .car[data-id="green"] { --paint: #49a477; --body-light: #8ddd9f; --trim: #267254; }
+    .car[data-id="purple"] { --paint: #8b6cb3; --body-light: #bba0e6; --trim: #5b4488; }
+    .vehicle {
+      position: relative;
+      display: block;
+      width: 79%;
+      height: 46%;
+      transform: rotate(var(--heading));
+      filter: drop-shadow(0 3px 2px #20392755);
+      transition: scale .15s ease;
+    }
+    .car:enabled:hover .vehicle, .car:focus-visible .vehicle { scale: 1.06; }
+    .tire {
+      position: absolute;
+      width: 23%;
+      height: 21%;
+      border-radius: 3px;
+      background: #2d353b;
+      box-shadow: inset 0 1px #ffffff42;
+    }
+    .tire:nth-child(1) { left: 13%; top: -6%; }
+    .tire:nth-child(2) { right: 13%; top: -6%; }
+    .tire:nth-child(3) { left: 13%; bottom: -6%; }
+    .tire:nth-child(4) { right: 13%; bottom: -6%; }
+    .car-body {
+      position: absolute;
+      inset: 0;
+      border: 1px solid var(--trim);
+      border-radius: 16% 30% 30% 16% / 27% 42% 42% 27%;
+      background: linear-gradient(165deg, var(--body-light), var(--paint) 59%, var(--trim) 125%);
+      box-shadow: inset 0 2px 1px #ffffff5e;
+    }
+    .windshield {
+      position: absolute;
+      top: 16%;
+      right: 22%;
+      width: 26%;
+      height: 68%;
+      border: 1px solid #244555a8;
+      border-radius: 20% 61% 61% 20%;
+      background: linear-gradient(146deg, #b9e0eb 5%, #6dc0d5 34%, #386b82 73%);
+    }
+    .stripe {
+      position: absolute;
+      top: 37%;
+      left: 15%;
+      width: 22%;
+      height: 26%;
+      background: #fffae4e3;
+      clip-path: polygon(0 26%, 54% 26%, 54% 0, 100% 50%, 54% 100%, 54% 74%, 0 74%);
+    }
+    .lights {
+      position: absolute;
+      inset: 17% 5% 17% auto;
+      width: 9%;
+      border-block: 3px solid #fff5ae;
+      border-radius: 3px;
+    }
+    .bell { z-index: 1; pointer-events: none; }
+    .bell-core {
+      position: relative;
+      display: block;
+      width: 57%;
+      aspect-ratio: 1;
+      border: 2px solid #a17330;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 27%, #fff8c3 0 12%, transparent 28%),
+        radial-gradient(circle at 42% 39%, #f8d87c 0 34%, #d49c41 63%, #a16a2c 83%);
+      box-shadow: inset 0 0 0 3px #ffe2a1a6, 0 4px 0 #986c39, 0 7px 8px #82673439;
+    }
+    .bell-core::after {
+      position: absolute;
+      inset: 37%;
+      border: 1px solid #9a6629;
+      border-radius: 50%;
+      background: linear-gradient(150deg, #fff3aa, #d49a40);
+      box-shadow: 0 2px 2px #8f5c32a8;
+      content: "";
+    }
+    .impact {
+      position: absolute;
+      z-index: 3;
+      width: 18%;
+      aspect-ratio: 1;
+      border: 3px solid #f4b84e;
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(.55);
+      animation: impact 360ms ease-out forwards;
+    }
+    .impact.bell-impact { width: 23%; border-color: #f6c75b; }
+    @keyframes impact {
+      to { opacity: 0; transform: translate(-50%, -50%) scale(1.4); }
+    }
+    .result {
+      display: grid;
+      justify-items: start;
+      gap: 4px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      color: #304932;
+      background: #eaf3e3;
+    }
+    .result[data-miss] { color: #65462d; background: #f7eddd; }
+    .result h2 { font-size: 1rem; }
+    .result p { font-size: .875rem; line-height: 1.4; }
+    .stars { color: #8a5c21; letter-spacing: .15em; }
+    .restart {
+      min-height: 46px;
+      border: 1px solid #315e48;
+      border-radius: 10px;
+      color: #fff;
+      background: #386c53;
+      font-size: .96rem;
+      font-weight: 750;
+    }
+    .restart:disabled { border-color: #d0ddd0; color: #526b59; background: #edf3ea; }
+    @media (prefers-reduced-motion: reduce) {
+      .vehicle { transition: none; }
+      .impact { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="head">
+      <h1>小车碰铃</h1>
+      <button type="button" class="sound" id="sound" aria-label="播放音效" aria-pressed="true">音效开</button>
+    </header>
+    <p class="rules">点一辆车，撞到谁就换谁接着跑。撞响桌上的铃铛就过关。</p>
+    <section class="play" aria-label="第一关">
+      <div class="score">
+        <strong id="status" aria-live="polite">选一辆小车发车</strong>
+        <span id="relay">接力 0 次</span>
+      </div>
+      <div class="track" id="track" role="group" aria-label="四行四列玩具桌">
+        <div class="squares" id="squares" aria-hidden="true"></div>
+        <div class="bell" id="bell" role="img" aria-label="终点铃铛"><span class="bell-core" aria-hidden="true"></span></div>
+      </div>
+      <div class="result" id="result" hidden>
+        <h2 id="result-title"></h2>
+        <p id="result-stars" class="stars" hidden></p>
+        <p id="result-note"></p>
+      </div>
+      <button type="button" class="restart" id="restart" disabled>再试一辆</button>
+    </section>
+  </main>
+  <script>
+    "use strict";
+    const size = 4;
+    const bellPosition = { row: 0, col: 1 };
+    const cars = [
+      { id: "red", name: "红车", row: 1, col: 0, heading: "right" },
+      { id: "yellow", name: "黄车", row: 1, col: 3, heading: "down" },
+      { id: "blue", name: "蓝车", row: 3, col: 3, heading: "left" },
+      { id: "green", name: "绿车", row: 3, col: 1, heading: "up" },
+      { id: "purple", name: "紫车", row: 2, col: 0, heading: "down" }
+    ];
+    const directions = {
+      right: { row: 0, col: 1, angle: 0, name: "右" },
+      down: { row: 1, col: 0, angle: 90, name: "下" },
+      left: { row: 0, col: -1, angle: 180, name: "左" },
+      up: { row: -1, col: 0, angle: 270, name: "上" }
+    };
+    const track = document.getElementById("track");
+    const bell = document.getElementById("bell");
+    const status = document.getElementById("status");
+    const relay = document.getElementById("relay");
+    const result = document.getElementById("result");
+    const resultStars = document.getElementById("result-stars");
+    const restart = document.getElementById("restart");
+    const sound = document.getElementById("sound");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    let phase = "ready";
+    let best = -1;
+    let soundOn = true;
+    let audio;
+
+    function point({ row, col }) {
+      return { top: ((row + 0.5) * 100 / size) + "%", left: ((col + 0.5) * 100 / size) + "%" };
+    }
+
+    function place(node, position) {
+      Object.assign(node.style, point(position));
+    }
+
+    function isInside({ row, col }) {
+      return row >= 0 && row < size && col >= 0 && col < size;
+    }
+
+    function matches(a, b) {
+      return a.row === b.row && a.col === b.col;
+    }
+
+    function nextFrom(position, direction) {
+      return { row: position.row + direction.row, col: position.col + direction.col };
+    }
+
+    function stopShort(obstacle, direction, gap) {
+      return { row: obstacle.row - direction.row * gap, col: obstacle.col - direction.col * gap };
+    }
+
+    function trace(start) {
+      const positions = cars.map(({ row, col }) => ({ row, col }));
+      const activated = new Set();
+      const steps = [];
+      let index = start;
+      while (index >= 0 && !activated.has(index)) {
+        activated.add(index);
+        const car = cars[index];
+        const from = positions[index];
+        const direction = directions[car.heading];
+        let last = from;
+        let obstacle = null;
+        let next = nextFrom(last, direction);
+        while (isInside(next)) {
+          if (matches(next, bellPosition)) {
+            obstacle = { type: "bell", position: next };
+            break;
+          }
+          const target = positions.findIndex((position, id) => id !== index && matches(position, next));
+          if (target >= 0) {
+            obstacle = { type: "car", position: next, target };
+            break;
+          }
+          last = next;
+          next = nextFrom(last, direction);
+        }
+        const contact = obstacle ? stopShort(obstacle.position, direction, 0.61) : last;
+        steps.push({ index, contact, obstacle });
+        positions[index] = last;
+        index = obstacle?.type === "car" ? obstacle.target : -1;
+      }
+      return steps;
+    }
+
+    const squares = [];
+    for (let row = 0; row < size; row++) {
+      for (let col = 0; col < size; col++) {
+        const square = document.createElement("div");
+        square.className = "square";
+        square.toggleAttribute("data-shaded", (row + col) % 2 === 0);
+        squares.push(square);
+        document.getElementById("squares").append(square);
+      }
+    }
+
+    function clearPreview() {
+      for (const square of squares) square.removeAttribute("data-ahead");
+    }
+
+    function showAhead(index) {
+      if (phase !== "ready") return;
+      clearPreview();
+      const car = cars[index];
+      const first = nextFrom(car, directions[car.heading]);
+      if (isInside(first)) squares[first.row * size + first.col].setAttribute("data-ahead", "");
+    }
+
+    const buttons = cars.map((car, index) => {
+      const button = document.createElement("button");
+      const direction = directions[car.heading];
+      button.type = "button";
+      button.className = "car";
+      button.dataset.id = car.id;
+      button.setAttribute("aria-label", car.name + "，朝" + direction.name);
+      button.style.setProperty("--heading", direction.angle + "deg");
+      button.innerHTML = '<span class="vehicle" aria-hidden="true"><span class="tire"></span><span class="tire"></span><span class="tire"></span><span class="tire"></span><span class="car-body"><span class="windshield"></span><span class="stripe"></span><span class="lights"></span></span></span>';
+      button.addEventListener("click", () => launch(index));
+      button.addEventListener("pointerenter", () => showAhead(index));
+      button.addEventListener("pointerleave", clearPreview);
+      button.addEventListener("focus", () => showAhead(index));
+      button.addEventListener("blur", clearPreview);
+      track.append(button);
+      return button;
+    });
+
+    function unlockSound() {
+      if (!soundOn) return;
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      try {
+        audio ??= new Audio();
+        if (audio.state === "suspended") audio.resume().catch(() => {});
+      } catch {
+        audio = undefined;
+      }
+    }
+
+    function tone(frequency, duration, volume, offset = 0) {
+      if (!soundOn || audio?.state !== "running") return;
+      const start = audio.currentTime + offset;
+      const oscillator = audio.createOscillator();
+      const gain = audio.createGain();
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+      oscillator.connect(gain).connect(audio.destination);
+      oscillator.start(start);
+      oscillator.stop(start + duration + 0.01);
+    }
+
+    async function glide(index, contact) {
+      const button = buttons[index];
+      const from = point(cars[index]);
+      const to = point(contact);
+      if (reducedMotion.matches || typeof button.animate !== "function") {
+        place(button, contact);
+        return;
+      }
+      const distance = Math.abs(cars[index].row - contact.row) + Math.abs(cars[index].col - contact.col);
+      const animation = button.animate([from, to], {
+        duration: 115 + Math.min(distance, 3) * 123,
+        easing: "cubic-bezier(.35,.05,.47,.95)",
+        fill: "forwards"
+      });
+      await animation.finished.catch(() => {});
+      place(button, contact);
+      animation.cancel();
+    }
+
+    function impact(position, ringing) {
+      if (reducedMotion.matches) return;
+      const ring = document.createElement("span");
+      ring.className = ringing ? "impact bell-impact" : "impact";
+      ring.setAttribute("aria-hidden", "true");
+      place(ring, position);
+      track.append(ring);
+      ring.addEventListener("animationend", () => ring.remove(), { once: true });
+    }
+
+    function ding() {
+      tone(910, 0.32, 0.08);
+      tone(1440, 0.48, 0.065, 0.026);
+      if (reducedMotion.matches || typeof bell.animate !== "function") return;
+      bell.querySelector(".bell-core").animate([
+        { transform: "scale(1) rotate(0)" },
+        { transform: "scale(1.22) rotate(-16deg)" },
+        { transform: "scale(1.02) rotate(12deg)" },
+        { transform: "scale(1) rotate(0)" }
+      ], { duration: 480, easing: "ease-out" });
+    }
+
+    function outcome(hit, relays) {
+      phase = "finished";
+      restart.disabled = false;
+      result.hidden = false;
+      result.toggleAttribute("data-miss", !hit);
+      resultStars.hidden = !hit;
+      if (hit) best = Math.max(best, relays);
+      const stars = relays >= 3 ? 3 : relays === 2 ? 2 : 1;
+      resultStars.textContent = hit ? "★".repeat(stars) : "";
+      resultStars.setAttribute("aria-label", stars + " 星");
+      status.textContent = hit ? "铃铛响了" : "小车停下了";
+      document.getElementById("result-title").textContent = hit ? "叮！撞响了！" : "这次没碰到铃铛";
+      const record = relays >= 3 ? "满星！" : "接力 3 次可拿满星。";
+      document.getElementById("result-note").textContent = hit
+        ? (relays === 0 ? "直接命中。" : "这次接力 " + relays + " 次。") + " " + record
+        : "点「再试一辆」，换个起点看看。";
+      if (best > relays) relay.textContent = "接力 " + relays + " 次 · 最佳 " + best + " 次";
+    }
+
+    async function launch(index) {
+      if (phase !== "ready") return;
+      unlockSound();
+      phase = "running";
+      for (const button of buttons) button.disabled = true;
+      clearPreview();
+      status.textContent = cars[index].name + "出发";
+      const steps = trace(index);
+      let relays = 0;
+      let hit = false;
+      for (const [number, step] of steps.entries()) {
+        await glide(step.index, step.contact);
+        const obstacle = step.obstacle;
+        if (!obstacle) continue;
+        if (obstacle.type === "bell") {
+          impact(bellPosition, true);
+          ding();
+          hit = true;
+        } else {
+          impact(obstacle.position, false);
+          if (steps[number + 1]?.index === obstacle.target) {
+            relays++;
+            relay.textContent = "接力 " + relays + " 次";
+            tone(210 + relays * 76, 0.09, 0.048);
+          }
+        }
+      }
+      outcome(hit, relays);
+    }
+
+    function reset() {
+      if (phase === "running") return;
+      phase = "ready";
+      buttons.forEach((button, index) => {
+        place(button, cars[index]);
+        button.disabled = false;
+      });
+      clearPreview();
+      for (const ring of track.querySelectorAll(".impact")) ring.remove();
+      for (const animation of bell.querySelector(".bell-core").getAnimations?.() ?? []) animation.cancel();
+      status.textContent = "选一辆小车发车";
+      relay.textContent = "接力 0 次";
+      result.hidden = true;
+      restart.disabled = true;
+    }
+
+    sound.addEventListener("click", () => {
+      soundOn = !soundOn;
+      sound.setAttribute("aria-pressed", String(soundOn));
+      sound.textContent = soundOn ? "音效开" : "音效关";
+      if (soundOn) unlockSound();
+    });
+    restart.addEventListener("click", reset);
+    place(bell, bellPosition);
+    reset();
+  </script>
+</body>
+</html>

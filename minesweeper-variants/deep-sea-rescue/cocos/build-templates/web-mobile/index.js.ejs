@@ -1,0 +1,23 @@
+import { Application } from '<%= applicationJS %>';
+
+const canvas = document.getElementById('GameCanvas');
+const bounds = canvas.parentElement.getBoundingClientRect();
+canvas.width = bounds.width;
+canvas.height = bounds.height;
+
+const application = new Application();
+function importEngine () {
+    return System.import('cc');
+}
+
+importEngine().then(engine => {
+    // The HTML template keeps the filament visible while the engine loads.
+    engine.game.onPostBaseInitDelegate.add(() => {
+        engine.settings.overrideSettings('splashScreen', 'totalTime', 0);
+        engine.settings.overrideSettings('engine', 'macros', {
+            ...engine.settings.querySettings('engine', 'macros'),
+            ENABLE_TRANSPARENT_CANVAS: true,
+        });
+    });
+    return application.init(engine);
+}).then(() => application.start()).catch(error => console.error(error));

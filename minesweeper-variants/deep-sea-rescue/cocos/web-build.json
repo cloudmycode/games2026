@@ -1,0 +1,8 @@
+{
+  "name": "敲砖接线",
+  "platform": "web-mobile",
+  "debug": true,
+  "outputName": "local-preview",
+  "useSplashScreen": false,
+  "startScene": "aa7df17e-e2ce-4b33-9d8d-df1dd26df27e"
+}

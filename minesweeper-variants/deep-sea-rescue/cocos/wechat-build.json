@@ -1,0 +1,16 @@
+{
+  "name": "帮我点亮它",
+  "platform": "wechatgame",
+  "debug": false,
+  "useSplashScreen": false,
+  "outputName": "wechatgame",
+  "startScene": "aa7df17e-e2ce-4b33-9d8d-df1dd26df27e",
+  "mainBundleIsRemote": false,
+  "packages": {
+    "wechatgame": {
+      "appid": "wxa93bf7ecc71734fa",
+      "orientation": "portrait",
+      "separateEngine": false
+    }
+  }
+}

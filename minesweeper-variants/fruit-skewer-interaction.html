@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="在四个选项卡里试玩四种轻策略游戏的第一关。">
+  <title>试玩小铺</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      color: #29332c;
+      background: #f2f5ec;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100svh; }
+    h1, h2, p { margin: 0; }
+    button { font: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    button:enabled { cursor: pointer; }
+    button:focus-visible { outline: 2px solid #236448; outline-offset: 2px; }
+    .playtest {
+      width: min(100%, 590px);
+      margin-inline: auto;
+      padding: clamp(14px, 4vw, 32px) clamp(8px, 3.5vw, 22px);
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+    .masthead {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      margin-bottom: 14px;
+    }
+    .masthead h1 { font-size: clamp(1.6rem, 6vw, 2.15rem); line-height: 1.12; }
+    .masthead p { color: #526252; font-size: .875rem; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 9px;
+    }
+    .tab {
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 4px;
+      min-width: 0;
+      min-height: 56px;
+      padding: 5px 2px;
+      border: 1px solid #ced8cb;
+      border-radius: 11px;
+      background: #fafcf8;
+      color: #425046;
+      font-size: .875rem;
+      font-weight: 700;
+    }
+    .tab span { font-size: 1.1rem; line-height: 1; }
+    .tab[aria-selected="true"] { border-color: #508364; background: #dceade; color: #244633; }
+    .game {
+      --accent: #376348;
+      --soft: #e5f0e3;
+      display: grid;
+      justify-items: center;
+      gap: 10px;
+      padding: clamp(10px, 3vw, 20px);
+      border: 1px solid #d5ded1;
+      border-radius: 16px;
+      background: #fffefa;
+    }
+    #basket-panel { --accent: #8c4b31; --soft: #f9eadd; }
+    #cloud-panel { --accent: #235c77; --soft: #e3f0f7; }
+    #cats-panel { --accent: #65517d; --soft: #f1eaf7; }
+    .game-intro, .bar, .actions, .outcome { width: min(100%, 400px); }
+    .game-intro h2 { font-size: 1.12rem; line-height: 1.35; }
+    .game-intro p { margin-top: 4px; color: #4c5a50; font-size: .9375rem; line-height: 1.5; }
+    .bar {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      border-block-end: 1px solid var(--soft);
+      padding-bottom: 5px;
+      font-size: .875rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .bar [data-status] { font-weight: 750; }
+    .bar [data-detail] { color: #4c5a50; }
+    .play-board {
+      display: grid;
+      width: min(100%, 355px);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      padding: 5px;
+      border-radius: 12px;
+    }
+    .tile {
+      position: relative;
+      display: grid;
+      width: 100%;
+      min-width: 0;
+      aspect-ratio: 1;
+      place-items: center;
+      margin: 0;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      font-size: clamp(1.35rem, 7vw, 2.25rem);
+      line-height: 1;
+    }
+    .fruit {
+      display: grid;
+      width: 100%;
+      aspect-ratio: 1;
+      place-items: center;
+      background-repeat: no-repeat;
+      background-size: 200% 200%;
+      font-size: clamp(1.4rem, 7vw, 2.4rem);
+      user-select: none;
+    }
+    .fruit[data-fruit="A"] { background-position: left top; }
+    .fruit[data-fruit="B"] { background-position: right top; }
+    .fruit[data-fruit="C"] { background-position: left bottom; }
+    [data-atlas] .fruit[data-fruit] { background-image: url("./fruit-skewer-sprites.png"); font-size: 0; }
+    .skewer-board { position: relative; grid-template-columns: 44px repeat(4, minmax(0, 1fr)); background: #855438; }
+    .skewer-board .tile {
+      --wood-top: #b78963;
+      --wood-bottom: #986743;
+      border-color: #75472c;
+      background:
+        repeating-linear-gradient(4deg, transparent 0 5px, #542d1826 5px 6px, transparent 6px 10px),
+        linear-gradient(150deg, var(--wood-top), var(--wood-bottom));
+      box-shadow: inset 0 0 0 3px #875636, inset 0 5px 8px #63401f50;
+    }
+    .skewer-board .tile[data-empty] { --wood-top: #986b49; --wood-bottom: #7f5237; }
+    .skewer-board .tile[data-pointed] { outline: 2px solid #f4d897; outline-offset: -3px; }
+    .rail {
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+    }
+    .rail:not([data-live]) { visibility: hidden; }
+    .rail:focus-visible { outline-color: #ffe5ac; outline-offset: -2px; }
+    .rail::before {
+      --direction: 0deg;
+      width: 29px;
+      height: 6px;
+      background: linear-gradient(#fff0b8, #cf9853);
+      clip-path: polygon(0 9%, 76% 9%, 100% 50%, 76% 91%, 0 91%);
+      transform: rotate(var(--direction));
+      content: "";
+    }
+    .rail[data-axis="c"]::before { --direction: 90deg; }
+    .flight-stick {
+      position: absolute;
+      z-index: 1;
+      height: 6px;
+      background: linear-gradient(#fff0b8, #cf9853);
+      clip-path: polygon(0 9%, 91% 9%, 100% 50%, 91% 91%, 0 91%);
+      transform-origin: left center;
+      pointer-events: none;
+    }
+    .rail[data-live]::before { animation: nudge 1.35s ease-in-out 3; }
+    .rail[data-live]:hover, .rail[data-live]:focus-visible { background: #fff4cb1c; }
+    @keyframes nudge {
+      0%, 100% { transform: rotate(var(--direction)) translateX(-3px); }
+      50% { transform: rotate(var(--direction)) translateX(4px); }
+    }
+    .basket-board { background: #f7eadc; }
+    .basket-board .tile { background: #fff9ef; border-color: #e6ccae; }
+    .basket-board .tile[data-spot] { border: 1px dashed #a36c4b; background: #fff4e3; }
+    .basket-board .tile[data-spot]:hover, .basket-board .tile[data-spot]:focus-visible { background: #ffe9cb; }
+    .basket-board .tile:disabled:not([data-filled]) { background: #f4e5d3; border-color: #ebd8c3; }
+    .basket-icon {
+      display: block;
+      width: 25px;
+      height: 16px;
+      border: 2px solid #98644a;
+      border-radius: 3px 3px 7px 7px;
+      background: repeating-linear-gradient(90deg, #c58b5d 0 2px, #e3bc91 2px 5px);
+    }
+    .basket-count, .drops, .cloud-marker { position: absolute; font-size: .875rem; font-weight: 750; }
+    .basket-count, .drops { right: 4px; bottom: 4px; }
+    .basket-count { padding: 2px 4px; border-radius: 6px; background: #f4dfc0; color: #714325; }
+    .cloud-board { background: #e8f0dc; }
+    .cloud-board .tile { border-color: #d1dfc3; background: #f5f9ed; }
+    .cloud-board .tile[data-bloom] { background: #ecf6e1; }
+    .cloud-board .tile[data-covered] { border-color: #699cb9; background: #def1f8; }
+    .drops { color: #255975; }
+    .cloud-marker { top: 3px; left: 4px; }
+    .cloud-board .tile[data-watered] { animation: watered 400ms ease-out; }
+    @keyframes watered {
+      from { outline: 3px solid #528ba7; outline-offset: -3px; }
+      to { outline: 3px solid transparent; outline-offset: -3px; }
+    }
+    .cat-board { grid-template-columns: repeat(3, minmax(0, 1fr)); background: #eee8f2; }
+    .cat-board .tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      border-color: #d8cbdf;
+      background: #fbf8fc;
+      aspect-ratio: 1.25;
+    }
+    .cat-board .tile[data-window] { border-top: 4px solid #a0c8df; }
+    .cat-board .tile[data-pad] { background: #fbefe6; border-color: #e8c8b1; }
+    .cat-board .tile[data-satisfied] { border-color: #92ae8d; background: #f0f6ed; }
+    .seat-label, .cat-name { color: #45384e; font-size: .875rem; line-height: 1.15; }
+    .cat-name { font-weight: 750; }
+    .cat-mark { font-size: clamp(1.2rem, 6vw, 1.85rem); line-height: 1.05; }
+    .queue { display: grid; width: min(100%, 355px); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+    .guest {
+      display: grid;
+      justify-items: center;
+      gap: 3px;
+      min-height: 76px;
+      padding: 5px 3px;
+      border: 1px solid #d8cbdf;
+      border-radius: 8px;
+      background: #fbf8fc;
+      color: #45384e;
+      font-size: .875rem;
+    }
+    .guest[aria-pressed="true"] { border-color: #765d89; background: #ede3f4; }
+    .guest[data-satisfied] { color: #326148; }
+    .actions { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+    .action {
+      min-height: 44px;
+      flex: 1 1 79px;
+      padding: 4px 8px;
+      border: 1px solid #d3dcd1;
+      border-radius: 8px;
+      background: #fcfdfa;
+      color: #2f4336;
+      font-size: .875rem;
+      font-weight: 700;
+    }
+    .action.primary { color: #fff; border-color: var(--accent); background: var(--accent); }
+    .action:disabled { color: #68746a; opacity: .67; }
+    .outcome { padding: 8px; border-radius: 8px; background: var(--soft); color: var(--accent); font-weight: 700; }
+    @media (max-width: 390px) {
+      .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tab { display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 44px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rail[data-live]::before, .cloud-board .tile[data-watered] { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="playtest">
+    <header class="masthead"><h1>试玩小铺</h1><p>四种玩法，各试第一关。</p></header>
+    <div class="tabs" role="tablist" aria-label="选择试玩玩法">
+      <button class="tab" type="button" id="skewer-tab" role="tab" aria-controls="skewer-panel" aria-selected="true"><span aria-hidden="true">🍡</span>果串小摊</button>
+      <button class="tab" type="button" id="basket-tab" role="tab" aria-controls="basket-panel" aria-selected="false" tabindex="-1"><span aria-hidden="true">🧺</span>果篮一扣</button>
+      <button class="tab" type="button" id="cloud-tab" role="tab" aria-controls="cloud-panel" aria-selected="false" tabindex="-1"><span aria-hidden="true">🌦️</span>一朵云浇花</button>
+      <button class="tab" type="button" id="cats-tab" role="tab" aria-controls="cats-panel" aria-selected="false" tabindex="-1"><span aria-hidden="true">🐈</span>猫猫排座</button>
+    </div>
+    <section class="game" id="skewer-panel" role="tabpanel" aria-labelledby="skewer-tab">
+      <div class="game-intro"><h2>第一关 · 串起第一签</h2><p>点木盘边的竹签，串走两头相同的一整条水果。空格可以跳过，清空盘子就过关。</p></div>
+      <div class="bar"><p data-status aria-live="polite"></p><p data-detail></p></div>
+      <div class="play-board skewer-board" role="group" aria-label="四行四列木盘"></div>
+      <div class="actions"><button class="action" type="button" data-undo>撤销</button><button class="action" type="button" data-reset>重玩</button></div>
+      <p class="outcome" data-outcome role="status" hidden></p>
+    </section>
+    <section class="game" id="basket-panel" role="tabpanel" aria-labelledby="basket-tab" hidden>
+      <div class="game-intro"><h2>第一关 · 收够六颗</h2><p>点一个空格，把上下左右紧挨着的水果收进篮子。收够六颗就过关。</p></div>
+      <div class="bar"><p data-status aria-live="polite"></p><p data-detail></p></div>
+      <div class="play-board basket-board" role="group" aria-label="四行四列水果盘"></div>
+      <div class="actions"><button class="action" type="button" data-undo>撤销</button><button class="action" type="button" data-reset>重玩</button></div>
+      <p class="outcome" data-outcome role="status" hidden></p>
+    </section>
+    <section class="game" id="cloud-panel" role="tabpanel" aria-labelledby="cloud-tab" hidden>
+      <div class="game-intro"><h2>第一关 · 花圃下雨了</h2><p>点格子移动 2×2 的云，再点「下雨」。水滴数表示花还要浇几次。</p></div>
+      <div class="bar"><p data-status aria-live="polite"></p><p data-detail></p></div>
+      <div class="play-board cloud-board" role="group" aria-label="四行四列花圃"></div>
+      <div class="actions"><button class="action primary" type="button" data-rain>下雨</button><button class="action" type="button" data-undo>撤销</button><button class="action" type="button" data-reset>重玩</button></div>
+      <p class="outcome" data-outcome role="status" hidden></p>
+    </section>
+    <section class="game" id="cats-panel" role="tabpanel" aria-labelledby="cats-tab" hidden>
+      <div class="game-intro"><h2>第一关 · 三个小愿望</h2><p>先选猫，再点座位。三只猫都坐到满意的位置就过关。</p></div>
+      <div class="bar"><p data-status aria-live="polite"></p><p data-detail></p></div>
+      <div class="play-board cat-board" role="group" aria-label="六个座位"></div>
+      <div class="queue" role="group" aria-label="选择一只猫"></div>
+      <div class="actions"><button class="action" type="button" data-undo>撤销</button><button class="action" type="button" data-reset>重玩</button></div>
+      <p class="outcome" data-outcome role="status" hidden></p>
+    </section>
+  </main>
+  <script>
+    "use strict";
+    const fruits = { A: ["🍓", "草莓"], B: ["🍋", "柠檬"], C: ["🍇", "葡萄"] };
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const size = 4;
+    const copyBoard = board => board.map(row => [...row]);
+    const locationName = (row, col) => "第 " + (row + 1) + " 行第 " + (col + 1) + " 列";
+
+    function element(tag, className, content = "") {
+      const node = document.createElement(tag);
+      node.className = className;
+      node.textContent = content;
+      if (tag === "button") node.type = "button";
+      return node;
+    }
+
+    function fruitArt(kind) {
+      const fruit = element("span", "fruit", fruits[kind]?.[0]);
+      fruit.setAttribute("aria-hidden", "true");
+      if (kind) fruit.dataset.fruit = kind;
+      return fruit;
+    }
+
+    function view(id) {
+      const panel = document.getElementById(id + "-panel");
+      const get = selector => panel.querySelector(selector);
+      return {
+        board: get(".play-board"),
+        queue: get(".queue"),
+        undo: get("[data-undo]"),
+        reset: get("[data-reset]"),
+        rain: get("[data-rain]"),
+        update(status, detail, outcome = "") {
+          get("[data-status]").textContent = status;
+          get("[data-detail]").textContent = detail;
+          const result = get("[data-outcome]");
+          result.textContent = outcome;
+          result.hidden = !outcome;
+        }
+      };
+    }
+
+    function gridButtons(board, onClick) {
+      return Array.from({ length: size }, (_, row) =>
+        Array.from({ length: size }, (_, col) => {
+          const tile = element("button", "tile");
+          tile.addEventListener("click", () => onClick(row, col));
+          board.append(tile);
+          return tile;
+        })
+      );
+    }
+
+    function initSkewer() {
+      const ui = view("skewer");
+      const initial = ["CCCC", "AACC", "AABB", "ABAB"];
+      let board = copyBoard(initial);
+      let busy = false;
+      const history = [];
+      const rails = [];
+      const tiles = [];
+
+      function lineTiles(axis, index) {
+        return tiles.filter(tile =>
+          (axis === "r" ? tile.row : tile.col) === index && board[tile.row][tile.col]
+        );
+      }
+
+      function canSkewer(line) {
+        if (line.length < 2) return false;
+        const first = line[0];
+        const last = line.at(-1);
+        return board[first.row][first.col] === board[last.row][last.col];
+      }
+
+      function render() {
+        for (const { row, col, cell } of tiles) {
+          const kind = board[row][col];
+          cell.replaceChildren(fruitArt(kind));
+          cell.toggleAttribute("data-empty", !kind);
+          cell.setAttribute("aria-label", locationName(row, col) + "，" + (fruits[kind]?.[1] ?? "空位"));
+        }
+        for (const { axis, index, button } of rails) {
+          const legal = canSkewer(lineTiles(axis, index));
+          button.toggleAttribute("data-live", legal);
+          button.disabled = busy || !legal;
+        }
+        const remaining = board.flat().filter(Boolean).length;
+        const result = remaining === 0 ? "清盘完成，水果都装袋了！" : "";
+        ui.update("剩 " + remaining + " 颗", "已串 " + history.length + " 次", result);
+        ui.undo.disabled = busy || history.length === 0;
+        ui.reset.disabled = busy || history.length === 0;
+      }
+
+      function preview(axis, index) {
+        const line = axis && !busy ? lineTiles(axis, index) : [];
+        for (const tile of tiles) tile.cell.toggleAttribute("data-pointed", line.includes(tile));
+      }
+
+      async function animate(axis, line) {
+        if (reducedMotion.matches || typeof ui.board.animate !== "function") return;
+        const first = line[0].cell.getBoundingClientRect();
+        const last = line.at(-1).cell.getBoundingClientRect();
+        const origin = ui.board.getBoundingClientRect();
+        const horizontal = axis === "r";
+        const stick = element("span", "flight-stick");
+        stick.style.left = (horizontal ? first.left - origin.left : first.left - origin.left + first.width / 2 + 3) + "px";
+        stick.style.top = (horizontal ? first.top - origin.top + first.height / 2 - 3 : first.top - origin.top) + "px";
+        stick.style.width = (horizontal ? last.right - first.left : last.bottom - first.top) + "px";
+        const direction = horizontal ? "rotate(0deg)" : "rotate(90deg)";
+        ui.board.append(stick);
+        try {
+          await stick.animate([
+            { transform: direction + " scaleX(0)" }, { transform: direction }
+          ], { duration: 150, fill: "forwards" }).finished;
+          await Promise.all(line.map(({ cell }) => cell.firstElementChild.animate([
+            { opacity: 1, transform: "none" },
+            { opacity: 0, transform: horizontal ? "translateX(8px)" : "translateY(8px)" }
+          ], { duration: 110 }).finished));
+        } finally {
+          stick.remove();
+        }
+      }
+
+      async function play(axis, index) {
+        if (busy) return;
+        const line = lineTiles(axis, index);
+        if (!canSkewer(line)) return;
+        busy = true;
+        preview();
+        render();
+        try {
+          await animate(axis, line);
+        } finally {
+          history.push(copyBoard(board));
+          for (const { row, col } of line) board[row][col] = "";
+          busy = false;
+          render();
+        }
+      }
+
+      function addRail(axis, index) {
+        const button = element("button", "rail");
+        button.dataset.axis = axis;
+        button.setAttribute("aria-label", "第 " + (index + 1) + " 排" + (axis === "r" ? "横签" : "竖签"));
+        button.addEventListener("click", () => play(axis, index));
+        button.addEventListener("pointerenter", () => preview(axis, index));
+        button.addEventListener("pointerleave", () => preview());
+        button.addEventListener("focus", () => preview(axis, index));
+        button.addEventListener("blur", () => preview());
+        rails.push({ axis, index, button });
+        ui.board.append(button);
+      }
+
+      ui.board.append(element("span", ""));
+      for (let col = 0; col < size; col++) addRail("c", col);
+      for (let row = 0; row < size; row++) {
+        addRail("r", row);
+        for (let col = 0; col < size; col++) {
+          const cell = element("span", "tile");
+          cell.setAttribute("role", "img");
+          tiles.push({ row, col, cell });
+          ui.board.append(cell);
+        }
+      }
+      ui.undo.addEventListener("click", () => {
+        if (busy || !history.length) return;
+        board = history.pop();
+        preview();
+        render();
+      });
+      ui.reset.addEventListener("click", () => {
+        if (busy) return;
+        history.length = 0;
+        board = copyBoard(initial);
+        preview();
+        render();
+      });
+      render();
+    }
+
+    function initBasket() {
+      const ui = view("basket");
+      const initial = ["ABAC", "B.C.", "CBAB", ".A.C"].map(row => [...row].map(cell => cell === "." ? "" : cell));
+      const goal = 6;
+      const history = [];
+      let board = copyBoard(initial);
+      let collected = 0;
+      const tiles = gridButtons(ui.board, take);
+
+      function neighbors(row, col) {
+        return [[row - 1, col], [row + 1, col], [row, col - 1], [row, col + 1]]
+          .filter(([r, c]) => board[r]?.[c]);
+      }
+
+      function render() {
+        const finished = collected >= goal;
+        board.forEach((row, r) => row.forEach((kind, c) => {
+          const tile = tiles[r][c];
+          const count = kind ? 0 : neighbors(r, c).length;
+          tile.toggleAttribute("data-filled", !!kind);
+          tile.toggleAttribute("data-spot", !!count && !finished);
+          tile.disabled = finished || count === 0;
+          const label = kind ? fruits[kind][1] : count ? "空位，可收 " + count + " 颗" : "空位";
+          tile.setAttribute("aria-label", locationName(r, c) + "，" + label);
+          tile.replaceChildren();
+          if (kind) tile.append(fruitArt(kind));
+          if (count && !finished) {
+            const icon = element("span", "basket-icon");
+            const badge = element("span", "basket-count", count);
+            icon.setAttribute("aria-hidden", "true");
+            badge.setAttribute("aria-hidden", "true");
+            tile.append(icon, badge);
+          }
+        }));
+        let result = "";
+        if (finished) result = history.length <= 3 ? "订单完成 · ★★★" : "订单完成！";
+        ui.update("已收 " + collected + " / " + goal + " 颗", "用了 " + history.length + " 篮 · 3 篮内满星", result);
+        ui.undo.disabled = history.length === 0;
+        ui.reset.disabled = history.length === 0;
+      }
+
+      function take(row, col) {
+        if (board[row][col] || collected >= goal) return;
+        const batch = neighbors(row, col).map(([r, c]) => [r, c, board[r][c]]);
+        if (!batch.length) return;
+        history.push(batch);
+        for (const [r, c] of batch) board[r][c] = "";
+        collected += batch.length;
+        render();
+      }
+
+      ui.undo.addEventListener("click", () => {
+        if (!history.length) return;
+        const batch = history.pop();
+        for (const [r, c, kind] of batch) board[r][c] = kind;
+        collected -= batch.length;
+        render();
+      });
+      ui.reset.addEventListener("click", () => {
+        history.length = 0;
+        board = copyBoard(initial);
+        collected = 0;
+        render();
+      });
+      render();
+    }
+
+    function initCloud() {
+      const ui = view("cloud");
+      const initial = [[0, 1, 0, 0], [1, 2, 1, 0], [0, 0, 1, 0], [0, 0, 1, 0]];
+      const total = initial.flat().filter(Boolean).length;
+      let garden = copyBoard(initial);
+      let anchor = [0, 0];
+      const history = [];
+      const tiles = gridButtons(ui.board, (row, col) => {
+        anchor = [Math.min(row, size - 2), Math.min(col, size - 2)];
+        render();
+      });
+
+      function area() {
+        const [row, col] = anchor;
+        return [[row, col], [row + 1, col], [row, col + 1], [row + 1, col + 1]];
+      }
+
+      function render(watered = []) {
+        const [top, left] = anchor;
+        let blooms = 0;
+        tiles.forEach((row, r) => row.forEach((tile, c) => {
+          const planted = initial[r][c] > 0;
+          const needed = garden[r][c];
+          const bloom = planted && needed === 0;
+          const covered = r >= top && r <= top + 1 && c >= left && c <= left + 1;
+          const isAnchor = r === top && c === left;
+          if (bloom) blooms++;
+          tile.toggleAttribute("data-covered", covered);
+          tile.toggleAttribute("data-bloom", bloom);
+          tile.toggleAttribute("data-watered", watered.some(([y, x]) => r === y && c === x));
+          tile.setAttribute("aria-pressed", String(isAnchor));
+          const label = planted ? bloom ? "已开花" : "花苞，还需 " + needed + " 次雨" : "空地";
+          tile.setAttribute("aria-label", locationName(r, c) + "，" + label);
+          tile.replaceChildren();
+          if (planted) tile.append(element("span", "", bloom ? "🌷" : "🌱"));
+          if (needed) tile.append(element("span", "drops", "💧" + needed));
+          if (isAnchor) tile.append(element("span", "cloud-marker", "☁️"));
+        }));
+        const won = blooms === total;
+        ui.rain.disabled = won || !area().some(([r, c]) => garden[r][c] > 0);
+        ui.undo.disabled = history.length === 0;
+        ui.reset.disabled = history.length === 0 && top === 0 && left === 0;
+        ui.update("已开 " + blooms + " / " + total + " 朵", "下了 " + history.length + " 场雨", won ? "花圃全部开花了！" : "");
+      }
+
+      ui.rain.addEventListener("click", () => {
+        const needed = area().filter(([r, c]) => garden[r][c] > 0);
+        if (!needed.length) return;
+        history.push({ garden: copyBoard(garden), anchor: [...anchor] });
+        for (const [r, c] of needed) garden[r][c]--;
+        render(needed);
+      });
+      ui.undo.addEventListener("click", () => {
+        if (!history.length) return;
+        ({ garden, anchor } = history.pop());
+        render();
+      });
+      ui.reset.addEventListener("click", () => {
+        history.length = 0;
+        garden = copyBoard(initial);
+        anchor = [0, 0];
+        render();
+      });
+      render();
+    }
+
+    function initCats() {
+      const ui = view("cats");
+      const cats = [
+        { name: "小栗", icon: "🐱", wish: "想靠窗" },
+        { name: "团团", icon: "🐈", wish: "想坐暖垫" },
+        { name: "芝麻", icon: "🐈‍⬛", wish: "想挨着小栗" }
+      ];
+      const history = [];
+      let seats = [-1, -1, -1];
+      let chosen = 0;
+      const spots = Array.from({ length: 6 }, (_, spot) => {
+        const button = element("button", "tile");
+        button.toggleAttribute("data-window", spot < 3);
+        button.toggleAttribute("data-pad", spot === 3);
+        button.addEventListener("click", () => place(spot));
+        ui.board.append(button);
+        return button;
+      });
+      const guests = cats.map((cat, id) => {
+        const button = element("button", "guest");
+        const icon = element("span", "cat-mark", cat.icon);
+        icon.setAttribute("aria-hidden", "true");
+        button.append(icon, element("strong", "cat-name", cat.name), element("span", "wish", cat.wish));
+        button.addEventListener("click", () => {
+          chosen = id;
+          render();
+        });
+        ui.queue.append(button);
+        return button;
+      });
+
+      function satisfied() {
+        const [chestnut, round, sesame] = seats;
+        const distance = Math.abs(Math.floor(sesame / 3) - Math.floor(chestnut / 3))
+          + Math.abs(sesame % 3 - chestnut % 3);
+        return [chestnut >= 0 && chestnut < 3, round === 3, sesame >= 0 && chestnut >= 0 && distance === 1];
+      }
+
+      function render() {
+        const status = satisfied();
+        spots.forEach((button, spot) => {
+          const id = seats.indexOf(spot);
+          const feature = spot < 3 ? "窗边" : spot === 3 ? "暖垫" : "普通座";
+          button.replaceChildren();
+          if (id >= 0) {
+            const icon = element("span", "cat-mark", cats[id].icon);
+            icon.setAttribute("aria-hidden", "true");
+            button.append(icon, element("span", "cat-name", cats[id].name));
+          }
+          button.append(element("span", "seat-label", feature));
+          button.toggleAttribute("data-satisfied", id >= 0 && status[id]);
+          button.setAttribute("aria-label", "座位 " + (spot + 1) + "，" + feature + "，" + (id < 0 ? "空位" : cats[id].name));
+          button.disabled = chosen < 0 && id < 0;
+        });
+        guests.forEach((guest, id) => {
+          guest.setAttribute("aria-pressed", String(chosen === id));
+          guest.toggleAttribute("data-satisfied", status[id]);
+          guest.setAttribute("aria-label", cats[id].name + "，" + cats[id].wish + (status[id] ? "，已满意" : ""));
+        });
+        const count = status.filter(Boolean).length;
+        const detail = chosen < 0 ? "选一只猫可以换座" : "正在安排" + cats[chosen].name;
+        ui.update(count + " / 3 只满意", detail, count === 3 ? "三只猫都坐舒服了！" : "");
+        ui.undo.disabled = history.length === 0;
+        ui.reset.disabled = history.length === 0;
+      }
+
+      function place(spot) {
+        const occupant = seats.indexOf(spot);
+        if (chosen < 0) {
+          chosen = occupant;
+        } else if (occupant !== chosen) {
+          history.push({ seats: [...seats], chosen });
+          if (occupant >= 0) seats[occupant] = seats[chosen];
+          seats[chosen] = spot;
+          chosen = seats.indexOf(-1);
+        }
+        render();
+      }
+
+      ui.undo.addEventListener("click", () => {
+        if (!history.length) return;
+        ({ seats, chosen } = history.pop());
+        render();
+      });
+      ui.reset.addEventListener("click", () => {
+        history.length = 0;
+        seats = [-1, -1, -1];
+        chosen = 0;
+        render();
+      });
+      render();
+    }
+
+    const tabs = [...document.querySelectorAll(".tab")];
+    function selectTab(next) {
+      for (const tab of tabs) {
+        const active = tab === next;
+        tab.setAttribute("aria-selected", String(active));
+        tab.tabIndex = active ? 0 : -1;
+        document.getElementById(tab.getAttribute("aria-controls")).hidden = !active;
+      }
+    }
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => selectTab(tab));
+      tab.addEventListener("keydown", event => {
+        let next;
+        if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+        else if (event.key === "ArrowLeft") next = (index + tabs.length - 1) % tabs.length;
+        else if (event.key === "Home") next = 0;
+        else if (event.key === "End") next = tabs.length - 1;
+        else return;
+        event.preventDefault();
+        selectTab(tabs[next]);
+        tabs[next].focus();
+      });
+    });
+    const atlas = new Image();
+    atlas.addEventListener("load", () => { document.body.dataset.atlas = ""; });
+    atlas.src = "./fruit-skewer-sprites.png";
+    initSkewer();
+    initBasket();
+    initCloud();
+    initCats();
+  </script>
+</body>
+</html>

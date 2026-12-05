@@ -1,0 +1,9 @@
+{
+  "name": "敲砖接线",
+  "platform": "web-mobile",
+  "debug": false,
+  "md5Cache": true,
+  "outputName": "web-release",
+  "useSplashScreen": false,
+  "startScene": "aa7df17e-e2ce-4b33-9d8d-df1dd26df27e"
+}

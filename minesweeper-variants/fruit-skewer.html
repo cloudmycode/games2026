@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>果串小摊</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      color: #402b20;
+      background: #fbf2e3;
+      --paper: #fffaf0;
+      --ink-light: #71513e;
+      --fruit-sheet: url("./fruit-skewer-sprites.png");
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 28% 12%, #fffbf2 0%, transparent 62%),
+        repeating-linear-gradient(90deg, #b9854b0c 0 1px, transparent 1px 38px),
+        #fbf2e3;
+    }
+    body::before {
+      display: block;
+      height: 12px;
+      background: repeating-linear-gradient(115deg, #bc5941 0 30px, #f5e4c3 30px 60px);
+      content: "";
+    }
+    button {
+      font: inherit;
+      touch-action: manipulation;
+    }
+    button:focus-visible {
+      outline: 3px solid #a8412b;
+      outline-offset: 3px;
+    }
+    button:not(:disabled) { cursor: pointer; }
+    [hidden] { display: none !important; }
+    .stall {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: clamp(24px, 5vw, 52px) clamp(12px, 4vw, 32px) 32px;
+    }
+    .masthead { margin-block-end: clamp(18px, 3vw, 30px); }
+    h1, h2, p { margin: 0; }
+    h1 {
+      font-family: "STSong", "Songti SC", "SimSun", serif;
+      font-size: clamp(2.3rem, 5.9vw, 4rem);
+      line-height: 1.08;
+      letter-spacing: 0.035em;
+    }
+    .masthead p {
+      margin-top: 10px;
+      color: var(--ink-light);
+      font-size: clamp(0.94rem, 2vw, 1.06rem);
+    }
+    .counter {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: clamp(16px, 3.4vw, 30px);
+      align-items: start;
+    }
+    .tray {
+      min-width: 0;
+      padding: clamp(12px, 2.6vw, 22px);
+      border: 1px solid #bd854e;
+      border-radius: 24px;
+      background:
+        repeating-linear-gradient(2deg, #b06c3710 0 1px, transparent 1px 6px),
+        linear-gradient(145deg, #f6d6a9, #eab376);
+      box-shadow: 0 12px 30px #71401b21, inset 0 0 0 3px #ffdca77a;
+    }
+    .tray-top, .tray-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    h2 { font-size: 1.03rem; font-weight: 700; }
+    .tray-top { margin-block-end: 12px; }
+    .tray-bottom { margin-block-start: 12px; }
+    #tray-status { font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+    .board {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(44px, 0.73fr) repeat(4, minmax(0, 1fr));
+      grid-template-rows: 44px repeat(4, auto);
+      align-items: stretch;
+      gap: clamp(4px, 1vw, 8px);
+      padding: clamp(5px, 1.25vw, 10px);
+      border-radius: 15px;
+      background: #855438;
+      box-shadow: inset 0 2px 5px #5e321867;
+      isolation: isolate;
+    }
+    .line-button {
+      --hint-angle: 0deg;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      z-index: 2;
+    }
+    .line-button[data-axis="col"] { --hint-angle: 90deg; }
+    .line-button:disabled { visibility: hidden; }
+    .line-button::before {
+      width: min(34px, 76%);
+      height: 7px;
+      background: linear-gradient(#fff2bf 0 28%, #e2b46d 43% 64%, #bc7c3a 70%);
+      clip-path: polygon(0 9%, 77% 9%, 100% 50%, 77% 91%, 0 91%);
+      transform: rotate(var(--hint-angle));
+      animation: hint-nudge 1.45s ease-in-out infinite;
+      content: "";
+    }
+    .line-button:disabled::before { animation: none; }
+    .line-button:hover:not(:disabled) { background: #fff2bf19; }
+    .line-button:focus-visible {
+      outline-color: #ffe5a5;
+      outline-offset: -2px;
+    }
+    .board[aria-busy="true"] .line-button::before { animation-play-state: paused; }
+    @keyframes hint-nudge {
+      0%, 100% { transform: rotate(var(--hint-angle)) translateX(-4px); }
+      50% { transform: rotate(var(--hint-angle)) translateX(4px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .line-button::before { animation: none; }
+    }
+    .well {
+      --wood-light: #b78963;
+      --wood-dark: #986743;
+      --wood-rim: #875636;
+      display: grid;
+      width: 100%;
+      min-width: 0;
+      aspect-ratio: 1;
+      place-items: center;
+      border: 1px solid #75472c;
+      border-radius: 6px;
+      background:
+        repeating-linear-gradient(4deg, transparent 0 5px, #542d1826 5px 6px, transparent 6px 10px),
+        linear-gradient(150deg, var(--wood-light), var(--wood-dark));
+      box-shadow: inset 0 0 0 3px var(--wood-rim), inset 0 5px 8px #63401f50;
+    }
+    .well:not([data-fruit]) {
+      --wood-light: #986b49;
+      --wood-dark: #7f5237;
+      --wood-rim: #75472e;
+    }
+    .well[data-preview] { --wood-rim: #e6ba82; }
+    .well[data-endpoint] {
+      outline: 2px solid #2c6c53;
+      outline-offset: -2px;
+    }
+    .fruit {
+      display: grid;
+      width: 100%;
+      aspect-ratio: 1;
+      place-items: center;
+      background-size: 200% 200%;
+      background-repeat: no-repeat;
+      font-size: clamp(20px, 4.8vw, 42px);
+      line-height: 1;
+      user-select: none;
+    }
+    .fruit[data-fruit="A"] { background-position: left top; }
+    .fruit[data-fruit="B"] { background-position: right top; }
+    .fruit[data-fruit="C"] { background-position: left bottom; }
+    body[data-art-ready] .fruit[data-fruit] {
+      background-image: var(--fruit-sheet);
+      font-size: 0;
+    }
+    .well:not([data-fruit]) .fruit { visibility: hidden; }
+    .puzzle-action {
+      min-height: 44px;
+      padding: 7px 11px;
+      border: 1px solid #a86c3d;
+      border-radius: 9px;
+      color: #503222;
+      background: #fff4db;
+      font-size: 0.83rem;
+      font-weight: 650;
+    }
+    .puzzle-action:hover:not(:disabled) { background: #fffaf0; }
+    .puzzle-action:disabled { opacity: 0.52; }
+    .receipt {
+      min-width: 0;
+      padding: clamp(15px, 2.4vw, 22px);
+      border: 1px solid #e2caa5;
+      border-radius: 15px;
+      background: var(--paper);
+      box-shadow: 0 5px 16px #6e4b2b12;
+    }
+    .receipt p {
+      margin-block-start: 7px;
+      color: var(--ink-light);
+      font-size: 0.86rem;
+      line-height: 1.65;
+    }
+    .sample, .packed-skewer {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      isolation: isolate;
+    }
+    .sample { margin-block-start: 6px; }
+    .sample::before, .packed-skewer::before {
+      position: absolute;
+      top: 50%;
+      right: 0;
+      left: 0;
+      height: 4px;
+      border-radius: 0 100% 100% 0;
+      background: #bd854b;
+      content: "";
+      z-index: -1;
+    }
+    .sample .fruit, .packed-skewer .fruit { font-size: clamp(20px, 3.4vw, 30px); }
+    .bag {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      min-height: 106px;
+      margin-block-start: 15px;
+      padding-block-end: 18px;
+      isolation: isolate;
+    }
+    .bag::before {
+      position: absolute;
+      inset: 8px 9% 0;
+      background:
+        linear-gradient(102deg, transparent 73%, #87592930 74%),
+        linear-gradient(180deg, #dbad74, #ebcc9d 26%, #dfb47f);
+      clip-path: polygon(0 1%, 9% 5%, 17% 1%, 25% 5%, 33% 1%, 41% 5%, 49% 1%, 57% 5%, 65% 1%, 73% 5%, 81% 1%, 89% 5%, 100% 1%, 94% 100%, 6% 100%);
+      content: "";
+      z-index: -1;
+    }
+    .bag-label {
+      align-self: end;
+      color: #563820;
+      font-size: 0.83rem;
+      font-weight: 700;
+    }
+    .packed-skewer {
+      width: min(100%, calc(45px * var(--skewer-fruits, 4)));
+      grid-template-columns: repeat(var(--skewer-fruits, 4), minmax(0, 1fr));
+      margin-top: -6px;
+      transform: rotate(-8deg);
+    }
+    .effects { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+    .flying-fruit, .skewer { position: absolute; }
+    .skewer {
+      height: 6px;
+      background: linear-gradient(#ffecb5, #c88a43);
+      clip-path: polygon(0 10%, 96% 10%, 100% 50%, 96% 90%, 0 90%);
+      transform-origin: left center;
+    }
+    @media (max-width: 640px) {
+      .stall { max-width: 480px; }
+      .counter { grid-template-columns: minmax(0, 1fr); }
+      .receipt { display: grid; gap: 10px; }
+      .sample { max-width: 230px; }
+      .bag { width: min(100%, 230px); margin-block-start: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stall">
+    <header class="masthead">
+      <h1>果串小摊</h1>
+      <p>两头是同一种水果，整条就能串走。</p>
+    </header>
+    <div class="counter">
+      <section class="tray" aria-labelledby="tray-title">
+        <div class="tray-top">
+          <h2 id="tray-title">备料盘</h2>
+          <p id="tray-status" aria-live="polite"></p>
+        </div>
+        <div class="board" id="board" role="group" aria-label="四行四列水果盘"></div>
+        <div class="tray-bottom">
+          <button class="puzzle-action" id="undo" type="button">撤销一步</button>
+          <button class="puzzle-action" id="restart" type="button">重摆一盘</button>
+        </div>
+      </section>
+      <aside class="receipt" aria-labelledby="rules-title">
+        <div>
+          <h2 id="rules-title">怎么串</h2>
+          <p>点木盘边的竹签，两头和中间的水果就会一起串走。</p>
+          <div class="sample" id="sample" role="img" aria-label="草莓、柠檬、葡萄、草莓"></div>
+          <p>两头都是草莓，四颗一起串走。空位可以跳过，清空备料盘就过关。</p>
+        </div>
+        <div class="bag" id="bag">
+          <div class="packed-skewer" id="packed" aria-hidden="true" hidden></div>
+          <span class="bag-label" id="bag-label">待装袋</span>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script>
+    "use strict";
+
+    const pattern = ["ABAC", "BAAC", "BBBC", "ACBA"];
+    const fruits = {
+      A: { name: "草莓", glyph: "🍓" },
+      B: { name: "柠檬", glyph: "🍋" },
+      C: { name: "葡萄", glyph: "🍇" }
+    };
+    const size = pattern.length;
+    const grid = document.getElementById("board");
+    const status = document.getElementById("tray-status");
+    const undo = document.getElementById("undo");
+    const restart = document.getElementById("restart");
+    const bag = document.getElementById("bag");
+    const bagLabel = document.getElementById("bag-label");
+    const packed = document.getElementById("packed");
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const cells = [];
+    const controls = [];
+    const history = [];
+    let board = freshBoard();
+    let busy = false;
+
+    function freshBoard() {
+      return pattern.map(row => [...row]);
+    }
+
+    function fruitArt(kind) {
+      const art = document.createElement("span");
+      art.className = "fruit";
+      art.setAttribute("aria-hidden", "true");
+      updateFruitArt(art, kind);
+      return art;
+    }
+
+    function updateFruitArt(art, kind) {
+      if (kind) art.dataset.fruit = kind;
+      else delete art.dataset.fruit;
+      art.textContent = fruits[kind]?.glyph ?? "";
+    }
+
+    function activeTiles(line) {
+      return cells.filter(cell => cell[line.axis] === line.index && board[cell.row][cell.col]);
+    }
+
+    function canSkewer(tiles) {
+      if (tiles.length < 2) return false;
+      const first = tiles[0];
+      const last = tiles.at(-1);
+      return board[first.row][first.col] === board[last.row][last.col];
+    }
+
+    function preview(line) {
+      const tiles = line && !busy ? activeTiles(line) : [];
+      const valid = canSkewer(tiles);
+      for (const cell of cells) {
+        cell.well.toggleAttribute("data-preview", valid && tiles.includes(cell));
+        cell.well.toggleAttribute("data-endpoint", valid && (cell === tiles[0] || cell === tiles.at(-1)));
+      }
+    }
+
+    function render() {
+      let remaining = 0;
+      for (const { row, col, well, art } of cells) {
+        const kind = board[row][col];
+        updateFruitArt(art, kind);
+        if (kind) {
+          well.dataset.fruit = kind;
+          remaining++;
+        } else {
+          delete well.dataset.fruit;
+        }
+        well.setAttribute("aria-label", `第 ${row + 1} 行第 ${col + 1} 列，${fruits[kind]?.name ?? "空位"}`);
+      }
+
+      let canContinue = false;
+      for (const { line, button } of controls) {
+        const valid = canSkewer(activeTiles(line));
+        button.disabled = !valid;
+        canContinue ||= valid;
+      }
+
+      undo.disabled = history.length === 0;
+      restart.disabled = history.length === 0;
+      if (remaining === 0) status.textContent = "备料盘已清空";
+      else if (canContinue) status.textContent = `还剩 ${remaining} 颗`;
+      else status.textContent = `卡住了，还剩 ${remaining} 颗`;
+      preview(null);
+
+      const lastSkewer = history.at(-1);
+      const packedCount = size * size - remaining;
+      packed.replaceChildren(...(lastSkewer?.map(({ kind }) => fruitArt(kind)) ?? []));
+      if (lastSkewer) packed.style.setProperty("--skewer-fruits", lastSkewer.length);
+      packed.hidden = !lastSkewer;
+      bagLabel.textContent = packedCount ? `已装袋 ${packedCount} 颗` : "待装袋";
+    }
+
+    async function animateSkewer(axis, tiles) {
+      const gridBox = grid.getBoundingClientRect();
+      const first = tiles[0].well.getBoundingClientRect();
+      const last = tiles.at(-1).well.getBoundingClientRect();
+      const horizontal = axis === "row";
+      const centerX = first.left - gridBox.left + first.width / 2;
+      const centerY = first.top - gridBox.top + first.height / 2;
+      const length = horizontal ? last.right - first.left : last.bottom - first.top;
+      const angle = horizontal ? "0deg" : "90deg";
+      const stick = document.createElement("span");
+      stick.className = "skewer";
+      stick.style.left = `${horizontal ? first.left - gridBox.left - 5 : centerX}px`;
+      stick.style.top = `${horizontal ? centerY - 3 : first.top - gridBox.top - 8}px`;
+      stick.style.width = `${length + 12}px`;
+      effects.append(stick);
+      const rotation = `rotate(${angle})`;
+      const entry = stick.animate([
+        { transform: `${rotation} scaleX(0)` },
+        { transform: `${rotation} scaleX(1)` }
+      ], { duration: 230, easing: "cubic-bezier(.25,.75,.25,1)", fill: "forwards" });
+      await entry.finished;
+
+      const target = bag.getBoundingClientRect();
+      const travelX = target.left + target.width / 2 - (first.left + last.right) / 2;
+      const travelY = target.top + 25 - (first.top + last.bottom) / 2;
+      const flight = `translate(${travelX}px, ${travelY}px)`;
+      const timing = { duration: 310, easing: "ease-in", fill: "forwards" };
+      const moves = tiles.map(cell => {
+        const box = cell.art.getBoundingClientRect();
+        const carried = fruitArt(board[cell.row][cell.col]);
+        carried.classList.add("flying-fruit");
+        carried.style.left = `${box.left - gridBox.left}px`;
+        carried.style.top = `${box.top - gridBox.top}px`;
+        carried.style.width = `${box.width}px`;
+        effects.append(carried);
+        cell.art.style.visibility = "hidden";
+        return carried.animate([
+          { transform: "none" },
+          { transform: `${flight} scale(.45)`, opacity: 0 }
+        ], timing).finished;
+      });
+      const stickFlight = stick.animate([
+        { transform: rotation },
+        { transform: `${flight} ${rotation} scaleX(.45)`, opacity: 0 }
+      ], timing);
+      await Promise.all([...moves, stickFlight.finished]);
+    }
+
+    async function skewer(line) {
+      if (busy) return;
+      const tiles = activeTiles(line);
+      if (!canSkewer(tiles)) return;
+      busy = true;
+      grid.setAttribute("aria-busy", "true");
+      preview(null);
+      try {
+        if (!motion.matches) await animateSkewer(line.axis, tiles);
+      } finally {
+        effects.replaceChildren();
+        history.push(tiles.map(({ row, col }) => ({ row, col, kind: board[row][col] })));
+        for (const { row, col, art } of tiles) {
+          board[row][col] = "";
+          art.style.removeProperty("visibility");
+        }
+        busy = false;
+        grid.removeAttribute("aria-busy");
+        render();
+      }
+    }
+
+    function addControl(axis, index) {
+      const button = document.createElement("button");
+      const line = { axis, index };
+      const label = axis === "row" ? "行" : "列";
+      button.type = "button";
+      button.className = "line-button";
+      button.dataset.axis = axis;
+      button.setAttribute("aria-label", `串走第 ${index + 1} ${label}`);
+      button.addEventListener("click", () => skewer(line));
+      button.addEventListener("pointerenter", () => preview(line));
+      button.addEventListener("pointerleave", () => preview(null));
+      button.addEventListener("focus", () => preview(line));
+      button.addEventListener("blur", () => preview(null));
+      grid.append(button);
+      controls.push({ line, button });
+    }
+
+    grid.append(document.createElement("span"));
+    for (let col = 0; col < size; col++) addControl("col", col);
+    for (let row = 0; row < size; row++) {
+      addControl("row", row);
+      for (let col = 0; col < size; col++) {
+        const well = document.createElement("div");
+        const art = fruitArt("");
+        well.className = "well";
+        well.setAttribute("role", "img");
+        well.append(art);
+        grid.append(well);
+        cells.push({ row, col, well, art });
+      }
+    }
+    const effects = document.createElement("div");
+    effects.className = "effects";
+    effects.setAttribute("aria-hidden", "true");
+    grid.append(effects);
+    document.getElementById("sample").append(...Array.from("ABCA", fruitArt));
+
+    undo.addEventListener("click", () => {
+      if (busy || history.length === 0) return;
+      for (const { row, col, kind } of history.pop()) board[row][col] = kind;
+      render();
+    });
+    restart.addEventListener("click", () => {
+      if (busy) return;
+      history.length = 0;
+      board = freshBoard();
+      render();
+    });
+
+    const sprite = new Image();
+    sprite.addEventListener("load", () => { document.body.dataset.artReady = ""; });
+    sprite.src = "./fruit-skewer-sprites.png";
+    render();
+  </script>
+</body>
+</html>
