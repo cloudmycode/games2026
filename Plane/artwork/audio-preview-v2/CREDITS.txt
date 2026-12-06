@@ -1,0 +1,12 @@
+Tide Dock audio revision 2 — listening drafts only; not installed in the game.
+
+Harbor Stroll: original 16-bar AABA melody and arrangement, C major, 84 BPM.
+Victory: original four-hit brass fanfare (three short attacks, one long resolution).
+Car and vessel sounds: original procedural sound design.
+Sampled instruments: GeneralUser GS v2.0.3 by S. Christian Collins.
+Author: https://www.schristiancollins.com/generaluser
+Instrument bank: https://github.com/mrbumpy409/GeneralUser-GS
+License: https://github.com/mrbumpy409/GeneralUser-GS/blob/main/documentation/LICENSE.txt
+Offline renderer: FluidSynth 2.6.2, LGPL. Not bundled with the game or previews.
+
+The SoundFont is not redistributed here. Its license allows private and commercial music creation.

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Tide Dock · 潮汐码头</title>
+  <link rel="icon" type="image/png" href="./tidedock-icon-v1.png">
+  <link rel="apple-touch-icon" href="./tidedock-touch-v1.png">
+  <meta name="viewport"
+        content="width=device-width,user-scalable=no,initial-scale=1,minimum-scale=1,maximum-scale=1,minimal-ui=true">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="renderer" content="webkit">
+  <meta name="force-rendering" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <meta name="msapplication-tap-highlight" content="no">
+  <meta name="full-screen" content="yes">
+  <meta name="x5-fullscreen" content="true">
+  <meta name="360-fullscreen" content="true">
+  <meta name="x5-page-mode" content="app">
+  <link rel="stylesheet" href="<%= cssUrl %>" media="print" onload="this.media='all'">
+  <style>
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #14587c; }
+    #GameDiv, #Cocos3dGameContainer, #GameCanvas { display: block; width: 100%; height: 100%; }
+    #tide-boot {
+      position: fixed; inset: 0; z-index: 1000; display: grid; place-items: end center;
+      padding: 24px 24px clamp(44px, 10vh, 105px); box-sizing: border-box;
+      text-align: center; color: #fff4d3; background: #14587c;
+      font: 16px system-ui, sans-serif; transition: opacity 180ms ease;
+    }
+    #tide-boot.done { opacity: 0; pointer-events: none; }
+    .boot-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .boot-content { position: relative; width: min(310px, 100%); text-shadow: 0 2px 6px #102f50, 0 0 12px #102f50; }
+    .boot-track {
+      height: 14px; overflow: hidden; border: 2px solid #377490; border-radius: 100px;
+      background: #0c354f; box-shadow: inset 0 1px 4px #081f35;
+    }
+    .boot-fill {
+      height: 100%; border-radius: inherit; background: linear-gradient(180deg, #fff1a2, #f6ad45);
+      transform: scaleX(0); transform-origin: left; transition: transform 220ms ease-out;
+    }
+    .boot-status { margin: 13px 0 0; min-height: 24px; color: #c2ebf2; font-size: 15px; }
+    .boot-percent { color: #fff4d3; font-variant-numeric: tabular-nums; }
+    .boot-retry {
+      margin: 12px auto 0; padding: 9px 18px; border: 0; border-radius: 9px;
+      background: #ffe38a; color: #153761; font: 700 15px system-ui, sans-serif; cursor: pointer;
+    }
+    @media (prefers-reduced-motion: reduce) { #tide-boot, .boot-fill { transition: none; } }
+  </style>
+</head>
+<body>
+  <section id="tide-boot">
+    <img class="boot-cover" data-src="__TIDE_DOCK_BOOT_COVER__" alt="" crossorigin="anonymous" fetchpriority="high" hidden>
+    <div class="boot-content">
+      <div class="boot-track" role="progressbar" aria-label="Loading game" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="boot-fill"></div>
+      </div>
+      <p class="boot-status"><span class="boot-message">Loading game</span> <strong class="boot-percent">0%</strong></p>
+      <button type="button" class="boot-retry" hidden>Retry</button>
+    </div>
+  </section>
+  <div id="GameDiv" cc_exact_fit_screen="true">
+    <div id="Cocos3dGameContainer">
+      <canvas id="GameCanvas" oncontextmenu="event.preventDefault()" tabindex="99"></canvas>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const overlay = document.getElementById('tide-boot');
+      const cover = overlay.querySelector('.boot-cover');
+      if (cover.dataset.src.startsWith('./assets/')) {
+        cover.addEventListener('load', () => { cover.hidden = false; }, { once: true });
+        cover.src = cover.dataset.src;
+      }
+      const track = overlay.querySelector('.boot-track');
+      const fill = overlay.querySelector('.boot-fill');
+      const amount = overlay.querySelector('.boot-percent');
+      const message = overlay.querySelector('.boot-message');
+      const retry = overlay.querySelector('.boot-retry');
+      let preference;
+      try { preference = localStorage.getItem('tide-dock.language'); } catch (_) {}
+      const chinese = preference === 'zh-CN' || (preference !== 'en' && /^zh(?:[-_]|$)/i.test(navigator.language || ''));
+      const loading = chinese ? '正在加载游戏' : 'Loading game';
+      if (chinese) {
+        document.documentElement.lang = 'zh-CN';
+        message.textContent = loading;
+        retry.textContent = '重试';
+      }
+      track.setAttribute('aria-label', loading);
+      retry.addEventListener('click', () => location.reload());
+
+      let percent = 0;
+      let done = false;
+      function update(value) {
+        percent = Math.max(percent, value);
+        fill.style.transform = 'scaleX(' + percent / 100 + ')';
+        amount.textContent = percent + '%';
+        track.setAttribute('aria-valuenow', String(percent));
+      }
+      window.tideDockBoot = {
+        progress(value) { if (!done) update(Math.min(99, value)); },
+        ready() {
+          if (done) return;
+          done = true;
+          update(100);
+          setTimeout(() => overlay.classList.add('done'), 240);
+          setTimeout(() => overlay.remove(), 440);
+        },
+        fail() {
+          if (done) return;
+          message.textContent = chinese ? '加载失败，请重试' : 'Loading failed';
+          retry.hidden = false;
+        }
+      };
+      document.addEventListener('error', event => {
+        if (event.target instanceof HTMLScriptElement && event.target.src) window.tideDockBoot.fail();
+      }, true);
+    })();
+  </script>
+  <% if (webDebuggerSrc) { %>
+  <script defer src="<%= webDebuggerSrc %>"></script>
+  <% } %>
+  <% if (polyfillsBundleFile) { %>
+  <script defer src="<%= polyfillsBundleFile %>" charset="utf-8"></script>
+  <% } %>
+  <script defer src="<%= systemJsBundleFile %>" charset="utf-8"></script>
+  <script src="<%= importMapFile %>" type="systemjs-importmap" charset="utf-8"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      <% if (webDebuggerSrc) { %>
+      if (window.VConsole) window.vConsole = new VConsole();
+      <% } %>
+      window.tideDockBoot.progress(10);
+      Promise.resolve()
+        .then(() => System.import('./<%= indexJsName %>'))
+        .catch(error => {
+          window.tideDockBoot.fail();
+          console.error(error);
+        });
+    }, { once: true });
+  </script>
+</body>
+</html>

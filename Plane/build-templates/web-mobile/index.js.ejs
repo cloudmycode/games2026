@@ -1,0 +1,23 @@
+import { Application } from '<%= applicationJS %>';
+
+const canvas = document.getElementById('GameCanvas');
+const frame = canvas.parentElement.getBoundingClientRect();
+canvas.width = frame.width;
+canvas.height = frame.height;
+
+const application = new Application();
+const boot = window.tideDockBoot;
+boot?.progress(15);
+System.import('cc')
+    .then(engine => {
+        boot?.progress(32);
+        return application.init(engine);
+    })
+    .then(() => {
+        boot?.progress(45);
+        return application.start();
+    })
+    .catch(error => {
+        boot?.fail();
+        console.error(error);
+    });

@@ -1,0 +1,8 @@
+node_modules/
+library/
+local/
+temp/
+build/
+profiles/
+.playwright-mcp/
+.DS_Store

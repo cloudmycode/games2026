@@ -1,0 +1,68 @@
+{
+  "integrated": false,
+  "bpm": 84,
+  "form": "AABA, 16 bars",
+  "audio": {
+    "01-Harbor-Stroll-BGM": {
+      "seconds": 45.714,
+      "peak": 0.6169,
+      "rms": 0.1154,
+      "file": "E:\\Develop\\Game\\Develop\\Plane\\artwork\\audio-preview-v2\\01-Harbor-Stroll-BGM.mp3"
+    },
+    "02-Car-Start": {
+      "seconds": 0.88,
+      "peak": 0.6591,
+      "rms": 0.223,
+      "file": "E:\\Develop\\Game\\Develop\\Plane\\artwork\\audio-preview-v2\\02-Car-Start.mp3"
+    },
+    "03-Ship-Arrival": {
+      "seconds": 1.7,
+      "peak": 0.799,
+      "rms": 0.1979,
+      "file": "E:\\Develop\\Game\\Develop\\Plane\\artwork\\audio-preview-v2\\03-Ship-Arrival.mp3"
+    },
+    "04-Ship-Departure": {
+      "seconds": 2.0,
+      "peak": 0.69,
+      "rms": 0.204,
+      "file": "E:\\Develop\\Game\\Develop\\Plane\\artwork\\audio-preview-v2\\04-Ship-Departure.mp3"
+    },
+    "05-Victory-Four-Horns": {
+      "seconds": 3.2,
+      "peak": 0.8506,
+      "rms": 0.1455,
+      "file": "E:\\Develop\\Game\\Develop\\Plane\\artwork\\audio-preview-v2\\05-Victory-Four-Horns.mp3"
+    },
+    "06-Sound-Effects-Reel": {
+      "seconds": 12.5,
+      "peak": 0.8556,
+      "rms": 0.1446,
+      "file": "E:\\Develop\\Game\\Develop\\Plane\\artwork\\audio-preview-v2\\06-Sound-Effects-Reel.mp3"
+    },
+    "07-Gameplay-Mix-Preview": {
+      "seconds": 18.0,
+      "peak": 0.8533,
+      "rms": 0.1161,
+      "file": "E:\\Develop\\Game\\Develop\\Plane\\artwork\\audio-preview-v2\\07-Gameplay-Mix-Preview.mp3"
+    }
+  },
+  "production_audio_unchanged": true,
+  "protected_sha256": {
+    "assets\\scripts\\DockAudio.ts": "01b020dd41a341669ef920f7c12febd92a3819aa193dc004786c48cce3fe0472",
+    "tools\\render-audio.py": "93ac44d87b75803430cf7a89086535666aa4e243b6798d59afdf2f79ce0b4c28",
+    "assets\\resources\\audio\\CarStart.mp3": "25a16e12f67fda9458edd81bf05e942333bdedd4f8bb8bcc758b6391868d25e2",
+    "assets\\resources\\audio\\CarStart.mp3.meta": "67ac7dd1306c242eee6036747218d56a05aac0d294b0b2ac097db9265e8c928e",
+    "assets\\resources\\audio\\Coins.mp3": "3a1b56255591122f746eb79e2f2cc701e536eda0597e8f52098c0e094098a134",
+    "assets\\resources\\audio\\Coins.mp3.meta": "fa6f12cc793acdafcdb82d2b7a70fff4a185a73c520658bd3ef9bc3e55431418",
+    "assets\\resources\\audio\\HarborBreeze.mp3": "af4b631645f5c63688f716c0bd47b4b76879b5f04240875a83c0f693ac2d7062",
+    "assets\\resources\\audio\\HarborBreeze.mp3.meta": "955c9cc8ba0005f0c0a2c6a5da5b780fc71f0edece0a69bd135171a5c837ea22",
+    "assets\\resources\\audio\\ShipArrival.mp3": "0d0dc9717b2009b435a30d9fae8449e55ed53bc83c1e3d2c3f6b0cf080c26c09",
+    "assets\\resources\\audio\\ShipArrival.mp3.meta": "318bcbcfb7be40c4640aa398c06c1acbff417eb205e57625bdfa019a634f4696",
+    "assets\\resources\\audio\\ShipDeparture.mp3": "21d6f6ddb9ba6b81bbaa3aec3e0519b9f37952a862318dea9b16fb52cac6b44c",
+    "assets\\resources\\audio\\ShipDeparture.mp3.meta": "03dc9ae1fb653f42b8540b6494089e00fa09bafee24ec65b66350c618fc1ccd0",
+    "assets\\resources\\audio\\Tap.mp3": "ae5e649f51d1034f405f991cfdb1d1f864a6c48776c7c6b87ac744657fdb5eec",
+    "assets\\resources\\audio\\Tap.mp3.meta": "225214f4241b35c2b86161a1f0abc05c17061a1952a9674430366f828f1e7f82",
+    "assets\\resources\\audio\\Victory.mp3": "542549cd16f9652eb78eaaf81d144fc5ce0755fb72fad18ec71dd29c65cdcbf3",
+    "assets\\resources\\audio\\Victory.mp3.meta": "0d2b824c2ccae9f4b29319a874b0da7d67da8b3d0e55a05426b4be655d5a0ce0"
+  }
+}

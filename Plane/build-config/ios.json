@@ -1,0 +1,41 @@
+{
+  "name": "TideDock",
+  "platform": "ios",
+  "buildPath": "project://build",
+  "outputName": "ios",
+  "taskName": "Tide Dock iOS",
+  "startScene": "1c28e2e4-35c7-49df-9a02-735e1a2c7145",
+  "scenes": [
+    {
+      "url": "db://assets/scenes/TideDock.scene",
+      "uuid": "1c28e2e4-35c7-49df-9a02-735e1a2c7145",
+      "inBundle": false
+    }
+  ],
+  "debug": false,
+  "mainBundleCompressionType": "merge_dep",
+  "useSplashScreen": true,
+  "splashScreen": {
+    "displayRatio": 1,
+    "totalTime": 500,
+    "watermarkLocation": "default",
+    "autoFit": true,
+    "logo": { "type": "none" },
+    "background": {
+      "type": "custom",
+      "image": "project://assets/resources/HarborCover.png",
+      "color": { "x": 0.0784, "y": 0.3451, "z": 0.4863, "w": 1 }
+    }
+  },
+  "packages": {
+    "ios": {
+      "packageName": "com.tidedock.game",
+      "orientation": {
+        "portrait": true,
+        "landscapeRight": false,
+        "landscapeLeft": false
+      }
+    },
+    "native": { "makeAfterBuild": false }
+  }
+}

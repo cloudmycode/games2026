@@ -1,0 +1,12 @@
+{
+  "name": "tide-dock",
+  "uuid": "327e1669-64bb-4650-9966-19f5b94a5af0",
+  "creator": { "version": "3.8.8" },
+  "scripts": {
+    "check:levels": "node tools/check-levels.cjs",
+    "check:services": "node tools/check-services.cjs",
+    "check:audio": "node tools/check-audio.cjs",
+    "prepare:web": "node tools/prepare-web.cjs"
+  },
+  "devDependencies": { "typescript": "5.4.5" }
+}
