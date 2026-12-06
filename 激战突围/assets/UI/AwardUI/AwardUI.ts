@@ -1,0 +1,55 @@
+import { _decorator, Component, Node, Label } from 'cc';
+import { BasicUI } from '../../Init/Basic/BasicUI';
+import { EventTypes } from '../../Init/Managers/EventTypes';
+import { StorageSystem } from '../../Init/SystemStorage/StorageSystem';
+import { UIEnum } from '../../Init/SystemUI/UIEnum';
+import { UISystem } from '../../Init/SystemUI/UISystem';
+const { ccclass, property } = _decorator;
+
+@ccclass('AwardUI')
+export class AwardUI extends BasicUI {
+
+    public show(d?: { awardNum: number }) {
+        super.show(d);
+        this.setAward(d);
+    }
+
+    public hide(d?) {
+        super.hide(d);
+    };
+
+    public onCloseClick() {
+        UISystem.hideUI(UIEnum.AwardUI);
+        StorageSystem.setData((d) => {
+            d.userAssets.asset += Math.floor(this.awardNum);
+        }, true);
+        StorageSystem.updateToAssets(true);
+    }
+
+    public onVidoClick() {
+        //观看视频
+        const reward = Math.floor(this.awardNum * 2);
+        this.emit(EventTypes.SDKEvents.ShowVideo, {
+            offer: '观看广告可获得 %d 金币。', quantity: reward,
+            success: () => {
+                UISystem.hideUI(UIEnum.AwardUI);
+                StorageSystem.setData(d => { d.userAssets.asset += reward; }, true);
+                StorageSystem.updateToAssets(true);
+            },
+        });
+
+    }
+
+    // #region ------设置数据------
+    private awardNum = 0;
+    @property(Label)
+    protected awardLabel: Label = null;
+
+    private setAward(d: { awardNum: number }) {
+        this.awardNum = d.awardNum || 0;
+        this.awardLabel.string = d.awardNum.toFixed(0);
+    }
+
+    // #endregion
+}
+

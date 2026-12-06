@@ -1,0 +1,11 @@
+Title fonts (served locally; no third-party runtime requests):
+
+Noto Sans SC, weight 900; Chinese title glyph subset 火力突围.
+https://github.com/google/fonts/tree/main/ofl/notosanssc
+License: OFL-NotoSansSC.txt
+
+Barlow Condensed Black; uppercase Latin title subset.
+https://github.com/google/fonts/tree/main/ofl/barlowcondensed
+License: OFL-BarlowCondensed.txt
+
+Subset and WOFF packaging performed with fontTools. Original font attribution is retained.

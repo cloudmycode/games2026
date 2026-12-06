@@ -1,0 +1,24 @@
+@font-face{font-family:BreakoutCN;src:url('./fonts/breakout-cn.woff') format('woff');font-weight:900;font-display:swap}
+@font-face{font-family:BreakoutEN;src:url('./fonts/breakout-en.woff') format('woff');font-weight:900;font-display:swap}
+html,body{background:#101a38}
+#game-boot{position:fixed;inset:0;z-index:2147483000;overflow:hidden;color:#fff9e8;font-family:Arial,'Microsoft YaHei',sans-serif;background:#101a38 url('./startup.webp') center center/cover no-repeat;text-align:center;isolation:isolate}
+#game-boot:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,46,77,.04),transparent 55%,rgba(7,15,37,.14) 72%,rgba(7,15,37,.95));z-index:-1}
+.boot-title{position:absolute;top:max(8.5%,65px);left:6%;right:6%}
+#boot-kicker{font-size:11px;font-weight:800;letter-spacing:.22em;color:#164969}
+#boot-title{display:flex;flex-direction:column;gap:1px;margin:18px 0 18px;font-family:BreakoutCN,'Microsoft YaHei',sans-serif;font-size:clamp(66px,20vw,112px);font-weight:900;font-style:normal;line-height:1.08;letter-spacing:.055em;text-shadow:0 3px 0 #173c59,0 8px 18px #0b426452}
+#boot-title-top{color:#fff9e8}#boot-title-bottom{color:#ffcf42}
+#game-boot[data-locale=en] #boot-title{font-family:BreakoutEN,Impact,sans-serif;font-size:clamp(58px,17vw,100px);line-height:.94;letter-spacing:.018em;gap:6px;margin-top:22px}
+.boot-rule{display:inline-flex;gap:5px;height:6px;transform:skew(-22deg)}.boot-rule i{display:block;width:17px;background:#174b6b}.boot-rule i:last-child{width:42px;background:#ffce42}
+.boot-language-wrap{position:absolute;right:16px;top:max(15px,env(safe-area-inset-top));display:flex;align-items:center;gap:5px;padding:0 10px;color:#fff;background:#123954cf;border:1px solid #ffffff50;border-radius:24px;z-index:2;min-height:42px}
+.boot-globe{font-size:20px}#boot-language{color:inherit;border:0;background:transparent;font:700 11px Arial,'Microsoft YaHei',sans-serif;min-height:42px;max-width:145px;outline-offset:2px;cursor:pointer}#boot-language option{background:#14324a;color:#fff}
+.boot-footer{position:absolute;bottom:max(5%,28px);left:9%;right:9%}
+#boot-status{font-size:14px;font-weight:700;letter-spacing:.05em;margin:0 0 14px}
+.boot-track{height:4px;background:#ffffff30;overflow:hidden;border-radius:5px}.boot-track span{display:block;width:35%;height:100%;background:#ffcf42;border-radius:5px;animation:boot-slide 1.6s ease-in-out infinite alternate}
+#boot-hint{font-size:11px;letter-spacing:.06em;color:#c1cee0;margin:18px 0 0}
+#boot-retry{border:1px solid #ffffff66;color:#fff;background:#102444b3;border-radius:24px;padding:12px 20px;font-size:12px;font-weight:700;cursor:pointer;margin-top:16px;min-height:44px}
+#game-boot[data-ready]{opacity:0;pointer-events:none;transition:opacity .25s ease}
+#game-boot[data-error] .boot-track span{animation:none;background:#f9aa67}
+@keyframes boot-slide{from{transform:translateX(-10%)}to{transform:translateX(200%)}}
+@media(min-aspect-ratio:3/4){#game-boot{background-size:auto 100%;background-color:#101a38}.boot-title,.boot-footer{left:max(9%,calc(50% - 230px));right:max(9%,calc(50% - 230px))}#boot-title{font-size:96px}#game-boot[data-locale=en] #boot-title{font-size:88px}}
+@media(max-height:650px){.boot-title{top:60px}#boot-title{font-size:68px;gap:0;margin:12px 0}#game-boot[data-locale=en] #boot-title{font-size:60px;margin:14px 0}.boot-rule{height:4px}#boot-kicker{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.boot-track span{animation:none;width:100%}}

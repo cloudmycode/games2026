@@ -1,0 +1,41 @@
+{
+  "__version__": "1.3.3",
+  "splash-setting": {
+    "totalTime": 0,
+    "displayRatio": 1,
+    "autoFit": true,
+    "logo": {
+      "type": "none",
+      "image": ""
+    },
+    "background": {
+      "type": "default",
+      "color": {
+        "x": 0.063,
+        "y": 0.102,
+        "z": 0.22,
+        "w": 1
+      },
+      "image": ""
+    },
+    "watermarkLocation": "default"
+  },
+  "textureCompressConfig": {
+    "userPreset": {
+      "jztw-web-download": {
+        "name": "JiZhanTuWei Web (WebP + PNG fallback)",
+        "options": {
+          "web": {
+            "webp": {
+              "quality": 88
+            },
+            "png": {
+              "quality": 100
+            }
+          }
+        }
+      }
+    }
+  },
+  "hasSetSplash": true
+}

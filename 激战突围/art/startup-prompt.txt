@@ -1,0 +1,10 @@
+Generator: built-in image_gen
+Reference: startup-original.jpg (original assets/Init/Assets/bg.jpg)
+Output: startup-keyart-v2.png; delivery encodings are assets/Init/Assets/bg.jpg and tools/web/startup.webp.
+
+Use case: stylized-concept
+Asset type: portrait mobile game launch key art, tall 9:20 composition.
+Input image 1: reference for the existing game characters, colors, playful low-poly world and blue squad versus red crowd premise; create a fresh more appealing composition, not an exact copy.
+Primary request: redesign the launch illustration for this squad survival shooter. Two expressive stylized blue/navy helmet soldiers wearing purple jackets lead the foreground, one in dynamic three-quarter view, the other firing toward a crowd of simple red enemies down a teal city street. A spectacular orange-yellow explosion behind the red enemies creates depth and excitement. Keep recognizable chunky rounded low-poly toy-like characters and readable silhouettes. Polished high-quality 3D mobile game key art, controlled detail, strong focal hierarchy, energetic diagonals, warm explosion contrasting with cool turquoise city and deep navy foreground. Friendly cartoon action, no gore.
+Composition: tall edge-to-edge artwork. Hero squad in lower-middle foreground, enemies and blast in middle distance. Leave calm spacious sky in upper 23 percent for a game title which will be added in code, and a darker simple lower 13 percent for a loading UI. Strong composition even on a narrow phone. No frame.
+Text: absolutely no text, letters, logos, watermark, loading bar, interface or typography embedded in the artwork.

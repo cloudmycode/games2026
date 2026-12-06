@@ -1,0 +1,26 @@
+火力突围 Web 发布
+
+项目保留原来的 Cocos 3.6.1 版本声明和存档键 RoadCreator01。
+当前机器使用隔离的 Cocos 3.8.8 预览副本完成验证，没有将迁移后的场景/现有资源 meta 覆盖回原项目。
+
+1. 在 Creator 中使用 build-config/web-mobile.json 构建 web-mobile。
+2. 执行 npm run prepare:web，或 node tools/prepare-web.cjs <构建输出目录>。
+   这是发布必需的一步：注入新的双语启动页，清除实际 settings 中的默认闪屏，并同步 MD5 文件引用。
+3. 如需更新音效清单，先执行 npm run audio:catalog。
+   分析器使用 FFMPEG_PATH 和 TYPESCRIPT_PATH 环境变量；未设置时使用本机 Cocos/FFmpeg 路径。
+   将 audio-review 目录内容压缩到 build/audio-review.zip，再运行 prepare:web，会复制清单和 ZIP 到发布目录。
+4. 本地浏览器验证语言切换、刷新后的语言保留、首次加载后的点击与滑动；检查控制台和资源请求。
+5. 部署到 https://play.powerboth.com/jizhantuwei/。
+   tools/publish-update.sh 接受 releaseId、压缩包 SHA256、index SHA256、文件数，先校验、备份，再切换。
+   旧哈希资源会保留，供已经打开的旧页面完成加载。
+
+双语：默认跟随系统（网页以 navigator.languages / language 为准），语言变化时自动更新。启动页可选择跟随系统、中文或 English；设置面板按钮在三种模式间切换。偏好保存在 jztw-language-mode，旧版 jztw-language 不再覆盖默认的自动模式。
+暂停：游戏右上角按钮或 Esc 打开暂停菜单；可继续或返回大厅。切到后台自动暂停，回来后手动继续。
+启动插画：art/startup-keyart-v2.png，原图保存在 art/startup-original.jpg，提示词见 art/startup-prompt.txt。
+启动网页资源：tools/web/boot.* 和 tools/web/startup.webp。
+音频整理：audio-review/index.html、manifest.json、音效清单.csv、README.txt 和 clips/。
+
+首次加载：关卡资源与主页并行准备，合并 bundle JSON；爆炸、庆祝等非关键特效在关卡与触控就绪后后台准备。
+后台特效未准备好时跳过该次装饰效果，伤害、碰撞、敌人及子弹逻辑继续正常运行。
+界面图集和部分大纹理使用 WebP，并保留 PNG 回退；只调整发布编码，保留原始美术文件。
+不要把设置成 60 FPS 理解为所有设备已稳定输出 60 帧；本次测试不对真实手机帧率作保证。

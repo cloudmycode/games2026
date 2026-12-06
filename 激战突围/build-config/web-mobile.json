@@ -1,0 +1,43 @@
+{
+  "name": "JiZhanTuWei",
+  "platform": "web-mobile",
+  "buildPath": "project://build",
+  "outputName": "web-release",
+  "taskName": "火力突围 Web 发布",
+  "startScene": "bbb59ba6-7ce4-401f-9a6b-59b18b1e88cf",
+  "scenes": [
+    {
+      "url": "db://assets/mainScene.scene",
+      "uuid": "bbb59ba6-7ce4-401f-9a6b-59b18b1e88cf",
+      "inBundle": false
+    }
+  ],
+  "debug": false,
+  "sourceMaps": false,
+  "md5Cache": true,
+  "mainBundleCompressionType": "merge_all_json",
+  "useSplashScreen": false,
+  "splashScreen": {
+    "totalTime": 0,
+    "displayRatio": 1,
+    "autoFit": true,
+    "watermarkLocation": "default",
+    "logo": {
+      "type": "none"
+    },
+    "background": {
+      "type": "default",
+      "color": {
+        "x": 0.016,
+        "y": 0.035,
+        "z": 0.039,
+        "w": 1
+      }
+    }
+  },
+  "packages": {
+    "web-mobile": {
+      "orientation": "portrait"
+    }
+  }
+}

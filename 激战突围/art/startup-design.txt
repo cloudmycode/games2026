@@ -1,0 +1,1 @@
+Generated with built-in image_gen using assets/Init/Assets/bg.jpg (backed up as startup-original.jpg) as visual reference. New stylized 3D portrait composition: purple-clad blue helmet squad versus red crowd in a teal city, warm explosion and cool foreground. No embedded text; the bilingual title and loading UI are rendered in code. Full prompt is in the Codex conversation.

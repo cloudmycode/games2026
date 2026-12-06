@@ -1,0 +1,68 @@
+plugins {
+    id 'com.android.application' version '9.2.1'
+}
+
+android {
+    namespace 'com.powerboth.squadbreakout'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.powerboth.squadbreakout'
+        minSdk 24
+        targetSdk 36
+        versionCode 2
+        versionName '1.0.0'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    buildTypes {
+        debug {
+            manifestPlaceholders = [adMobAppId: 'ca-app-pub-3940256099942544~3347511713']
+            buildConfigField 'String', 'BANNER_ID', '"ca-app-pub-3940256099942544/9214589741"'
+            buildConfigField 'String', 'INTERSTITIAL_ID', '"ca-app-pub-3940256099942544/1033173712"'
+            buildConfigField 'String', 'REWARDED_ID', '"ca-app-pub-3940256099942544/5224354917"'
+        }
+        release {
+            manifestPlaceholders = [adMobAppId: 'ca-app-pub-7579918370231503~7651761203']
+            buildConfigField 'String', 'BANNER_ID', '"ca-app-pub-7579918370231503/1413655917"'
+            buildConfigField 'String', 'INTERSTITIAL_ID', '"ca-app-pub-7579918370231503/5025597861"'
+            buildConfigField 'String', 'REWARDED_ID', '"ca-app-pub-7579918370231503/8781010045"'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+def gameBuild = providers.gradleProperty('gameWebDir').map { rootProject.file(it) }
+        .orElse(rootProject.layout.projectDirectory.dir('../build/web-android').asFile)
+abstract class SyncGameAssets extends Sync {
+    @OutputDirectory
+    abstract DirectoryProperty getOutputDirectory()
+}
+
+def gameAssets = tasks.register('syncGameAssets', SyncGameAssets) {
+    from(gameBuild)
+    outputDirectory.set(layout.buildDirectory.dir('generated/gameAssets'))
+    into(outputDirectory)
+    exclude 'audio-review/**', 'audio-review.zip', 'release-checksums.sha256'
+    doFirst {
+        if (!new File(gameBuild.get(), 'index.html').isFile()) {
+            throw new GradleException('Cocos web build missing. Run tools/build-android.ps1 or specify -PgameWebDir.')
+        }
+    }
+}
+androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+    variant.sources.assets.addGeneratedSourceDirectory(gameAssets) { it.outputDirectory }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'com.google.android.gms:play-services-ads:25.5.0'
+    implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
+}
