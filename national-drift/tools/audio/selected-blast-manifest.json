@@ -1,0 +1,21 @@
+{
+  "sourceMaterialId": "62319622",
+  "files": [
+    {
+      "name": "vehicle-blast-aigei",
+      "seconds": 3.2,
+      "peak": 0.48,
+      "rms": 0.11243622678031102,
+      "bytes": 204844,
+      "sha256": "9d7adb175600841e6f02a16c77227f9961018975c1f6b9bdddd6b04bf3979d79"
+    },
+    {
+      "name": "vehicle-blast-aigei-soft",
+      "seconds": 3.2,
+      "peak": 0.34559999999999996,
+      "rms": 0.08095408328182395,
+      "bytes": 204844,
+      "sha256": "8be5bfb57aad7b172708b37111392daac0f2f8e5ae2a64fb1ba99578f6d1d83d"
+    }
+  ]
+}

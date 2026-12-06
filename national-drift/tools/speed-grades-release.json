@@ -1,0 +1,23 @@
+{
+  "version": "20261114-speed-grades-r2",
+  "buildPath": "build/web-speed-grades-release",
+  "previousRelease": "output/release/weapons-build.json",
+  "previousManifest": "output/release/weapons-build.json",
+  "manifest": "speed-grades-build.json",
+  "copies": [],
+  "includeDirectories": [
+    "assets",
+    "cocos-js",
+    "src",
+    "home-ui",
+    "loading"
+  ],
+  "excludeFiles": [
+    "sample-preview.html",
+    "loading-preview.html",
+    "cars-trial.html"
+  ],
+  "releaseMeta": true,
+  "requireImmutableHashes": true,
+  "retainReviewBaseline": true
+}

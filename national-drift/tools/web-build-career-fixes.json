@@ -1,0 +1,8 @@
+{
+  "name":"National Drift",
+  "startScene":"80c2cb96-1da0-4d19-9bbc-e4b411ff24b8",
+  "scenes":[{"uuid":"80c2cb96-1da0-4d19-9bbc-e4b411ff24b8","url":"db://assets/scenes/RacePrototype.scene"}],
+  "debug":false,"buildPath":"project://build","mainBundleCompressionType":"merge_dep",
+  "platform":"web-mobile","taskName":"Career fixes complete playthrough","outputName":"web-career-fixes",
+  "packages":{"web-mobile":{"orientation":"landscape"}},"md5Cache":true
+}

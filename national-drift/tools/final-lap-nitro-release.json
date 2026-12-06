@@ -1,0 +1,11 @@
+{
+  "version": "20261114-final-lap-nitro",
+  "previousRelease": "output/release/source-backup-final-lap-nitro/latest-release.json",
+  "previousManifest": "output/release/source-backup-final-lap-nitro/previous-build.json",
+  "manifest": "final-lap-nitro-build.json",
+  "copies": [],
+  "includeDirectories": ["assets", "cocos-js", "src", "home-ui", "loading"],
+  "excludeFiles": ["sample-preview.html", "loading-preview.html"],
+  "releaseMeta": true,
+  "retainReviewBaseline": true
+}

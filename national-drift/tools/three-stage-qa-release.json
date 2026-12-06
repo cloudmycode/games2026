@@ -1,0 +1,12 @@
+{
+ "version":"20261114-three-stage-qa",
+ "previousRelease":"output/release/source-backup-three-stage-qa/latest-release.json",
+ "previousManifest":"output/release/race-continuity-build.json",
+ "manifest":"three-stage-qa-build.json",
+ "copies":[
+  ["output/National-Drift-策划案.html","docs/National-Drift-策划案.html"],
+  ["output/review/track-scenes-v1/index.html","docs/review/track-scenes-v1/index.html"],
+  ["output/release/three-stage-qa-game/result-live-gold.png","docs/release/three-stage-qa/result-live-gold.png"],
+  ["output/release/three-stage-qa-game/quarry-unlock-car-phone.png","docs/release/three-stage-qa/quarry-unlock-car-phone.png"]
+ ]
+}

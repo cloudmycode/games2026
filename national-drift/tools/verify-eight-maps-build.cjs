@@ -1,0 +1,10 @@
+const fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
+const m=JSON.parse(fs.readFileSync('output/release/eight-maps-build.json')),config=JSON.parse(fs.readFileSync('tools/web-build-eight-maps.json'));
+const compiler='E:/Develop/Game/Tools/resources/app.asar.unpacked/node_modules/typescript/lib/tsc.js';
+execFileSync(process.execPath,[compiler,'--noEmit','-p','tsconfig.json','--target','ES2017','--lib','ES2017,DOM','--skipLibCheck'],{stdio:'inherit',windowsHide:true});
+assert.equal(config.debug,false);assert(config.md5Cache);assert.equal(config.outputName,'web-eight-maps-release');
+const hash=b=>crypto.createHash('sha256').update(b).digest('hex'),log=fs.readFileSync('temp/eight-maps-build.log'),index=fs.readFileSync(m.buildPath+'/index.html');
+assert(/build Task \(Eight maps production release\) Finished/.test(log.toString()));assert.equal(hash(index),m.indexHash);assert(index.includes(Buffer.from(m.version)));
+const ids=['harbor','quarry','mountain','windmill','town','oasis','snow','twilight'];for(const id of ids)assert(fs.statSync(m.buildPath+'/'+m.assetBase+'results/track-art/'+id+'.png').size>1000);
+const report={checkedAt:new Date().toISOString(),release:m.version,engine:'Cocos Creator 3.8.8',platform:'web-mobile',debug:false,md5Cache:true,typecheckPassed:true,buildFinished:true,buildLog:'temp/eight-maps-build.log',buildLogHash:hash(log),buildPath:m.buildPath,indexHash:m.indexHash,trackAndUnlockArt:ids};
+fs.writeFileSync('output/release/eight-maps/build-check.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));

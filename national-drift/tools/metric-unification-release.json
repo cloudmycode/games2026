@@ -1,0 +1,14 @@
+{
+ "version":"20261114-metric-unification",
+ "previousRelease":"output/release/source-backup-metric-unification/latest-release.json",
+ "previousManifest":"output/release/large-particles-build.json",
+ "manifest":"metric-unification-build.json",
+ "copies":[
+  ["output/National-Drift-策划案.html","docs/National-Drift-策划案.html"],
+  ["output/review/track-scenes-v1/index.html","docs/review/track-scenes-v1/index.html"],
+  ["output/release/metric-unification-game/shared-scale-garage.png","docs/release/metric-unification-game/shared-scale-garage.png"],
+  ["output/release/metric-unification-game/shared-scale-workshop.png","docs/release/metric-unification-game/shared-scale-workshop.png"],
+  ["output/release/metric-unification-game/shared-scale-upgrade.png","docs/release/metric-unification-game/shared-scale-upgrade.png"],
+  ["output/release/metric-unification-game/shared-scale-phone.png","docs/release/metric-unification-game/shared-scale-phone.png"]
+ ]
+}

@@ -1,0 +1,17 @@
+const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process');
+const oldDir=path.resolve('output/video/pixel-workshop-20261114-v2'),dir=path.resolve('output/video/review-alignment-20261114');
+const read=d=>JSON.parse(fs.readFileSync(path.join(d,'video-info.json'),'utf8')),old=read(oldDir),next=read(dir);
+const ffmpeg='E:/Develop/Game/Tools/font-env/Lib/site-packages/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v9.0.2.exe';
+const at=(info,name)=>info.chapters.find(c=>c.title.includes(name)).at;
+const segments=[{title:'近处敌车爆炸：对比方块尺寸和焦黑残骸',old:1.55,next:1.55,length:3.7,zoom:true},
+ {title:'玩家爆炸：方块消散后保留焦黑车辆',old:at(old,'02 玩家')+1.1,next:at(next,'02 玩家')+1.1,length:3.7,zoom:true},
+ {title:'升级交接：看左侧半透明预览，以及原位转实后的下一等级',old:at(old,'05 升级')-.3,next:at(next,'05 升级')-.3,length:6,zoom:false}];
+let filter='[0:v]split=3[o0][o1][o2];[1:v]split=3[n0][n1][n2];[1:a]asplit=3[a0][a1][a2]';
+segments.forEach((s,i)=>{const crop=s.zoom?'crop=640:360:400:210':'crop=1280:720:0:0';for(const side of ['o','n'])filter+=';['+side+i+']trim=start='+(side==='o'?s.old:s.next)+':duration='+s.length+',setpts=PTS-STARTPTS,'+crop+',scale=960:540,setsar=1['+side+i+'f]';filter+=';[o'+i+'f][n'+i+'f]hstack=inputs=2,pad=1920:680:0:80:color=0x06182b[v'+i+'];[a'+i+']atrim=start='+s.next+':duration='+s.length+',asetpts=PTS-STARTPTS[a'+i+'f]';});
+filter+=';[v0][a0f][v1][a1f][v2][a2f]concat=n=3:v=1:a=1[vc][ac];[vc]subtitles=comparison.ass[vout]';
+const stamp=t=>{const c=Math.round(t*100);return '0:'+String(Math.floor(c/6000)).padStart(2,'0')+':'+String(Math.floor(c/100)%60).padStart(2,'0')+'.'+String(c%100).padStart(2,'0');};
+let ass='[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 680\n\n[V4+ Styles]\nFormat: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding\nStyle: Main,Microsoft YaHei,30,&H00F6EFDE,&H00FFFFFF,&H002B1806,&H00000000,-1,0,0,0,100,100,0,0,1,0,0,7,24,24,0,1\nStyle: Note,Microsoft YaHei,24,&H00CEBFA9,&H00FFFFFF,&H002B1806,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,24,24,0,1\n\n[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n';
+const duration=segments.reduce((n,s)=>n+s.length,0);ass+='Dialogue: 0,0:00:00.00,'+stamp(duration)+',Main,,0,0,0,,{\\pos(26,20)}修改前\nDialogue: 0,0:00:00.00,'+stamp(duration)+',Main,,0,0,0,,{\\pos(986,20)}修改后 · 已更新网页版\n';
+let t=0;for(const s of segments){ass+='Dialogue: 0,'+stamp(t)+','+stamp(t+s.length)+',Note,,0,0,0,,{\\pos(26,634)}'+s.title+'\n';t+=s.length;}fs.writeFileSync(path.join(dir,'comparison.ass'),ass);
+const file=path.join(dir,'极速漂移-四项修订-前后对比.mp4');execFileSync(ffmpeg,['-hide_banner','-loglevel','error','-y','-i',old.file,'-i',next.file,'-filter_complex',filter,'-map','[vout]','-map','[ac]','-c:v','libx264','-crf','20','-preset','medium','-pix_fmt','yuv420p','-r','30','-fps_mode','cfr','-c:a','aac','-b:a','128k','-movflags','+faststart',file],{cwd:dir,stdio:['ignore','ignore','pipe'],maxBuffer:3*1024*1024});
+execFileSync(ffmpeg,['-v','error','-i',file,'-f','null','-'],{stdio:['ignore','ignore','pipe']});const info={file,duration,old:old.file,next:next.file,segments,decodeVerified:true,sizeMiB:fs.statSync(file).size/1048576};fs.writeFileSync(path.join(dir,'comparison-info.json'),JSON.stringify(info,null,2));console.log(JSON.stringify(info,null,2));

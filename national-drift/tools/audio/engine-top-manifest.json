@@ -1,0 +1,12 @@
+{
+  "source": "previous B engine-fast.wav",
+  "sourceSha256": "d3b7fee568dda341268d87a7bfdaac080beaa9b0a00b6acba74380d0946494a0",
+  "referenceRpm": 4556.2,
+  "sampleRate": 32000,
+  "previousDuration": 0.845,
+  "duration": 0.1545,
+  "rms": 0.15500000000000003,
+  "runningRmsVariation": 0.022568442284166646,
+  "peak": 0.5900236960456346,
+  "sourceOffset": 0.082
+}

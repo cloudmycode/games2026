@@ -1,0 +1,293 @@
+{
+  "ownedCars": [
+    "derby",
+    "feiyan"
+  ],
+  "courseRecords": {
+    "version": 2,
+    "best": {
+      "harbor": 48.017878011079425,
+      "quarry": 80.61866866405492,
+      "mountain": 121.4297631978115,
+      "windmill": 101.00493060454014,
+      "town": 118.51036721276648,
+      "oasis": 118.21050767683363,
+      "snow": 121.11591684128155,
+      "twilight": 127.21771931076282
+    }
+  },
+  "achievements": [
+    "harbor.finish",
+    "harbor.drift",
+    "harbor.gold",
+    "harbor.hits",
+    "quarry.health",
+    "quarry.boosts",
+    "quarry.routes",
+    "quarry.podium",
+    "mountain.drift",
+    "mountain.bridge",
+    "mountain.routes",
+    "mountain.gold",
+    "windmill.finish",
+    "windmill.drift",
+    "windmill.health",
+    "windmill.gold",
+    "town.finish",
+    "town.drift",
+    "town.health",
+    "town.gold",
+    "oasis.finish",
+    "oasis.drift",
+    "oasis.gold",
+    "oasis.health",
+    "snow.finish",
+    "snow.drift",
+    "snow.health",
+    "snow.gold",
+    "twilight.finish",
+    "twilight.drift",
+    "twilight.health",
+    "twilight.gold"
+  ],
+  "ownsJifeng": false,
+  "ownsLeiting": false,
+  "ownsGale": false,
+  "mountainBestTime": 0,
+  "mountainTrophies": 7,
+  "mountainChallengeClaimed": true,
+  "selectedCar": "feiyan",
+  "quarryBestTime": 0,
+  "harborChallengeClaimed": true,
+  "quarryChallengeClaimed": true,
+  "harborTrophies": 7,
+  "quarryTrophies": 7,
+  "windmillTrophies": 7,
+  "windmillChallengeClaimed": true,
+  "townTrophies": 7,
+  "townChallengeClaimed": true,
+  "oasisTrophies": 7,
+  "oasisChallengeClaimed": true,
+  "snowTrophies": 7,
+  "snowChallengeClaimed": true,
+  "twilightTrophies": 7,
+  "twilightChallengeClaimed": true,
+  "career": {
+    "version": 1,
+    "tracks": [
+      "harbor",
+      "quarry",
+      "mountain",
+      "windmill",
+      "town",
+      "oasis",
+      "snow",
+      "twilight"
+    ],
+    "cars": [
+      "derby",
+      "feiyan",
+      "offroad",
+      "sprint",
+      "muscle",
+      "monster",
+      "truck",
+      "stock",
+      "jifeng",
+      "gale",
+      "leiting"
+    ],
+    "completed": [
+      "harbor",
+      "quarry",
+      "mountain",
+      "windmill",
+      "town",
+      "oasis",
+      "snow",
+      "twilight"
+    ],
+    "unseen": [
+      "gear:capacity",
+      "gear:slick",
+      "car:offroad",
+      "car:sprint",
+      "car:muscle",
+      "car:monster",
+      "car:truck",
+      "car:stock",
+      "car:jifeng",
+      "car:gale",
+      "car:leiting"
+    ],
+    "pending": [],
+    "vehicleWins": 10
+  },
+  "library": {
+    "owned": {
+      "sport": 3,
+      "rally": 0,
+      "slick": 0,
+      "standard": 3,
+      "capacity": 0,
+      "light": 0,
+      "steel": 3,
+      "alloy": 0,
+      "heavy": 3,
+      "pistol": 0,
+      "revolver": 0,
+      "smg": 0,
+      "rifle": 2,
+      "rifleB": 0,
+      "shotgun": 0,
+      "sniper": 0,
+      "lmg": 0,
+      "hmg": 0,
+      "grenade": 0,
+      "flame": 0,
+      "rocket": 0,
+      "minigun": 0
+    },
+    "unlocked": {
+      "sport": true,
+      "rally": true,
+      "slick": true,
+      "standard": true,
+      "capacity": true,
+      "light": true,
+      "steel": true,
+      "alloy": true,
+      "heavy": true,
+      "pistol": true,
+      "revolver": true,
+      "smg": true,
+      "rifle": true,
+      "rifleB": true,
+      "shotgun": true,
+      "sniper": true,
+      "lmg": true,
+      "hmg": true,
+      "grenade": true,
+      "flame": true,
+      "rocket": true,
+      "minigun": true
+    },
+    "selected": {
+      "tires": "sport",
+      "nitro": "standard",
+      "armor": "heavy",
+      "weapon": "rifle"
+    }
+  },
+  "equipment": {
+    "tires": {
+      "owned": 1,
+      "equipped": 1
+    },
+    "armor": {
+      "owned": 3,
+      "equipped": 3
+    },
+    "weapon": {
+      "owned": 2,
+      "equipped": 2
+    }
+  },
+  "weaponFamily": "rifle",
+  "weapons": {
+    "pistol": {
+      "owned": 0,
+      "equipped": 0
+    },
+    "revolver": {
+      "owned": 0,
+      "equipped": 0
+    },
+    "smg": {
+      "owned": 0,
+      "equipped": 0
+    },
+    "rifle": {
+      "owned": 2,
+      "equipped": 2
+    },
+    "rifleB": {
+      "owned": 0,
+      "equipped": 0
+    },
+    "shotgun": {
+      "owned": 0,
+      "equipped": 0
+    },
+    "sniper": {
+      "owned": 0,
+      "equipped": 0
+    },
+    "lmg": {
+      "owned": 0,
+      "equipped": 0
+    },
+    "hmg": {
+      "owned": 0,
+      "equipped": 0
+    },
+    "grenade": {
+      "owned": 0,
+      "equipped": 0
+    },
+    "flame": {
+      "owned": 0,
+      "equipped": 0
+    },
+    "rocket": {
+      "owned": 0,
+      "equipped": 0
+    },
+    "minigun": {
+      "owned": 0,
+      "equipped": 0
+    }
+  },
+  "balance": 19150,
+  "tireLevel": 1,
+  "bestTime": 0,
+  "milestones": [
+    "master:harbor",
+    "master:quarry",
+    "master:mountain",
+    "master:windmill",
+    "master:town",
+    "master:oasis",
+    "master:snow",
+    "master:twilight",
+    "career:complete",
+    "career:master"
+  ],
+  "lastReward": {
+    "economyVersion": 3,
+    "track": "twilight",
+    "achievements": [
+      "twilight.finish",
+      "twilight.drift",
+      "twilight.health",
+      "twilight.gold"
+    ],
+    "achievementCoins": 660,
+    "raceId": 11,
+    "place": 1,
+    "finish": 380,
+    "placing": 270,
+    "challenge": 100,
+    "newBest": true,
+    "newTrophy": true,
+    "unlocks": [
+      "car:leiting"
+    ],
+    "milestones": [
+      "master:twilight",
+      "career:complete",
+      "career:master"
+    ],
+    "milestoneCoins": 10400
+  }
+}

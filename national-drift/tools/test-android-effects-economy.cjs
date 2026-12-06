@@ -1,0 +1,35 @@
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
+const ts=require('E:/Develop/Game/Tools/resources/app.asar.unpacked/node_modules/typescript');
+const out=path.resolve('output/android-effects-economy-20261115'),compiled=path.resolve('temp/android-effects-policy');
+fs.mkdirSync(out,{recursive:true});
+execFileSync(process.execPath,['E:/Develop/Game/Tools/resources/app.asar.unpacked/node_modules/typescript/lib/tsc.js','assets/scripts/RaceSession.ts','assets/scripts/RaceProgression.ts','--target','ES2020','--module','commonjs','--outDir',compiled,'--skipLibCheck'],{stdio:'inherit',windowsHide:true});
+const load=n=>require(path.join(compiled,n+'.js')),{RaceSession}=load('RaceSession'),{HarborTrack,trackOrder}=load('HarborTrack'),{vehicles,vehicleTiers,opponentGrade}=load('VehicleCatalog'),{gearCatalog,defaultLibrary}=load('EquipmentCatalog'),{RaceProgression}=load('RaceProgression'),{milestoneCoins}=load('CareerMilestones');
+let grids=0;for(const track of trackOrder)for(const id of vehicleTiers){const lib=defaultLibrary();lib.selected.weapon=null;const r=new RaceSession(new HarborTrack(track));r.configureOpponents(vehicles[id],()=>.4,false,[],lib);const rivals=r.racers.slice(1);assert(rivals.every(x=>track==='harbor'?x.car.vehicle.id===id:x.car.vehicle.grade===opponentGrade(vehicles[id].grade)),track+'/'+id);assert.equal(new Set(rivals.map(x=>x.car.vehicle.paint)).size,4);assert(rivals.every(x=>x.gun.level===0));rivals[0].car.health=42;r.configureOpponents(vehicles[id],()=>.4,false,vehicleTiers,lib);assert.equal(rivals[0].car.health,42);grids++}
+assert.equal(opponentGrade('SSS'),'SSS');assert.equal(opponentGrade('C'),'B');assert.equal(opponentGrade('B'),'A');
+class Storage{constructor(raw){this.map=new Map(raw?[['national-drift/harbor-progress-v1',JSON.stringify(raw)]]:[])}getItem(k){return this.map.get(k)??null}setItem(k,v){if(this.fail)throw Error('quota');this.map.set(k,v)}}
+const store=new Storage(),p=new RaceProgression(store);assert.equal(p.balance,0);
+const first=p.settle(1,1,50,'harbor',{driftSeconds:3,hits:0,boosts:1,healthRatio:1,innerRoute:false,outerRoute:false});assert.equal(p.balance,470);
+assert.equal(p.purchaseGear('sport'),'bought');assert.equal(p.balance,40);assert.equal(p.purchaseGear('steel'),'insufficient');assert.equal(p.purchaseCar('feiyan'),'insufficient');
+assert.equal(vehicles.feiyan.price,800);assert.equal(gearCatalog.find(x=>x.id==='pistol').price,430);
+const minimumPaidGear=Math.min(...gearCatalog.filter(x=>x.price>0).map(x=>x.price));assert.equal(minimumPaidGear,430);assert(650<minimumPaidGear*2,'Even final-track recurring champion income cannot buy two entry-level items from zero');
+const full={driftSeconds:6,hits:6,boosts:3,healthRatio:1,innerRoute:true,outerRoute:true,mountainDriftMask:7,mountainBridgePasses:2,mountainRouteMask:3,suppliesCollected:1,wallContacts:0,snowBridgePasses:2};
+const q=new RaceProgression(new Storage());let paidMilestones=0;for(const track of trackOrder){const reward=q.settle(q.nextRaceId(),1,120,track,full);assert(reward);assert.equal(reward.economyVersion,4);paidMilestones+=reward.milestoneCoins;const balance=q.balance;assert.deepEqual(q.settle(reward.raceId,5,999,track,full),reward);assert.equal(q.balance,balance)}assert.equal(paidMilestones,2300);assert(q.tasksComplete&&q.careerComplete);
+const legacy=JSON.parse(fs.readFileSync('tools/fixtures/progress-before-economy-v4.json'));
+assert.equal(legacy.lastReward.economyVersion,3);const restored=new RaceProgression(new Storage(legacy));assert(restored.available&&restored.tasksComplete);assert.equal(restored.balance,legacy.balance);assert.equal(milestoneCoins(legacy.lastReward.milestones,3),legacy.lastReward.milestoneCoins);
+const later=restored.settle(restored.nextRaceId(),1,119,'twilight',full);assert(later);assert.equal(later.milestoneCoins,0);assert.equal(later.economyVersion,4);
+
+// Native eagerly invokes onLoad when attaching to an active node. This reproduces
+// the old empty-model failure, rather than merely counting submitted vertices.
+function effectModule(file){
+ class Vec3{constructor(x=0,y=0,z=0){this.set(x,y,z)}set(x,y,z){this.x=x;this.y=y;this.z=z;return this}}
+ class Node{constructor(){this._active=true;this.components=[]}set active(v){this._active=v;if(v)for(const c of this.components)if(!c.loaded)c.onLoad()}get active(){return this._active}addChild(n){n.parent=this}addComponent(Type){const c=new Type(this);this.components.push(c);if(this.active)c.onLoad();return c}}
+ class Renderer{constructor(node){this.node=node;this._enabled=true;this.model=null}get enabledInHierarchy(){return this.enabled&&this.node.active}onLoad(){this.loaded=true;this.refresh()}refresh(){if(!this.enabledInHierarchy)return;this.model={subModels:this._mesh&&this.material?[{}]:[]}}get enabled(){return this._enabled}set enabled(v){this._enabled=v;if(v&&!this.model)this.refresh()}set mesh(v){this._mesh=v;this.refresh()}get mesh(){return this._mesh}setMaterial(m){this.material=m;this.refresh()}onGeometryChanged(){this.geometryChanged=true}}
+ class Material{initialize(){}setProperty(){}destroy(){}}
+ const cc={Node,Vec3,Material,Color:class{},Layers:{Enum:{DEFAULT:1}},MeshRenderer:Renderer,utils:{MeshUtils:{createDynamicMesh(_index,geometry,_old,options){assert(geometry.positions.length&&geometry.indices16.length);assert(options.maxSubMeshVertices>=3);return{geometry,updateSubMesh(i,g){this.geometry=g},destroy(){}}}}}};
+ const m={exports:{}};const js=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.CommonJS}}).outputText;vm.runInNewContext(js,{module:m,exports:m.exports,require:()=>cc});return new m.exports.EffectMesh(new Node(),'test',12,12,'#fff');
+}
+const old=effectModule('tools/fixtures/effect-mesh-before-native-init.ts'),fixed=effectModule('assets/scripts/EffectMesh.ts');
+for(const mesh of [old,fixed]){mesh.begin();const a=mesh.vertex(200,5,-300,.8),b=mesh.vertex(201,5,-300,.8),c=mesh.vertex(200,6,-299,.8);mesh.triangle(a,b,c);mesh.flush()}
+assert.equal(old.renderer.model.subModels.length,0,'Old native lifecycle must reproduce the missing effect');assert.equal(fixed.renderer.model.subModels.length,1,'A fully bound native model must exist');assert.equal(fixed.mesh.geometry.minPos.x,200);assert.equal(fixed.mesh.geometry.maxPos.y,6);assert.equal(fixed.mesh.geometry.indices16.length,3);fixed.begin();fixed.flush();assert.equal(fixed.renderer.enabled,false);
+const result={checkedAt:new Date().toISOString(),opponentGrids:grids,firstTrackSameCar:true,laterTracksExactlyNextGrade:true,topGradeCapped:true,unlockListDoesNotRaiseGrid:true,firstWinCoins:470,entryGearPrice:430,entryGearRemainder:40,firstPaidCar:800,milestoneTotal:2300,oldEconomyV3SaveAndReceiptsPreserved:true,duplicatePaymentsBlocked:true,nativeLifecycleFailureReproduced:true,nativeLifecycleFixed:true,dynamicBoundsFollowGeometry:true};
+fs.writeFileSync(path.join(out,'unit-check.json'),JSON.stringify(result,null,2));console.log('PASS '+JSON.stringify(result));

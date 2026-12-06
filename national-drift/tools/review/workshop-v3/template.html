@@ -1,0 +1,165 @@
+<div id="drift-workshop-review" aria-label="极速漂移装备库设计预览">
+<style>
+#drift-workshop-review{--wk-panel-alpha:.88;--wk-white:#e8f3fb;--wk-muted:#a9c2d3;--wk-cyan:#83d8fa;--wk-edge:#78b7d3;--wk-green:#7ee4ad;--wk-red:#ff8585;--wk-ghost:#80d9ff;--wk-scene-scale:1;--wk-scene-x:0%;--wk-scene-y:0%;font-family:Arial,'Microsoft YaHei',sans-serif;font-size:14px;line-height:1.4;color:var(--wk-white);width:100%;position:relative;isolation:isolate}
+#drift-workshop-review *{box-sizing:border-box}
+#drift-workshop-review button{font:inherit;color:inherit;touch-action:manipulation}
+#drift-workshop-review .wk-screen{position:relative;width:100%;aspect-ratio:16/9;min-height:548px;overflow:hidden;background:#092039;isolation:isolate}
+#drift-workshop-review .wk-world{position:absolute;inset:0;transform-origin:0 0;transform:translate(var(--wk-scene-x),var(--wk-scene-y)) scale(var(--wk-scene-scale));transition:transform .9s cubic-bezier(.22,.72,.19,1);will-change:transform}
+#drift-workshop-review .wk-background{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+#drift-workshop-review canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#drift-workshop-review .wk-shade{position:absolute;inset:0;background:linear-gradient(180deg,#04152b58,transparent 17%,transparent 76%,#04152b55);pointer-events:none}
+#drift-workshop-review .wk-header{position:absolute;top:16px;left:20px;right:110px;display:flex;align-items:center;justify-content:space-between;z-index:3;height:44px}
+#drift-workshop-review .wk-heading{display:flex;align-items:center;gap:12px}
+#drift-workshop-review .wk-back{border:0;background:transparent;width:40px;height:44px;padding:8px;color:#dceefa;display:grid;place-items:center}
+#drift-workshop-review .wk-back svg{width:28px;height:28px}
+#drift-workshop-review h1{font-family:DriftChineseUI,'Microsoft YaHei',sans-serif;font-size:26px;font-style:italic;font-weight:900;line-height:1;margin:0;color:#dceefa}
+#drift-workshop-review .wk-wallet{display:flex;align-items:center;gap:10px;font-family:DriftLatin,Arial,sans-serif;font-size:24px;font-weight:900;font-style:italic;font-variant-numeric:tabular-nums}
+#drift-workshop-review .wk-coin{width:26px;height:26px;perspective:140px}
+#drift-workshop-review .wk-coin-spin{position:relative;width:26px;height:26px;transform-style:preserve-3d;animation:wk-money 6s linear infinite;transform-origin:50% 50%}
+#drift-workshop-review .wk-coin-face{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;border:2px solid #f9da76;background:radial-gradient(circle at 32% 25%,#ffec99,#dba82d 65%,#a76d13);font:900 18px Arial,sans-serif;color:#855b0f;text-shadow:0 1px #fff2a6;backface-visibility:hidden;transform:translateZ(3px)}
+#drift-workshop-review .wk-coin-back{transform:rotateY(180deg) translateZ(3px)}
+#drift-workshop-review .wk-coin-rim{position:absolute;left:10px;top:0;width:6px;height:26px;background:repeating-linear-gradient(180deg,#9a6a18 0 2px,#e5b74b 2px 4px);transform:rotateY(var(--angle)) translateZ(12px)}
+@keyframes wk-money{from{transform:rotateY(-20deg)}to{transform:rotateY(340deg)}}
+#drift-workshop-review .wk-tabs{position:absolute;left:36%;right:2.5%;top:76px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;z-index:3}
+#drift-workshop-review .wk-tab{border:0;background:#0c2943c9;min-height:42px;display:flex;align-items:center;justify-content:center;gap:8px;clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);font-size:15px;font-weight:700;color:#b5cfdf;transition:background .16s,color .16s}
+#drift-workshop-review .wk-tab svg{width:16px;height:16px}
+#drift-workshop-review .wk-tab[aria-selected=true]{background:linear-gradient(180deg,#347ba3,#123451);color:#f0faff;box-shadow:inset 0 2px #91d5f4}
+#drift-workshop-review .wk-tab:active{filter:brightness(1.25)}
+#drift-workshop-review .wk-panel{background:rgba(6,24,43,var(--wk-panel-alpha));clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);border-top:1px solid #78b7d355;border-bottom:1px solid #78b7d33d}
+#drift-workshop-review .wk-car-caption{position:absolute;left:4%;top:44%;width:30%;text-align:center;transition:left .9s,top .9s,width .9s,opacity .25s;z-index:2}
+#drift-workshop-review .wk-car-caption strong{display:block;font-family:DriftChineseUI,'Microsoft YaHei',sans-serif;font-style:italic;font-size:19px;line-height:1.3;font-weight:900}
+#drift-workshop-review .wk-car-caption span{font-size:11px;line-height:1.5;color:#b4d3e8}
+#drift-workshop-review .wk-car-metrics{position:absolute;left:2.5%;top:55%;width:30%;padding:14px 18px 16px;z-index:2;transition:left .65s,top .65s,width .65s,opacity .25s}
+#drift-workshop-review .wk-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:14px}
+#drift-workshop-review .wk-panel-heading small{font-size:11px;font-weight:400;color:var(--wk-muted)}
+#drift-workshop-review .wk-metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+#drift-workshop-review .wk-metric{min-width:0;--wk-row:0}
+#drift-workshop-review .wk-metric.reveal{animation:wk-row .35s both;animation-delay:calc(.28s + var(--wk-row)*.09s)}
+@keyframes wk-row{from{opacity:0;transform:translateX(15px)}to{opacity:1;transform:translateX(0)}}
+#drift-workshop-review .wk-metric-top{display:flex;justify-content:space-between;gap:6px;align-items:baseline;margin-bottom:7px;white-space:nowrap;line-height:1.2}
+#drift-workshop-review .wk-metric-name{font-size:11px;color:#c6dcea}
+#drift-workshop-review .wk-metric-value{font-size:13px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums}
+#drift-workshop-review .wk-metric-value small{font-size:11px;font-weight:400;color:var(--wk-muted);margin-left:3px}
+#drift-workshop-review .wk-meter{--wk-current:0;--wk-low:0;--wk-high:0;--wk-next:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;height:9px;margin-left:2px}
+#drift-workshop-review .wk-meter i{position:relative;min-width:0;height:100%;background:#8ab4cc24;transform:skewX(-14deg);overflow:hidden}
+#drift-workshop-review .wk-meter i span{position:absolute;height:100%;top:0;left:0}
+#drift-workshop-review .wk-meter .wk-next-fill{width:clamp(0%,calc((var(--wk-next)*12 - var(--wk-index))*100%),100%);background:var(--wk-ghost);opacity:.34}
+#drift-workshop-review .wk-meter .wk-base-fill{width:clamp(0%,calc((var(--wk-current)*12 - var(--wk-index))*100%),100%);background:linear-gradient(180deg,#d7f0fa,#74b2d3)}
+#drift-workshop-review .wk-meter .wk-diff-fill{left:clamp(0%,calc((var(--wk-low)*12 - var(--wk-index))*100%),100%);right:calc(100% - clamp(0%,calc((var(--wk-high)*12 - var(--wk-index))*100%),100%));background:var(--wk-green)}
+#drift-workshop-review .wk-meter.loss .wk-diff-fill{background:var(--wk-red)}
+#drift-workshop-review .wk-car-note{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-top:14px;padding-top:11px;border-top:1px solid #78b7d325;font-size:11px;color:var(--wk-muted)}
+#drift-workshop-review .wk-key{display:inline-block;width:9px;height:6px;background:var(--wk-green);margin-right:4px;transform:skewX(-14deg)}
+#drift-workshop-review .wk-key.loss{background:var(--wk-red)}
+#drift-workshop-review .wk-key.ghost{background:var(--wk-ghost);opacity:.38}
+#drift-workshop-review .wk-item-panel{position:absolute;right:2.5%;top:25%;bottom:4%;width:25%;padding:18px 20px 18px;z-index:3;display:flex;flex-direction:column;transition:opacity .2s,transform .45s}
+#drift-workshop-review .wk-item-panel.reveal{animation:wk-panel-in .45s .18s both}
+@keyframes wk-panel-in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:translateX(0)}}
+#drift-workshop-review .wk-item-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+#drift-workshop-review .wk-item-kicker{font-size:11px;color:var(--wk-cyan);letter-spacing:1px}
+#drift-workshop-review .wk-item-status{font-size:11px;color:#b7d4e5}
+#drift-workshop-review .wk-item-title{font-family:DriftChineseUI,'Microsoft YaHei',sans-serif;font-weight:900;font-style:italic;font-size:22px;line-height:1.25;margin:0 0 7px}
+#drift-workshop-review .wk-description{color:var(--wk-muted);font-size:11px;line-height:1.65;margin:0 0 17px;min-height:34px}
+#drift-workshop-review .wk-item-stats{display:grid;gap:18px}
+#drift-workshop-review .wk-item-stats .wk-metric-name{font-size:12px}
+#drift-workshop-review .wk-item-stats .wk-metric-value{font-size:14px}
+#drift-workshop-review .wk-item-stats .wk-meter{height:10px;gap:4px}
+#drift-workshop-review .wk-next-text{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:5px;color:#8fbed8;font-size:11px;font-variant-numeric:tabular-nums}
+#drift-workshop-review .wk-next-text .wk-next-value{opacity:.65}
+#drift-workshop-review .wk-actions{margin-top:auto;padding-top:14px;display:grid;gap:9px}
+#drift-workshop-review .wk-button{position:relative;isolation:isolate;min-height:43px;border:0;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);background:#78b7d3;color:#e8f3fb;padding:8px 26px;font-family:DriftChineseUI,'Microsoft YaHei',sans-serif;font-style:italic;font-weight:900;font-size:15px;display:flex;justify-content:center;align-items:center;gap:9px;transition:filter .12s,transform .12s;line-height:1.15}
+#drift-workshop-review .wk-button::before{content:'';position:absolute;z-index:-1;inset:1.5px;clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);background:linear-gradient(120deg,transparent 45%,#77e3f71c 46%,#77e3f71c 62%,transparent 63%),linear-gradient(180deg,#174a73,#0c2c4d 48%,#05182e)}
+#drift-workshop-review .wk-button.secondary{background:#648fa8;color:#c3dcec;font-size:13px;min-height:36px}
+#drift-workshop-review .wk-button.secondary::before{background:linear-gradient(180deg,#112f48,#061a2c)}
+#drift-workshop-review .wk-button:active{transform:translateY(2px);filter:brightness(1.25)}
+#drift-workshop-review .wk-button:disabled{background:#405971;color:#7897aa;opacity:.78}
+#drift-workshop-review .wk-button:disabled::before{background:#122738}
+#drift-workshop-review .wk-cost{font-family:DriftLatin,Arial,sans-serif;font-weight:900;font-size:18px;letter-spacing:.3px}
+#drift-workshop-review .wk-item-picker{position:absolute;left:36.5%;width:32%;top:82%;display:flex;align-items:center;justify-content:center;gap:8px;z-index:3;transition:opacity .25s,transform .45s}
+#drift-workshop-review .wk-step{border:0;background:#0b2844af;min-width:36px;min-height:42px;padding:6px;display:grid;place-items:center;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+#drift-workshop-review .wk-step svg{width:18px;height:18px}
+#drift-workshop-review .wk-pick-items{display:flex;gap:7px;flex:1;min-width:0}
+#drift-workshop-review .wk-pick{flex:1;min-width:0;min-height:43px;border:0;border-bottom:2px solid transparent;padding:7px 4px;background:#081f38bd;transform:skewX(-13deg);display:grid;place-items:center;font-size:12px;color:var(--wk-muted)}
+#drift-workshop-review .wk-pick span{transform:skewX(13deg)}
+#drift-workshop-review .wk-pick[aria-pressed=true]{background:#1c4a68dc;border-bottom-color:#9de5ff;color:#effaff}
+#drift-workshop-review .wk-item-nameplate{position:absolute;left:35%;width:35%;top:74.5%;font-size:13px;text-align:center;font-family:DriftChineseUI,'Microsoft YaHei',sans-serif;font-style:italic;font-weight:900;text-shadow:0 2px 5px #05182e;transition:opacity .25s;pointer-events:none}
+#drift-workshop-review .wk-gesture{position:absolute;left:36%;top:29%;width:34%;height:40%;z-index:2;touch-action:none;cursor:grab}
+#drift-workshop-review .wk-gesture.dragging{cursor:grabbing}
+#drift-workshop-review .wk-feedback{position:absolute;left:42%;top:18%;color:#c9f7dd;background:#0a273cdf;min-height:0;padding:0;font-size:12px;z-index:5;pointer-events:none;opacity:0;transition:opacity .18s}
+#drift-workshop-review .wk-feedback.visible{padding:7px 14px;opacity:1}
+#drift-workshop-review .wk-garage-open{position:absolute;right:5%;bottom:9%;width:26%;z-index:3;display:none}
+#drift-workshop-review[data-page=garage] .wk-world{--wk-scene-scale:1.16;--wk-scene-x:7.2%;--wk-scene-y:9.4%}
+#drift-workshop-review[data-page=garage] .wk-tabs,#drift-workshop-review[data-page=garage] .wk-item-panel,#drift-workshop-review[data-page=garage] .wk-item-picker,#drift-workshop-review[data-page=garage] .wk-item-nameplate,#drift-workshop-review[data-page=garage] .wk-gesture{opacity:0;pointer-events:none;visibility:hidden}
+#drift-workshop-review[data-page=garage] .wk-car-metrics{left:64%;top:27%;width:31%;padding:20px}
+#drift-workshop-review[data-page=garage] .wk-metrics-grid{grid-template-columns:1fr;gap:19px}
+#drift-workshop-review[data-page=garage] .wk-car-note{display:none}
+#drift-workshop-review[data-page=garage] .wk-car-caption{left:16%;top:79%;width:33%}
+#drift-workshop-review[data-page=garage] .wk-garage-open{display:flex}
+#drift-workshop-review .wk-error{position:absolute;left:35%;top:50%;width:34%;font-size:12px;text-align:center;color:#ffd7a1;z-index:4}
+@media(min-width:1200px){#drift-workshop-review .wk-screen{min-height:0}#drift-workshop-review .wk-item-panel{padding:24px}#drift-workshop-review .wk-item-stats{gap:23px}#drift-workshop-review .wk-car-metrics{padding:18px 24px}#drift-workshop-review .wk-metrics-grid{gap:21px 22px}}
+@media(min-width:681px) and (max-width:900px){#drift-workshop-review .wk-screen{aspect-ratio:16/9;min-height:460px}#drift-workshop-review .wk-header{top:10px;left:12px;height:40px}#drift-workshop-review h1{font-size:22px}#drift-workshop-review .wk-tabs{top:58px;gap:6px}#drift-workshop-review .wk-tab{font-size:13px;min-height:36px}#drift-workshop-review .wk-item-panel{padding:12px 13px;top:26%;bottom:3%;width:28%}#drift-workshop-review .wk-item-title{font-size:18px}#drift-workshop-review .wk-description{font-size:11px;margin-bottom:11px;min-height:30px;line-height:1.4}#drift-workshop-review .wk-item-stats{gap:10px}#drift-workshop-review .wk-item-stats .wk-metric-name{font-size:11px}#drift-workshop-review .wk-item-stats .wk-metric-value{font-size:12px}#drift-workshop-review .wk-item-stats .wk-meter{height:8px;gap:3px}#drift-workshop-review .wk-actions{gap:6px;padding-top:9px}#drift-workshop-review .wk-button{min-height:38px;font-size:13px;padding:7px 15px}#drift-workshop-review .wk-button.secondary{min-height:31px;font-size:11px}#drift-workshop-review .wk-car-metrics{padding:11px 13px;top:55%;width:30%}#drift-workshop-review .wk-panel-heading{font-size:12px;margin-bottom:11px}#drift-workshop-review .wk-metrics-grid{gap:12px 12px}#drift-workshop-review .wk-metric-top{margin-bottom:5px}#drift-workshop-review .wk-metric-value{font-size:11px}#drift-workshop-review .wk-meter{height:7px;gap:2px}#drift-workshop-review .wk-car-note{gap:6px;margin-top:10px;padding-top:8px;font-size:11px}#drift-workshop-review .wk-car-caption{top:44%}#drift-workshop-review .wk-car-caption strong{font-size:16px}#drift-workshop-review .wk-item-nameplate{font-size:12px}#drift-workshop-review .wk-pick{font-size:11px;min-height:36px}#drift-workshop-review .wk-step{min-width:30px;min-height:36px}#drift-workshop-review .wk-item-picker{gap:5px}#drift-workshop-review .wk-pick-items{gap:5px}#drift-workshop-review .wk-next-text{font-size:11px;margin-top:4px}}
+@media(max-width:680px){#drift-workshop-review .wk-screen{aspect-ratio:auto;min-height:0;padding:14px 12px;background:#092039;overflow:hidden}#drift-workshop-review .wk-world{inset:70px 0 auto;height:285px}#drift-workshop-review .wk-header{position:relative;top:auto;left:auto;right:auto;height:44px;margin-right:80px}#drift-workshop-review h1{font-size:22px}#drift-workshop-review .wk-wallet{position:absolute;right:-62px;font-size:19px}#drift-workshop-review .wk-tabs{position:relative;left:auto;right:auto;top:auto;margin-top:290px;gap:6px}#drift-workshop-review .wk-tab{min-height:44px;font-size:12px;gap:5px}#drift-workshop-review .wk-tab svg{width:14px;height:14px}#drift-workshop-review .wk-car-caption{top:286px;left:1%;width:33%}#drift-workshop-review .wk-car-caption strong{font-size:14px}#drift-workshop-review .wk-car-caption span{font-size:11px}#drift-workshop-review .wk-item-nameplate{top:313px;left:36%;width:36%;font-size:12px}#drift-workshop-review .wk-car-metrics{position:relative;left:auto;top:auto;width:100%;margin-top:16px;padding:16px}#drift-workshop-review .wk-metric-name,#drift-workshop-review .wk-car-note,#drift-workshop-review .wk-metric-value small{font-size:11px}#drift-workshop-review .wk-metric-value{font-size:13px}#drift-workshop-review .wk-item-panel{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:100%;margin-top:16px;padding:18px}#drift-workshop-review .wk-item-title{font-size:22px}#drift-workshop-review .wk-description{font-size:12px;min-height:0}#drift-workshop-review .wk-item-stats{gap:18px}#drift-workshop-review .wk-next-text{font-size:11px}#drift-workshop-review .wk-item-picker{position:relative;left:auto;top:auto;width:100%;margin-top:14px}#drift-workshop-review .wk-pick{min-height:44px}#drift-workshop-review .wk-step{min-height:44px;min-width:44px}#drift-workshop-review .wk-actions{padding-top:20px}#drift-workshop-review .wk-button,#drift-workshop-review .wk-button.secondary{min-height:44px}#drift-workshop-review .wk-gesture{top:100px;left:34%;width:40%;height:210px}#drift-workshop-review .wk-feedback{top:77px;left:35%;font-size:11px}#drift-workshop-review[data-page=garage] .wk-car-metrics{position:relative;left:auto;top:auto;width:100%;margin-top:310px}#drift-workshop-review[data-page=garage] .wk-tabs{display:none}#drift-workshop-review[data-page=garage] .wk-metrics-grid{grid-template-columns:1fr 1fr}#drift-workshop-review[data-page=garage] .wk-car-caption{top:300px;left:12%;width:44%}#drift-workshop-review[data-page=garage] .wk-item-panel,#drift-workshop-review[data-page=garage] .wk-item-picker{display:none}#drift-workshop-review .wk-garage-open{position:relative;right:auto;bottom:auto;width:100%;margin-top:16px}}
+@media(pointer:coarse){#drift-workshop-review .wk-back,#drift-workshop-review .wk-tab,#drift-workshop-review .wk-step,#drift-workshop-review .wk-pick{min-height:44px}#drift-workshop-review .wk-button,#drift-workshop-review .wk-button.secondary{min-height:44px}}
+#drift-workshop-review .wk-back,#drift-workshop-review .wk-step{position:relative}
+#drift-workshop-review .wk-icon-fallback{position:absolute;inset:0;display:grid;place-items:center;font:400 25px/1 Arial,sans-serif;pointer-events:none}
+#drift-workshop-review button:has(svg) .wk-icon-fallback{display:none}
+__NATIVE_CSS__
+#drift-workshop-review .wk-original-garage{position:absolute;inset:0;z-index:8;opacity:0;visibility:hidden;pointer-events:none;background:#092039;transition:opacity .3s ease,visibility 0s .3s}
+#drift-workshop-review[data-page=garage] .wk-original-garage{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s}
+#drift-workshop-review #drift-front-root{position:absolute;inset:0;z-index:1}
+#drift-workshop-review[data-page=garage] .wk-world{visibility:hidden}
+#drift-workshop-review .wk-background{transform:scale(1.35);transform-origin:48% 0}
+#drift-workshop-review .wk-car-note{display:none}
+#drift-workshop-review .wk-car-caption{top:54%}
+#drift-workshop-review .wk-car-metrics{top:62%}
+@media(max-width:680px){#drift-workshop-review .wk-car-caption{top:286px}#drift-workshop-review .wk-car-metrics{top:auto}}
+#drift-workshop-review.wk-camera-ready .wk-world{visibility:visible;z-index:0}
+#drift-workshop-review.wk-camera-ready .wk-original-garage{opacity:1;visibility:visible;transition:none;background:transparent;z-index:1;pointer-events:none}
+#drift-workshop-review.wk-camera-ready[data-page=garage] .wk-original-garage{z-index:8;pointer-events:auto}
+#drift-workshop-review .wk-original-garage .home-scenery{z-index:0}
+#drift-workshop-review .wk-original-garage #scene3d{z-index:1}
+#drift-workshop-review .wk-original-garage .room-light{z-index:2}
+#drift-workshop-review .wk-original-garage.wk-shared-camera #drift-front-root,#drift-workshop-review .wk-original-garage.wk-shared-camera #stage{background:transparent}
+#drift-workshop-review #drift-front-root #ui-root{transition:opacity .18s}
+#drift-workshop-review .wk-original-garage.wk-shared-camera #ui-root{opacity:0;pointer-events:none;transition:opacity .18s .14s}
+#drift-workshop-review .wk-original-garage.wk-shared-camera #ui-root button{pointer-events:none}
+#drift-workshop-review .wk-original-garage.wk-shared-camera .front-portrait{display:none!important}
+#drift-workshop-review .wk-original-garage.wk-shared-camera #stage{animation:none}
+#drift-workshop-review .wk-shade{z-index:1}
+#drift-workshop-review .wk-car-metrics{transition:transform .56s cubic-bezier(.22,.72,.19,1) .13s,opacity .32s .13s;will-change:transform,opacity}
+#drift-workshop-review .wk-item-panel{transition:transform .56s cubic-bezier(.22,.72,.19,1) .21s,opacity .32s .21s;will-change:transform,opacity}
+#drift-workshop-review .wk-item-panel.reveal{animation:none}
+#drift-workshop-review .wk-screen[data-panels=closed] .wk-car-metrics{transform:translateX(calc(-100% - 5vw));opacity:0;pointer-events:none}
+#drift-workshop-review .wk-screen[data-panels=closed] .wk-item-panel{transform:translateX(calc(100% + 5vw));opacity:0;pointer-events:none}
+#drift-workshop-review .wk-tabs,#drift-workshop-review .wk-car-caption,#drift-workshop-review .wk-item-nameplate,#drift-workshop-review .wk-item-picker,#drift-workshop-review .wk-header{transition:opacity .3s .28s,translate .4s .28s}
+#drift-workshop-review .wk-screen[data-panels=closed] :is(.wk-tabs,.wk-car-caption,.wk-item-nameplate,.wk-item-picker,.wk-header){opacity:0;translate:0 9px;pointer-events:none}
+#drift-workshop-review[data-motion=returning] :is(.wk-car-metrics,.wk-item-panel,.wk-tabs,.wk-car-caption,.wk-item-nameplate,.wk-item-picker,.wk-header){transition-delay:0s}
+#drift-workshop-review[data-page=garage] .wk-screen>:is(.wk-car-metrics,.wk-item-panel,.wk-tabs,.wk-car-caption,.wk-item-nameplate,.wk-item-picker,.wk-header,.wk-shade){visibility:hidden}
+@media(prefers-reduced-motion:reduce){#drift-workshop-review:not([data-review-motion=full]) :is(.wk-car-metrics,.wk-item-panel,.wk-tabs,.wk-car-caption,.wk-item-nameplate,.wk-item-picker,.wk-header),#drift-workshop-review:not([data-review-motion=full]) .wk-metric.reveal{transition:none;animation:none}}
+#drift-workshop-review[data-review-motion=reduced] :is(.wk-car-metrics,.wk-item-panel,.wk-tabs,.wk-car-caption,.wk-item-nameplate,.wk-item-picker,.wk-header,.wk-metric.reveal){transition:none;animation:none}
+@media(max-width:680px){#drift-workshop-review.wk-camera-ready[data-page=equipment] .wk-original-garage{top:70px;bottom:auto;height:285px}}
+</style>
+<section class="wk-screen" data-panels="closed"><div class="wk-original-garage">__NATIVE_HTML__</div>
+ <div class="wk-world"><img class="wk-background" src="data:image/webp;base64,__BG__" alt="同一蓝白像素车库向右延伸的维修区域"><canvas class="wk-scene" aria-label="左上远景赛车及圆台，中央近景配件及金属矩形维修台"></canvas></div>
+ <div class="wk-shade"></div>
+ <header class="wk-header"><div class="wk-heading"><button type="button" class="wk-back cursor-interaction" aria-label="返回我的车库"><i data-lucide="chevron-left" aria-hidden="true"></i><span class="wk-icon-fallback" aria-hidden="true">‹</span></button><h1>装备库</h1></div><div class="wk-wallet"><span class="wk-coin" aria-label="金币"><span class="wk-coin-spin"><span class="wk-coin-face">$</span><span class="wk-coin-face wk-coin-back">$</span></span></span><span data-wk="coins">1,280</span></div></header>
+ <nav class="wk-tabs" role="tablist" aria-label="装备分类"><button type="button" role="tab" id="wk-tab-tires" aria-controls="wk-gear-details" aria-selected="true" data-slot="tires" class="wk-tab cursor-interaction"><i data-lucide="circle-dot" aria-hidden="true"></i>轮胎</button><button type="button" role="tab" id="wk-tab-nitro" aria-controls="wk-gear-details" aria-selected="false" data-slot="nitro" class="wk-tab cursor-interaction"><i data-lucide="zap" aria-hidden="true"></i>气瓶</button><button type="button" role="tab" id="wk-tab-armor" aria-controls="wk-gear-details" aria-selected="false" data-slot="armor" class="wk-tab cursor-interaction"><i data-lucide="shield" aria-hidden="true"></i>装甲</button><button type="button" role="tab" id="wk-tab-weapon" aria-controls="wk-gear-details" aria-selected="false" data-slot="weapon" class="wk-tab cursor-interaction"><i data-lucide="crosshair" aria-hidden="true"></i>武器</button></nav>
+ <div class="wk-car-caption"><strong>飞燕 S</strong><span>当前参赛车</span></div>
+ <section class="wk-car-metrics wk-panel" aria-label="当前赛车及试装后的六项指标"><div class="wk-panel-heading"><span>赛车指标</span><small data-wk="comparison">当前配置 → 试装后</small></div><div class="wk-metrics-grid" data-wk="car-metrics"></div><div class="wk-car-note"><span><i class="wk-key"></i>提升</span><span><i class="wk-key loss"></i>下降</span><span><i class="wk-key ghost"></i>下一级</span></div></section>
+ <section class="wk-item-panel wk-panel" id="wk-gear-details" role="tabpanel" aria-labelledby="wk-tab-tires" aria-label="配件参数与升级"><div class="wk-item-title-row"><span class="wk-item-kicker" data-wk="category">轮胎 / 02</span><span class="wk-item-status" data-wk="status">已拥有</span></div><h2 class="wk-item-title" data-wk="item-title">湿地拉力胎</h2><p class="wk-description" data-wk="description">泥地更稳定，适度牺牲极速</p><div class="wk-item-stats" data-wk="item-metrics"></div><div class="wk-actions"><button type="button" data-action="equip" class="wk-button secondary cursor-interaction">装备</button><button type="button" data-action="upgrade" class="wk-button cursor-interaction">升级 <span class="wk-cost">$220</span></button></div></section>
+ <div class="wk-gesture" aria-label="左右拖动旋转当前配件"></div>
+ <div class="wk-item-nameplate" data-wk="nameplate">湿地拉力胎</div>
+ <nav class="wk-item-picker" aria-label="切换当前分类的配件"><button type="button" class="wk-step cursor-interaction" data-step="-1" aria-label="上一件配件"><i data-lucide="chevron-left" aria-hidden="true"></i><span class="wk-icon-fallback" aria-hidden="true">‹</span></button><div class="wk-pick-items" data-wk="picker"></div><button type="button" class="wk-step cursor-interaction" data-step="1" aria-label="下一件配件"><i data-lucide="chevron-right" aria-hidden="true"></i><span class="wk-icon-fallback" aria-hidden="true">›</span></button></nav>
+ <div class="wk-feedback" role="status" aria-live="polite"></div>
+ <button type="button" class="wk-garage-open wk-button cursor-interaction" data-action="open">装备库 <i data-lucide="chevron-right" aria-hidden="true"></i></button>
+ <div class="wk-error" role="alert" hidden></div>
+</section>
+<script type="application/json" id="wk-catalog">__CATALOG__</script>
+<script type="application/json" id="wk-weapons">__WEAPONS__</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.158.0/three.min.js"></script>
+<script>
+(async()=>{
+const root=document.getElementById('drift-workshop-review');if(!root)return;
+__WORKSHOP_JS__
+})();
+</script>
+</div>

@@ -1,0 +1,15 @@
+{
+  "version": "20261114-review-alignment",
+  "previousRelease": "output/release/source-backup-review-alignment/latest-release.json",
+  "previousManifest": "output/release/pixel-workshop-build.json",
+  "manifest": "review-alignment-build.json",
+  "copies": [
+    ["output/National-Drift-策划案.html", "docs/National-Drift-策划案.html"],
+    ["output/review/track-scenes-v1/index.html", "docs/review/track-scenes-v1/index.html"],
+    ["output/release/review-alignment-game/aligned-enemy-flight.png", "docs/release/review-alignment-game/aligned-enemy-flight.png"],
+    ["output/release/review-alignment-game/aligned-enemy-wreck.png", "docs/release/review-alignment-game/aligned-enemy-wreck.png"],
+    ["output/release/review-alignment-game/aligned-upgrade-before.png", "docs/release/review-alignment-game/aligned-upgrade-before.png"],
+    ["output/release/review-alignment-game/aligned-upgrade-instant.png", "docs/release/review-alignment-game/aligned-upgrade-instant.png"],
+    ["output/release/review-alignment-game/aligned-upgrade-next.png", "docs/release/review-alignment-game/aligned-upgrade-next.png"]
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "version": "20261114-car-selection",
+  "previousRelease": "output/release/source-backup-car-selection/latest-release.json",
+  "previousManifest": "output/release/source-backup-car-selection/previous-build.json",
+  "manifest": "car-selection-build.json",
+  "copies": [],
+  "includeDirectories": ["assets", "cocos-js", "src", "home-ui", "loading"],
+  "excludeFiles": ["sample-preview.html", "loading-preview.html"],
+  "releaseMeta": true,
+  "retainReviewBaseline": true
+}

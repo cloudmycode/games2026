@@ -1,0 +1,23 @@
+@font-face{font-family:DriftResultCN;src:url('fonts/drift-chinese-ui-v6.ttf') format('truetype');font-weight:100 900;font-style:normal italic;font-display:swap}
+@font-face{font-family:DriftResultLatin;src:url('fonts/drift-latin.ttf') format('truetype');font-weight:100 900;font-style:normal italic;font-display:swap}
+#drift-results{position:fixed;inset:0;width:100%;height:100%;z-index:45;isolation:isolate;pointer-events:auto;background:transparent;--rr-dim:.67;--rr-stagger:.14s}
+#drift-results[hidden]{display:none!important}
+#drift-results [hidden]{display:none!important}
+#drift-results .rr-game{height:100%;min-height:0;aspect-ratio:auto;background:transparent}
+#drift-results .rr-award{justify-content:center;padding-bottom:0}
+#drift-results .rr-trophy-spot{position:relative;inset:auto;width:100%;height:300px;flex:0 1 300px;min-height:0}
+#drift-results[data-resumed=true] .rr-sheet{visibility:hidden;pointer-events:none}
+#drift-results .rr-modal-error{min-height:1.4em;color:#ffb1a6;text-align:center;font-size:12px}
+#drift-results .rr-modal-inner .rr-button{touch-action:manipulation}
+#drift-results .rr-celebration{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+#drift-results .rr-modal-layer[data-kind=unlock] .rr-modal{width:min(560px,100%)}
+#drift-results .rr-modal-layer[data-kind=unlock] .rr-modal-inner{column-gap:18px}
+#drift-results .rr-portrait{display:none}
+#drift-results .rr-coin-amount{font-variant-numeric:tabular-nums}
+@media(max-height:520px) and (min-width:681px){
+ #drift-results .rr-sheet{padding:12px 3% 14px}#drift-results .rr-context{font-size:11px}#drift-results .rr-heading{margin:10px 0 10px;gap:10px}#drift-results .rr-heading h1{font-size:30px}#drift-results .rr-subtitle{font-size:11px}
+ #drift-results .rr-body{grid-template-columns:25% minmax(0,1fr);gap:4%}#drift-results .rr-rank-row{min-height:34px;padding:6px 12px;gap:10px}#drift-results .rr-ranking{gap:5px;padding-bottom:0}#drift-results .rr-rank-name{font-size:14px}#drift-results .rr-rank-number{font-size:22px}#drift-results .rr-time{font-size:16px}#drift-results .rr-time.pending,#drift-results .rr-time.retired{font-size:11px}
+ #drift-results .rr-award{padding-bottom:4px}#drift-results .rr-badge{font-size:19px}#drift-results .rr-best{font-size:11px;margin-top:4px}#drift-results .rr-footer{margin-top:10px;gap:10px}#drift-results .rr-button{min-height:40px;min-width:140px;font-size:15px;padding:8px 22px}#drift-results .rr-earned{font-size:11px}
+ #drift-results .rr-modal-layer{padding:12px}#drift-results .rr-modal-inner{padding:14px 22px}#drift-results .rr-modal h2{font-size:24px;margin:4px 0 8px}#drift-results .rr-modal-layer[data-kind=unlock] .rr-unlock-art{height:165px}#drift-results .rr-unlock-name{font-size:23px}#drift-results .rr-modal-note{font-size:11px;line-height:1.4;margin:8px 0 10px}#drift-results .rr-modal-layer[data-kind=unlock] p.rr-modal-note{min-height:2.8em}#drift-results .rr-modal-error{font-size:11px}#drift-results .rr-reward-rows{gap:5px;font-size:12px}#drift-results .rr-reward-row b{font-size:15px}#drift-results .rr-coins-total{margin:6px 0 10px}
+}
+@media(orientation:portrait){#drift-results .rr-portrait{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:#06192bed;font-size:22px;color:#e4f3fc;text-align:center;padding:24px}#drift-results .rr-sheet,#drift-results .rr-modal-layer{visibility:hidden}}

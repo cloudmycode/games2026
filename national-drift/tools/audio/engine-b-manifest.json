@@ -1,0 +1,61 @@
+{
+  "selected": "B",
+  "sourceTitle": "Acceleration Aston Martin",
+  "author": "Joseph SARDIN / BigSoundBank",
+  "sourceUrl": "https://bigsoundbank.com/acceleration-aston-martin-s0600.html",
+  "license": "CC0",
+  "licenseUrl": "https://bigsoundbank.com/licenses.html",
+  "sourceSha256": "e63e3160ba88112e6d8f78bb89413078b28701b80c79541147b9d7a02d201fe0",
+  "sampleRate": 32000,
+  "processing": [
+    "DC/wind removal",
+    "firing-phase pitch stabilisation",
+    "recorded approach envelope reduction",
+    "55 ms seam overlap",
+    "RMS/headroom normalisation"
+  ],
+  "layers": [
+    {
+      "name": "engine-idle",
+      "sourceSeconds": [
+        0.22,
+        0.84
+      ],
+      "referenceRpm": 2794.66,
+      "seconds": 0.565,
+      "rms": 0.16,
+      "peak": 0.5297605930353506,
+      "dc": -3.929993007522678e-19,
+      "seamStep": 2.9061042032477256e-05,
+      "sha256": "85b4bde9e7622cc4714df3ecdbb194c2120b064d83c479f0d3650a32a16effd7"
+    },
+    {
+      "name": "engine-cruise",
+      "sourceSeconds": [
+        0.85,
+        1.65
+      ],
+      "referenceRpm": 3602.5,
+      "seconds": 0.745,
+      "rms": 0.14698486283033244,
+      "peak": 0.72,
+      "dc": -1.490232247819002e-19,
+      "seamStep": 0.0010806879419940991,
+      "sha256": "484d2543752864cf2867b8c4a8b5a26d23efa8b53c4599168fb72d7e89c1efa1"
+    },
+    {
+      "name": "engine-fast",
+      "sourceSeconds": [
+        1.65,
+        2.55
+      ],
+      "referenceRpm": 4556.2,
+      "seconds": 0.845,
+      "rms": 0.15896276683487284,
+      "peak": 0.72,
+      "dc": -1.3467202369713438e-18,
+      "seamStep": 9.165791275372263e-06,
+      "sha256": "d3b7fee568dda341268d87a7bfdaac080beaa9b0a00b6acba74380d0946494a0"
+    }
+  ]
+}

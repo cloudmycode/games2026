@@ -1,0 +1,25 @@
+{
+  "version": "20261115-eight-maps-scroll-v2",
+  "buildPath": "build/web-eight-maps-release",
+  "previousRelease": "output/release/eight-maps/previous-release.json",
+  "previousManifest": "output/release/eight-maps/previous-build.json",
+  "manifest": "eight-maps-build.json",
+  "copies": [],
+  "includeDirectories": [
+    "assets",
+    "cocos-js",
+    "src",
+    "home-ui",
+    "loading"
+  ],
+  "excludeFiles": [
+    "sample-preview.html",
+    "loading-preview.html",
+    "cars-trial.html",
+    "weapons-trial.html"
+  ],
+  "releaseMeta": true,
+  "requireImmutableHashes": true,
+  "compareWithPreviousManifest": true,
+  "retainReviewBaseline": true
+}

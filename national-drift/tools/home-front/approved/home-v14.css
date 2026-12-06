@@ -1,0 +1,218 @@
+@font-face{font-family:DriftLoadingChinese;src:url('fonts/drift-chinese.ttf') format('truetype');font-weight:900;font-display:swap}
+@font-face{font-family:DriftChineseUI;src:url('fonts/drift-chinese-ui-v6.ttf') format('truetype');font-weight:900;font-display:swap}
+@font-face{font-family:DriftLatin;src:url('fonts/drift-latin.ttf') format('truetype');font-weight:900;font-style:italic;font-display:swap}
+/* Voxel backdrop; the platform, shadows and vehicle are live, using one camera. */
+.home-scenery{position:absolute;inset:0;display:none;background:#345d7b url('home-showroom-pixel-v3.webp') center/cover no-repeat;pointer-events:none}
+#stage[data-screen=home] .home-scenery,#stage[data-screen=concept] .home-scenery{display:block}
+#stage[data-screen=home] .room-light{background:linear-gradient(0deg,#102c4533,transparent 17%),linear-gradient(90deg,transparent 67%,#051d3a22);mix-blend-mode:normal}
+.home-logo{left:54px;top:33px;font-family:DriftLoadingChinese,'Microsoft YaHei',sans-serif;font-size:60px;line-height:1.15;letter-spacing:.055em;font-weight:900;transform:skewX(-13deg);text-shadow:none;filter:drop-shadow(1px 2px 0 #344553) drop-shadow(2px 4px 0 #101b25) drop-shadow(0 4px 10px #0005)}
+.home-logo-word{display:block;background:linear-gradient(180deg,#fff 0%,#edf5fc 16%,#899aa9 41%,#475766 47%,#d5e0ea 49%,#fff 54%,#a6b4c1 76%,#e1eaf1 94%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:.65px #dbe6ef}
+.home-logo div{width:266px;height:4px;margin-top:14px;background:linear-gradient(90deg,#fff,#a4ecff 65%,transparent);box-shadow:0 3px 0 #113b5e44}
+.home-wallet{top:43px;right:51px;font-size:26px;text-shadow:0 2px 5px #092439,0 0 15px #0c2d4d}
+.home-wallet .coin{width:29px;height:32px;box-shadow:inset 0 0 0 2px #edbd49,0 2px 9px #09243988}
+/* One rigid plane: the left edge recedes and the right edge comes forward.
+   Labels inherit the same perspective as the buttons, like the reference. */
+.home-menu{left:850px;right:auto;top:130px;width:410px;height:480px;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:5px;padding:12px;transform-origin:50% 50%;transform:perspective(780px) rotateY(-27deg) rotateX(4deg);transform-style:preserve-3d;border:3px solid #83bedd;border-left:5px solid #c0e2ee;border-right:4px solid #76b6d7;border-radius:2px;background:linear-gradient(105deg,#153a5f,#235983 70%,#14416a);box-shadow:inset 0 0 0 3px #0d2e4a,0 17px 26px #071c3477;isolation:auto}
+.home-menu:before{content:'';position:absolute;left:100%;top:-3px;width:12px;height:calc(100% + 6px);transform:rotateY(90deg);transform-origin:left center;background:linear-gradient(90deg,#2c668e,#102d4d);border:1px solid #5c8eaf;pointer-events:none}
+.home-menu:after{content:'';position:absolute;left:-5px;top:100%;width:calc(100% + 9px);height:12px;transform:rotateX(-90deg);transform-origin:center top;background:linear-gradient(0deg,#0e2946,#568aaa);border-bottom:2px solid #122c43;pointer-events:none}
+.home-menu button{position:relative;isolation:isolate;min-height:0;height:auto;width:100%;padding:0 25px;gap:0;transform:translateZ(1px);border:1px solid #79afd0;border-top-color:#b1d8eb;border-bottom:2px solid #082a49;border-left:2px solid #9ccce1;border-radius:0;background:radial-gradient(ellipse at 61% 3%,#96d8f66b,transparent 65%),linear-gradient(180deg,#337caa 0%,#235b8b 18%,#15436f 58%,#092947 91%,#1c4a70 100%);box-shadow:inset 0 1px 0 #d9f4ff55,inset 0 -1px 0 #82c5e355,0 2px 1px #061e36;justify-content:flex-start;overflow:hidden;color:#e7f5fb;text-shadow:0 1px 2px #092b4b,0 0 8px #a4d9ed22;animation:none;transition:transform .15s,filter .15s}
+.home-menu button:before{content:'';position:absolute;z-index:-1;left:0;right:0;top:0;height:46%;background:linear-gradient(180deg,#b7e9fb19,transparent);clip-path:none}
+.home-menu button:after{content:'';position:absolute;right:-1px;bottom:-1px;width:100%;height:14px;background:linear-gradient(180deg,#0b2a4700,#071e37b3);clip-path:polygon(0 100%,96% 100%,100% 0,100% 100%);transform:none;box-shadow:none;border-bottom:1px solid #81c3df80}
+.home-menu button span{transform:none;font-family:'Microsoft YaHei',Arial,sans-serif;font-size:37px;line-height:1.2;font-weight:400;font-style:normal;letter-spacing:2px;white-space:nowrap}
+.home-menu button i,.home-menu .home-menu-icon{display:none}
+.home-menu button.start{border-color:#a0d6ed;border-bottom-color:#0b3658;color:#f4fbff;background:radial-gradient(ellipse at 59% 1%,#a4e8ff88,transparent 68%),linear-gradient(180deg,#408eb8 0%,#286c9b 22%,#18517e 61%,#0d3454 92%,#29698c 100%)}
+.home-menu button:hover,.home-menu button:focus-visible{transform:translateZ(5px);filter:brightness(1.13)}
+.home-menu button:active{transform:translateZ(0);filter:brightness(1.2)}
+.home-menu-rail{position:absolute;width:110px;height:3px;background:repeating-linear-gradient(90deg,#c9eaf4 0 9px,transparent 9px 15px);transform:translateZ(1px);pointer-events:none}
+.home-menu-rail.top{right:16px;top:-7px}.home-menu-rail.bottom{left:15px;bottom:-7px}
+.home-menu-corner{position:absolute;width:0;height:0;pointer-events:none}
+.home-menu-corner.tl{left:0;top:0}.home-menu-corner.tr{right:0;top:0}.home-menu-corner.bl{left:0;bottom:0}.home-menu-corner.br{right:0;bottom:0}
+/* The outer polygon is the metal rim. A separately inset polygon keeps all
+   four cut corners the same thickness, including the sloping corner edges. */
+.home-menu{border-width:4px;border-left-width:5px;padding:11px;gap:7px}
+.home-menu button{--cut:15px;--inner-cut:12px;--hit-x:55%;--hit-y:50%;clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut));border:0;padding:0 28px;overflow:hidden;background:linear-gradient(145deg,#e6faff 0%,#7cbddc 22%,#b7e4f6 43%,#306284 67%,#80bedb 92%,#d8f3ff);box-shadow:none;gap:16px;text-shadow:none;transition:transform .12s,filter .16s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.home-menu button::before{inset:4px;right:4px;bottom:4px;height:auto;clip-path:polygon(var(--inner-cut) 0,calc(100% - var(--inner-cut)) 0,100% var(--inner-cut),100% calc(100% - var(--inner-cut)),calc(100% - var(--inner-cut)) 100%,var(--inner-cut) 100%,0 calc(100% - var(--inner-cut)),0 var(--inner-cut));background:radial-gradient(ellipse at 32% 0,#b7eaff55,transparent 69%),linear-gradient(180deg,#286f9c 0%,#19577f 30%,#103b61 62%,#082846 100%);box-shadow:inset 0 2px 0 #f1fdff77,inset 0 -3px 0 #031b36;z-index:-1}
+.home-menu button::after{inset:5px;width:auto;height:auto;background:linear-gradient(165deg,#ecfbff16 0%,#b2e8ff1c 44%,transparent 44.5%,transparent 100%);clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px);border:0;pointer-events:none}
+.home-menu button.start{background:linear-gradient(145deg,#f2feff,#9de5f6 29%,#d5f5ff 46%,#3b8aaf 72%,#b3e6f4)}
+.home-menu button.start::before{background:radial-gradient(ellipse at 29% 0,#c6f2ff66,transparent 68%),linear-gradient(180deg,#378db7,#1b6d98 33%,#124d76 65%,#0a3455)}
+.home-menu button .menu-label{position:relative;z-index:2;display:block;font-family:DriftChineseUI,'Microsoft YaHei',sans-serif;font-size:37px;font-weight:900;letter-spacing:2px;transform:skewX(-8deg);background:linear-gradient(180deg,#fff 0%,#edf6fd 38%,#a2b8ca 47%,#f7fcff 54%,#c4dbe9 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(1px 2px 0 #12334c) drop-shadow(0 0 6px #c0efff22);font-synthesis:none}
+.home-menu .menu-arrow{position:relative;z-index:2;flex:none;margin-left:auto;width:20px;height:30px;fill:none;stroke:#d9f5ff;stroke-width:3.5;stroke-linecap:square;stroke-linejoin:miter;filter:drop-shadow(0 1px 1px #00182c);transition:transform .18s,filter .18s}
+.home-menu button .menu-sheen,.home-menu button .menu-feedback{display:block;position:absolute;z-index:1;inset:4px;pointer-events:none;clip-path:inherit}
+.menu-sheen{opacity:.9;overflow:hidden}
+.menu-sheen::before{content:'';position:absolute;left:-55%;top:-55%;width:43%;height:210%;background:linear-gradient(90deg,transparent,#dcf8ff33 35%,#fff7 50%,#d8f4ff22 66%,transparent);transform:translateX(-170%) skewX(-18deg)}
+.home-menu button.start .menu-sheen::before{animation:glass-idle 8s ease-in-out infinite}
+.home-menu button:hover .menu-sheen::before{animation:glass-sweep .8s ease-out both}
+.home-menu button:hover .menu-arrow,.home-menu button:focus-visible .menu-arrow{transform:translateX(4px);filter:drop-shadow(0 0 5px #b9edff99)}
+.home-menu button .menu-feedback{opacity:0;background:radial-gradient(ellipse at var(--hit-x) var(--hit-y),#f2fdff99, #75dfff33 38%,transparent 76%)}
+.home-menu button.is-clicked{animation:menu-click .64s ease-out both}
+.home-menu button.is-clicked .menu-feedback{animation:menu-flash .6s ease-out both}
+.home-menu button.is-clicked .menu-sheen::before{animation:glass-sweep .58s ease-out both}
+.home-menu button.is-clicked .menu-arrow{animation:arrow-confirm .52s ease-out both}
+.home-menu button:active{transform:translateZ(0) scale(.986);filter:brightness(1.26)}
+.home-menu button:focus-visible{outline:none;filter:brightness(1.2)}
+@keyframes glass-idle{0%,72%{transform:translateX(-170%) skewX(-18deg)}92%,100%{transform:translateX(550%) skewX(-18deg)}}
+@keyframes glass-sweep{from{transform:translateX(-170%) skewX(-18deg)}to{transform:translateX(550%) skewX(-18deg)}}
+@keyframes menu-click{0%{transform:translateZ(0) scale(.986);filter:brightness(1.4)}26%{transform:translateZ(5px);filter:brightness(1.32)}100%{transform:translateZ(1px);filter:brightness(1)}}
+@keyframes menu-flash{0%{opacity:.9}35%{opacity:.55}100%{opacity:0}}
+@keyframes arrow-confirm{0%{transform:translateX(0)}40%{transform:translateX(8px)}100%{transform:translateX(0)}}
+.home-wallet{font-family:DriftLatin,Arial,sans-serif;font-weight:900;font-style:italic;font-size:30px;letter-spacing:1px}
+.home-car-name{left:195px;bottom:27px;width:455px;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;text-align:left;border-left:3px solid #adf4ff;border-right:1px solid #dafbff55;clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);background:linear-gradient(100deg,#08273bba,#12365080,#0c263d30);text-shadow:0 2px 3px #031b2d;box-shadow:inset 0 1px 0 #bceeff44}
+.home-car-name small{font-size:15px;letter-spacing:3px;color:#c9effb}
+.home-car-name h2{font-size:31px;letter-spacing:3px;margin:6px 0 0;color:#f5fbff;line-height:1}
+.home-car-name p{font-size:17px;letter-spacing:2px;color:#b8e8f9;margin:18px 0 0}
+.concept-badge{position:absolute;left:69px;top:132px;font-family:DriftLatin,Arial,sans-serif;font-style:italic;font-size:34px;font-weight:900;color:#eef8ff;text-shadow:1px 2px #173b54}
+.concept-badge small{display:block;font:18px 'Microsoft YaHei',sans-serif;color:#c0d9e7;letter-spacing:2px;margin-top:8px}
+.concept-panel{position:absolute;right:43px;top:133px;width:310px;bottom:102px;background:#041525d4;border:1px solid #95cbe755;padding:25px 24px;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.concept-panel>small{font-size:13px;letter-spacing:2px;color:#7ccfe9}.concept-panel h2{font:900 34px DriftChineseUI,'Microsoft YaHei',sans-serif;margin:10px 0 17px;color:#ecf8ff}.concept-panel p{font-size:17px;line-height:1.7;color:#afcada;margin:0 0 20px}.concept-panel dl{margin:0}.concept-panel dl div{margin:17px 0}.concept-panel dt{font-size:15px;color:#86a8be;margin-bottom:5px}.concept-panel dd{font-size:17px;color:#dfedf6;margin:0}.concept-panel .concept-note{font-size:14px;color:#9bc2d6;border-top:1px solid #badff52e;padding-top:15px;margin-top:23px}
+.concept-panel h2{margin-bottom:12px}.concept-panel p{font-size:16px;line-height:1.5;margin-bottom:16px}.concept-panel dl div{display:grid;grid-template-columns:60px 1fr;gap:12px;margin:10px 0}.concept-panel dt{font-size:14px;line-height:24px;margin:0}.concept-panel dd{font-size:16px;line-height:24px}.concept-panel .concept-note{font-size:13px;line-height:1.5;padding-top:10px;margin-top:16px}
+.concept-views{position:absolute;left:240px;bottom:32px;display:flex;gap:12px;pointer-events:auto}.concept-views button{height:51px;padding:0 22px;font-size:19px;background:#071e32d9;border:1px solid #80afc8}.concept-views button.active{background:#245976;border-color:#afe0f2;color:#f1fbff}
+#stage[data-screen=concept][data-concept-view=race] .concept-panel{display:none}#stage[data-screen=concept][data-concept-view=race] .concept-badge{padding:15px 23px;background:#06192bbd;top:125px}
+@media(prefers-reduced-motion:reduce){html:not(.preview-full-motion) .home-menu button,html:not(.preview-full-motion) .home-menu button *,html:not(.preview-full-motion) .home-menu button *::before{animation:none!important;transition:none!important}html:not(.preview-full-motion) .home-menu button.is-clicked .menu-feedback{opacity:.35}html:not(.preview-full-motion) .home-menu button.is-clicked{filter:brightness(1.2)}}
+html.preview-reduced-motion .home-menu button,html.preview-reduced-motion .home-menu button *,html.preview-reduced-motion .home-menu button *::before{animation:none!important;transition:none!important}html.preview-reduced-motion .home-menu button.is-clicked .menu-feedback{opacity:.35}html.preview-reduced-motion .home-menu button.is-clicked{filter:brightness(1.2)}
+
+/* Home, garage and settings remain in one scene and one persistent DOM shell. */
+#stage:is([data-screen=home],[data-screen=garage],[data-screen=options]) .home-scenery{display:block;inset:-4%;transform:translate(0,0) scale(1);transition:transform .56s cubic-bezier(.2,.8,.2,1)}
+#stage:is([data-screen=garage],[data-screen=options]) .home-scenery{transform:translate(-1.4%,-1%) scale(.97)}
+#stage:is([data-screen=garage],[data-screen=options]) .room-light{background:linear-gradient(90deg,transparent 55%,#03172740),linear-gradient(0deg,#071b3333,transparent 35%);mix-blend-mode:normal}
+.showroom-shell{position:absolute;inset:0}
+.showroom-shell .home-logo{transition:opacity .24s,transform .4s cubic-bezier(.2,.8,.2,1)}
+#stage:is([data-screen=garage],[data-screen=options]) .home-logo{opacity:0;transform:translate(-14px,-8px) skewX(-13deg)}
+.showroom-shell .home-menu{transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .32s;will-change:transform}
+#stage:is([data-screen=garage],[data-screen=options]) .home-menu{transform:perspective(780px) translate3d(470px,0,-70px) rotateY(-45deg) rotateX(4deg);opacity:0}
+.home-menu button{--cut:20px;--inner-cut:17px}
+.home-menu button::after{clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px),0 16px)}
+.showroom-header{position:absolute;left:52px;top:31px;height:62px;display:flex;align-items:center;gap:15px;opacity:0;transform:translateY(12px);transition:opacity .2s,transform .35s;pointer-events:none}
+.showroom-header h1{display:flex;align-items:baseline;gap:18px;margin:0;font:900 36px DriftChineseUI,'Microsoft YaHei',sans-serif;letter-spacing:2px;color:#eaf6ff;text-shadow:1px 2px #17415d}
+.showroom-header .collection-count{font:900 italic 26px DriftLatin,Arial,sans-serif;color:#a6d1e4;letter-spacing:1px}
+.showroom-back{display:flex;align-items:center;justify-content:center;width:38px;height:48px;padding:0;background:transparent;border:0;border-radius:0;color:#d2efff}
+.showroom-back svg{width:27px;height:38px;fill:none;stroke:currentColor;stroke-width:4}
+.showroom-back:hover{background:transparent;filter:drop-shadow(0 0 5px #a7e8ff)}
+#stage:is([data-screen=garage],[data-screen=options]) .showroom-header{opacity:1;transform:translateY(0);transition-delay:.12s}
+#stage[data-screen=options] .collection-count{display:none}
+.showroom-garage-panel,.showroom-options-panel{position:absolute;right:36px;top:132px;width:350px;height:440px;padding:24px 26px;isolation:isolate;clip-path:polygon(26px 0,calc(100% - 26px) 0,100% 26px,100% calc(100% - 26px),calc(100% - 26px) 100%,26px 100%,0 calc(100% - 26px),0 26px);background:linear-gradient(145deg,#a1d7ec99,#39658066 50%,#9acadd99);transform:translateX(440px);opacity:0;transition:transform .52s cubic-bezier(.2,.8,.2,1),opacity .32s;pointer-events:auto}
+.showroom-garage-panel::before,.showroom-options-panel::before{content:'';position:absolute;inset:2px;z-index:-2;background:#03192bd2;clip-path:polygon(25px 0,calc(100% - 25px) 0,100% 25px,100% calc(100% - 25px),calc(100% - 25px) 100%,25px 100%,0 calc(100% - 25px),0 25px)}
+.panel-glass{position:absolute;inset:2px;z-index:-1;background:linear-gradient(150deg,#9ddcf316 0%,transparent 38%,#74c3e608 65%,transparent);pointer-events:none}
+#stage[data-screen=garage] .showroom-garage-panel,#stage[data-screen=options] .showroom-options-panel{opacity:1;transform:translateX(0);transition-delay:.1s}
+.vehicle-heading h2{font:900 italic 30px DriftChineseUI,Arial,'Microsoft YaHei',sans-serif;letter-spacing:2px;margin:0 0 5px;color:#eef8ff}.vehicle-heading p{font-size:16px;color:#91b7cf;margin:0 0 20px}
+.vehicle-metrics .stat{margin:10px 0 13px}.vehicle-metrics .stat-text{font-size:18px;margin-bottom:7px;line-height:21px}.vehicle-metrics .stat-text b{font-size:18px;font-variant-numeric:tabular-nums}.vehicle-metrics .meter,.vehicle-metrics .meter i{height:10px}.vehicle-metrics .meter i.on{background:#b4dfee}
+.vehicle-availability{display:none}
+.garage-car-caption{position:absolute;left:112px;top:536px;width:590px;height:44px;display:flex;align-items:center;justify-content:center;gap:24px;text-shadow:0 2px 4px #07263b;opacity:0;transform:translateY(15px);transition:opacity .3s,transform .4s;pointer-events:auto}
+.garage-car-caption h2{font-size:25px;font-weight:700;font-style:italic;letter-spacing:2px;margin:0;color:#f0f9ff}.vehicle-action{display:flex;align-items:center;justify-content:center;min-width:132px;min-height:40px}.selection-state{display:flex;align-items:center;gap:8px;color:#c7e7ad;font-size:18px}.selection-state svg{width:21px;height:21px;fill:none;stroke:#c8e7ac;stroke-width:2.8}.selection-state.locked{color:#8ca8bc}
+.glass-select,.glass-done{min-width:120px;height:42px;border:2px solid #a3d1e599;background:linear-gradient(180deg,#3e7f9e99,#143954e0);color:#f1f9ff;font-size:19px;border-radius:0;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);padding:0 20px}.glass-select:hover,.glass-done:hover{background:linear-gradient(180deg,#528fabbb,#205574ef)}.glass-select:disabled{opacity:.4;cursor:default}
+.vehicle-action:empty{display:none}
+#stage[data-screen=garage] .garage-car-caption{opacity:1;transform:translateY(0);transition-delay:.2s}
+.model-strip{position:absolute;left:52px;right:430px;bottom:22px;height:106px;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 42px)/4);gap:14px;overflow-x:auto;overflow-y:hidden;padding:0 0 4px;scrollbar-width:thin;scrollbar-color:#658a9d #142c4080;touch-action:pan-x;opacity:0;transform:translateY(36px);transition:opacity .3s,transform .45s cubic-bezier(.2,.8,.2,1);pointer-events:auto}
+.model-tile{position:relative;min-width:0;height:102px;padding:3px 8px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#092135b8;border:2px solid #6393ad77;border-radius:0;clip-path:polygon(17px 0,calc(100% - 17px) 0,100% 17px,100% calc(100% - 17px),calc(100% - 17px) 100%,17px 100%,0 calc(100% - 17px),0 17px);transition:background .15s,border-color .15s}
+.model-tile:hover{background:#214961d9}.model-tile.previewed{border-color:#b8e8fa;background:#28526bcc;box-shadow:inset 0 -3px #98e0f2}.tile-model{height:63px;width:148px;display:flex;align-items:center;justify-content:center}.tile-model img{width:148px;height:73px;object-fit:contain;pointer-events:none}.tile-name{font-size:16px;letter-spacing:1px;color:#d2e6f1;line-height:22px}.model-tile.locked .tile-name{color:#8faabb}.tile-ownership{position:absolute;right:8px;top:6px;line-height:0}.tile-ownership svg{width:23px;height:23px;fill:#143a36;stroke:#bee5a9;stroke-width:2.6;border:1px solid #a9ce9999;border-radius:50%}
+#stage[data-screen=garage] .model-strip{opacity:1;transform:translateY(0);transition-delay:.18s}
+.showroom-shell .home-car-name{transition:opacity .25s,transform .5s cubic-bezier(.2,.8,.2,1)}
+#stage[data-screen=garage] .home-car-name{opacity:0;transform:translate(-40px,-70px) scale(.86)}
+#stage[data-screen=options] .home-car-name{transform:translate(-60px,-105px) scale(.88)}
+.showroom-options-panel{width:380px;height:440px;top:141px;right:40px;padding:27px 30px}
+.showroom-options-panel h2{font-size:28px;font-weight:700;color:#eff8ff;margin:0 0 24px;letter-spacing:2px}.volume-controls label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;font-size:20px;color:#c5dceb;margin:0 0 19px}.volume-controls output{font-size:18px;color:#9dd2e8;font-variant-numeric:tabular-nums}.volume-controls input{grid-column:1/-1;width:100%;height:19px;margin:0;appearance:none;background:transparent;accent-color:#b4e6f8;cursor:pointer}.volume-controls input::-webkit-slider-runnable-track{height:6px;background:linear-gradient(90deg,#b3e2f2 0 var(--volume),#31546b var(--volume) 100%)}.volume-controls input::-webkit-slider-thumb{appearance:none;margin-top:-6px;width:17px;height:18px;border:2px solid #dcf4fd;background:#7dacc4;border-radius:2px}.volume-controls input::-moz-range-track{height:6px;background:#31546b}.volume-controls input::-moz-range-progress{height:6px;background:#b3e2f2}.volume-controls input::-moz-range-thumb{width:15px;height:17px;border:2px solid #dcf4fd;border-radius:2px;background:#7dacc4}.showroom-options-panel .glass-done{width:100%;margin-top:1px}
+@media(prefers-reduced-motion:reduce){html:not(.preview-full-motion) .showroom-shell *{transition:none!important}html:not(.preview-full-motion) .home-scenery{transition:none!important}}
+html.preview-reduced-motion .showroom-shell *{transition:none!important}html.preview-reduced-motion .home-scenery{transition:none!important}
+
+/* The only zoom/pan is on this shared layer. Neither its backdrop nor its
+   3D canvas gets an independent transform while garage/options are opening. */
+#scene-world{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+#scenery-canvas{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#stage:is([data-screen=home],[data-screen=garage],[data-screen=options]) #scene-world{left:-16%;top:-16%;right:auto;bottom:auto;width:148%;height:150%;transform-origin:10.810811% 10.666667%}
+#stage:is([data-screen=home],[data-screen=garage],[data-screen=options]) .home-scenery{display:block;inset:0;transform:none;transition:none;background:#345d7b}
+#stage:is([data-screen=home],[data-screen=garage],[data-screen=options]) #scenery-canvas{display:block}
+.home-menu .menu-card{position:relative;min-height:0;height:100%;transform-origin:50% 50%;transform-style:preserve-3d;backface-visibility:hidden;will-change:transform,opacity}
+.home-menu .menu-card>button{height:100%;width:100%}
+.home-menu[data-menu-state=open] .menu-card{animation:signal-card-in .34s steps(1,end) both;animation-delay:calc(.06s + var(--menu-index)*.09s)}
+.home-menu[data-menu-state=closed] .menu-card{animation:signal-card-out .22s steps(1,end) both;animation-delay:calc((3 - var(--menu-index))*.04s)}
+@media(prefers-reduced-motion:reduce){html:not(.preview-full-motion) .home-menu .menu-card{animation:none!important;transform:none!important;opacity:1!important;filter:none!important}}
+html.preview-reduced-motion .home-menu .menu-card{animation:none!important;transform:none!important;opacity:1!important;filter:none!important}
+
+/* Parameter plane matches the main menu plane. Returning is deliberately
+   two-stage: sheet leaves first, then the home frame slides and flips open. */
+.showroom-garage-panel{left:850px;right:auto;top:130px;width:410px;height:480px;padding:25px 28px;transform-origin:50% 50%;transform:perspective(780px) translate3d(470px,0,-70px) rotateY(-45deg) rotateX(4deg);transition:transform .46s cubic-bezier(.22,1,.36,1),opacity .26s;will-change:transform,opacity}
+#stage[data-screen=garage] .showroom-garage-panel{transform:perspective(780px) rotateY(-27deg) rotateX(4deg);transition-delay:.18s}
+.vehicle-heading h2{font-size:32px}.vehicle-heading p{font-size:17px;margin-bottom:20px}.vehicle-metrics .stat{margin:10px 0 12px}.vehicle-metrics .stat-text,.vehicle-metrics .stat-text b{font-size:20px;line-height:22px}.vehicle-metrics .meter,.vehicle-metrics .meter i{height:10px}
+.showroom-shell .home-menu{transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .26s}
+#stage[data-showroom-phase=returning] .showroom-garage-panel{transform:perspective(780px) translate3d(470px,0,-70px) rotateY(-45deg) rotateX(4deg);opacity:0;transition:transform .28s cubic-bezier(.4,0,.6,1),opacity .23s;transition-delay:0s}
+#stage[data-showroom-phase=returning] .showroom-options-panel{transform:translateX(440px);opacity:0;transition-duration:.28s,.23s;transition-delay:0s}
+#stage[data-showroom-phase=returning] .model-strip{opacity:0;transform:translateY(36px);transition-duration:.23s;transition-delay:0s}
+#stage[data-showroom-phase=returning] .garage-car-caption,#stage[data-showroom-phase=returning] .showroom-header{opacity:0;transition-duration:.2s;transition-delay:0s}
+#stage[data-screen=options] .showroom-options-panel{transition-delay:.18s}
+@media(prefers-reduced-motion:reduce){html:not(.preview-full-motion) #stage[data-showroom-phase=returning] .showroom-garage-panel,html:not(.preview-full-motion) #stage[data-showroom-phase=returning] .showroom-options-panel{transition:none!important}}
+html.preview-reduced-motion #stage[data-showroom-phase=returning] .showroom-garage-panel,html.preview-reduced-motion #stage[data-showroom-phase=returning] .showroom-options-panel{transition:none!important}
+
+/* Reference redraw: translucent cyan housing, white angular trim, thin row
+   outlines, soft upper glow and the reference's lower-right row cut. */
+.home-menu{padding:15px 11px 14px 12px;border:0;border-radius:0;background:transparent;box-shadow:none;transform:perspective(780px) rotateY(-27deg) rotateX(6.5deg)}
+.reference-menu-frame{position:absolute;left:-6px;top:-9px;width:calc(100% + 12px);height:calc(100% + 18px);overflow:visible;pointer-events:none;z-index:0;filter:drop-shadow(0 4px 3px #09294866)}
+.home-menu .menu-card{z-index:1}
+.home-menu-rail{display:none}
+.home-menu::before{background:linear-gradient(90deg,#3f86a5,#163958);border-color:#6195b0}.home-menu::after{background:linear-gradient(0deg,#173652,#73b6c6);border-color:#17445f}
+.home-menu .menu-card>button,.home-menu .menu-card>button.start{background:transparent;border:0;box-shadow:none;padding:0 28px;overflow:hidden}
+.home-menu .menu-card>button::before,.home-menu .menu-card>button::after{display:none}
+.reference-menu-surface{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.reference-menu-surface .row-glow{opacity:.85}.start .reference-menu-surface .row-glow{opacity:1}
+.home-menu .menu-label,.home-menu .menu-arrow{z-index:2}.home-menu button .menu-feedback{z-index:3}.home-menu button .menu-sheen{z-index:1;inset:0}.menu-sheen::before{opacity:.4}
+#stage:is([data-screen=garage],[data-screen=options]) .home-menu{transform:perspective(780px) translate3d(470px,0,-70px) rotateY(-45deg) rotateX(6.5deg)}
+.showroom-garage-panel{background:transparent;clip-path:none;isolation:isolate;transform:perspective(780px) translate3d(470px,0,-70px) rotateY(-45deg) rotateX(6.5deg)}
+.showroom-garage-panel::before{display:none}.showroom-garage-panel>.reference-menu-frame{z-index:-1}.showroom-garage-panel .panel-glass{display:none}
+#stage[data-screen=garage] .showroom-garage-panel{transform:perspective(780px) rotateY(-27deg) rotateX(6.5deg)}
+#stage[data-showroom-phase=returning] .showroom-garage-panel{transform:perspective(780px) translate3d(470px,0,-70px) rotateY(-45deg) rotateX(6.5deg)}
+.tile-ownership{right:10px;top:6px;line-height:20px;text-shadow:0 1px 2px #041726}.owned-label{font-size:14px;font-weight:700;letter-spacing:1px;color:#d1e5c0}.price-label{font:900 italic 19px DriftLatin,Arial,sans-serif;letter-spacing:1px;color:#f1d995}
+
+/* Settings uses the same projected glass housing as vehicle parameters. */
+.showroom-options-panel{left:850px;right:auto;top:130px;width:410px;height:480px;padding:25px 28px;transform-origin:50% 50%;background:transparent;clip-path:none;isolation:isolate;transform:perspective(780px) translate3d(470px,0,-70px) rotateY(-45deg) rotateX(6.5deg);transition:transform .46s cubic-bezier(.22,1,.36,1),opacity .26s;will-change:transform,opacity}
+.showroom-options-panel::before,.showroom-options-panel .panel-glass{display:none}.showroom-options-panel>.reference-menu-frame{z-index:-1}
+#stage[data-screen=options] .showroom-options-panel{transform:perspective(780px) rotateY(-27deg) rotateX(6.5deg);transition-delay:.18s}
+#stage[data-showroom-phase=returning] .showroom-options-panel{transform:perspective(780px) translate3d(470px,0,-70px) rotateY(-45deg) rotateX(6.5deg);opacity:0;transition:transform .28s cubic-bezier(.4,0,.6,1),opacity .23s;transition-delay:0s}
+.showroom-options-panel h2{font:900 32px DriftChineseUI,'Microsoft YaHei',sans-serif;margin:0 0 23px;letter-spacing:2px}
+.volume-controls label{margin-bottom:15px;gap:7px}.volume-controls input{height:27px}.showroom-options-panel .glass-done{height:44px;margin-top:1px;font-weight:900}
+
+/* Settings only replaces the right menu. Its scene/caption keep the home pose. */
+#stage[data-screen=options] .room-light{background:linear-gradient(0deg,#102c4533,transparent 17%),linear-gradient(90deg,transparent 67%,#051d3a22);mix-blend-mode:normal}
+#stage[data-screen=options] .home-car-name{transform:none}
+/* The main housing finishes retracting before the settings sheet comes out. */
+#stage[data-screen=options] .showroom-options-panel{transition-delay:.42s}
+#stage[data-screen=options][data-showroom-phase=returning] .showroom-options-panel{transition-delay:0s}
+
+/* Short digital interference stays inside each button, then resolves to glass. */
+.home-menu .menu-card{transform-style:flat}
+.home-menu button .menu-signal{display:grid;position:absolute;inset:0;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(4,1fr);z-index:5;pointer-events:none;font-size:0;letter-spacing:0;transform:none;overflow:hidden}
+.home-menu .menu-signal i{display:block;min-width:0;min-height:0;opacity:0;pointer-events:none}
+.home-menu .menu-signal::after{content:'';position:absolute;inset:0;opacity:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 7px,#9ceaff55 7px 9px,transparent 9px 19px)}
+.home-menu[data-menu-state=open] .menu-signal i{animation:signal-pixel-in .29s steps(1,end) both;animation-delay:calc(.06s + var(--menu-index)*.09s + var(--signal-delay))}
+.home-menu[data-menu-state=closed] .menu-signal i{animation:signal-pixel-out .19s steps(1,end) both;animation-delay:calc((3 - var(--menu-index))*.04s + var(--signal-delay))}
+.home-menu[data-menu-state=open] .menu-signal::after{animation:signal-scan .32s steps(1,end) both;animation-delay:calc(.06s + var(--menu-index)*.09s)}
+@keyframes signal-card-in{0%{opacity:0;transform:translateX(8px);clip-path:inset(0 0 76% 0)}12%{opacity:.8;transform:translateX(-5px);clip-path:inset(0)}24%{opacity:1;transform:translateX(4px);clip-path:inset(18% 0 13% 0)}38%{opacity:.85;transform:translateX(-2px);clip-path:inset(0)}54%,100%{opacity:1;transform:none;clip-path:inset(0)}}
+@keyframes signal-card-out{0%{opacity:1;transform:none;clip-path:inset(0)}34%{opacity:.8;transform:translateX(-3px);clip-path:inset(0)}62%{opacity:1;transform:translateX(5px);clip-path:inset(11% 0 42% 0)}100%{opacity:0;transform:translateX(9px);clip-path:inset(43% 0 55% 0)}}
+@keyframes signal-pixel-in{0%{opacity:0;transform:translateX(var(--signal-shift))}12%{opacity:.92}30%{opacity:.32;transform:translateX(0)}48%{opacity:.85;transform:translateX(var(--signal-shift))}66%{opacity:.24}82%,100%{opacity:0;transform:none}}
+@keyframes signal-pixel-out{0%{opacity:0;transform:none}24%{opacity:.8;transform:translateX(var(--signal-shift))}46%{opacity:.3;transform:none}68%{opacity:.85}100%{opacity:0;transform:translateX(var(--signal-shift))}}
+@keyframes signal-scan{0%{opacity:0;transform:translateY(-12px)}16%{opacity:.6;transform:translateY(7px)}38%{opacity:.25;transform:translateY(-3px)}60%{opacity:.1;transform:translateY(4px)}100%{opacity:0;transform:none}}
+html.preview-reduced-motion .home-menu .menu-signal i,html.preview-reduced-motion .home-menu .menu-signal::after{animation:none!important;opacity:0!important}
+@media(prefers-reduced-motion:reduce){html:not(.preview-full-motion) .home-menu .menu-signal i,html:not(.preview-full-motion) .home-menu .menu-signal::after{animation:none!important;opacity:0!important}}
+
+/* Vehicle cards: four sharp corners, with an inset border on the same slant. */
+.model-tile{--tile-frame:#6393ad77;--tile-fill:#092135b8;background:transparent;border:0;border-radius:0;box-shadow:none;isolation:isolate;clip-path:polygon(18px 0,100% 0,calc(100% - 18px) 100%,0 100%)}
+.model-tile::before,.model-tile::after{content:'';position:absolute;pointer-events:none}
+.model-tile::before{inset:0;z-index:-2;background:var(--tile-frame);clip-path:inherit}
+.model-tile::after{inset:2px;z-index:-1;background:linear-gradient(145deg,#a6e5ff0b,transparent 75%),var(--tile-fill);clip-path:polygon(17.3px 0,100% 0,calc(100% - 17.3px) 100%,0 100%)}
+.model-tile:hover{background:transparent;--tile-fill:#214961d9}
+.model-tile.previewed{background:transparent;border:0;box-shadow:none;--tile-frame:#b8e8fa;--tile-fill:#28526bcc}
+
+/* Car-name plate stays rectangular, with only upper-left / lower-right bevels. */
+.home-car-name{--name-cut:18px;border:0;border-radius:0;background:transparent;box-shadow:none;isolation:isolate;clip-path:polygon(var(--name-cut) 0,100% 0,100% calc(100% - var(--name-cut)),calc(100% - var(--name-cut)) 100%,0 100%,0 var(--name-cut))}
+.home-car-name::before,.home-car-name::after{content:'';position:absolute;pointer-events:none}
+.home-car-name::before{inset:0;z-index:-2;clip-path:inherit;background:linear-gradient(110deg,#bceeff88,#8ec9df22 65%,#d1edfa44)}
+.home-car-name::after{inset:1px;z-index:-1;clip-path:polygon(17.4px 0,100% 0,100% calc(100% - 17.4px),calc(100% - 17.4px) 100%,0 100%,0 17.4px);background:linear-gradient(100deg,#08273bd9,#123650a3,#0c263d66)}
+
+/* A 36px diameter / 9px deep solid coin; edge-on views retain the ridged side. */
+.coin.coin-solid,.home-wallet .coin.coin-solid{display:inline-block;position:relative;flex:0 0 36px;width:36px;height:36px;border:0;border-radius:0;background:transparent;box-shadow:none;transform-style:preserve-3d;overflow:visible;text-shadow:none;line-height:0;letter-spacing:0;transform:perspective(180px) rotateX(-10deg) rotateY(-26deg);animation:coin-solid-spin 5.4s linear infinite}
+.coin-solid .coin-face{position:absolute;inset:0;display:block;width:36px;height:36px;backface-visibility:hidden;transform-style:preserve-3d;pointer-events:none}
+.coin-solid .coin-front{transform:translateZ(4.5px)}
+.coin-solid .coin-back{transform:rotateY(180deg) translateZ(4.5px)}
+.coin-solid .coin-face svg{display:block;width:100%;height:100%;overflow:visible}
+.coin-solid .coin-face text{font-family:Arial,sans-serif;font-style:normal;letter-spacing:0;text-shadow:none}
+.coin-solid .coin-rim-strip{display:block;position:absolute;left:50%;top:50%;width:3.55px;height:9px;backface-visibility:hidden;background:linear-gradient(90deg,#f2ce75,var(--rim-color) 42%,#8d591e);transform:translate(-50%,-50%) rotateZ(var(--rim-angle)) translateY(-17.4px) rotateX(90deg);pointer-events:none}
+@keyframes coin-solid-spin{from{transform:perspective(180px) rotateX(-10deg) rotateY(-26deg)}to{transform:perspective(180px) rotateX(-10deg) rotateY(334deg)}}
+html.preview-reduced-motion .coin.coin-solid{animation:none!important}
+@media(prefers-reduced-motion:reduce){html:not(.preview-full-motion) .coin.coin-solid{animation:none!important}}

@@ -1,0 +1,81 @@
+#drift-workshop{position:absolute;inset:0;width:100%;height:100%;z-index:3;visibility:hidden;pointer-events:none;--wk-panel-alpha:.88}
+#drift-workshop .wk-screen{width:100%;height:100%;min-height:0;aspect-ratio:auto;padding:0;background:transparent;overflow:hidden}
+#drift-front-root[data-workshop] #drift-workshop{visibility:visible}
+#drift-workshop button,#drift-workshop .wk-gesture{pointer-events:auto}
+#drift-front-root:not([data-workshop]) #drift-workshop button,#drift-front-root:not([data-workshop]) #drift-workshop .wk-gesture{pointer-events:none}
+#drift-front-root .workshop-background{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;transform:scale(1.35);transform-origin:48% 0;z-index:0;visibility:hidden;pointer-events:none}
+#drift-front-root .workshop-model{position:absolute;inset:0;width:100%;height:100%;z-index:2;visibility:hidden;pointer-events:none}
+#drift-front-root[data-workshop] .workshop-background,#drift-front-root[data-workshop] .workshop-model{visibility:visible}
+#drift-front-root #scene-world{z-index:1}
+#drift-front-root #ui-root{z-index:4;transition:opacity .18s}
+#drift-front-root .home-scenery{z-index:0}
+#drift-front-root #scene3d{z-index:1}
+#drift-front-root .room-light{z-index:2}
+#drift-front-root.workshop-shared-camera #stage{background:transparent;animation:none}
+#drift-front-root.workshop-shared-camera #ui-root{opacity:0;pointer-events:none;transition:opacity .18s .14s}
+#drift-front-root.workshop-shared-camera #ui-root button{pointer-events:none}
+#drift-front-root[data-workshop] .front-notice{visibility:hidden}
+#drift-workshop .wk-car-caption{top:54%}
+#drift-workshop .wk-car-metrics{top:62%;transition:transform .56s cubic-bezier(.22,.72,.19,1) .13s,opacity .32s .13s;will-change:transform,opacity}
+#drift-workshop .wk-car-note{display:none}
+#drift-workshop .wk-item-panel{transition:transform .56s cubic-bezier(.22,.72,.19,1) .21s,opacity .32s .21s;will-change:transform,opacity}
+#drift-workshop .wk-screen[data-panels=closed] .wk-car-metrics{transform:translateX(calc(-100% - 5vw));opacity:0;pointer-events:none}
+#drift-workshop .wk-screen[data-panels=closed] .wk-item-panel{transform:translateX(calc(100% + 5vw));opacity:0;pointer-events:none}
+#drift-workshop .wk-tabs,#drift-workshop .wk-car-caption,#drift-workshop .wk-item-nameplate,#drift-workshop .wk-item-picker,#drift-workshop .wk-header{transition:opacity .3s .28s,translate .4s .28s}
+#drift-workshop .wk-screen[data-panels=closed] :is(.wk-tabs,.wk-car-caption,.wk-item-nameplate,.wk-item-picker,.wk-header){opacity:0;translate:0 9px;pointer-events:none}
+#drift-front-root[data-workshop=returning] #drift-workshop :is(.wk-car-metrics,.wk-item-panel,.wk-tabs,.wk-car-caption,.wk-item-nameplate,.wk-item-picker,.wk-header){transition-delay:0s}
+#drift-workshop .wk-header{left:clamp(18px,2.2vw,32px);right:clamp(24px,3vw,42px);top:18px}
+#drift-workshop .wk-heading{gap:7px}
+#drift-workshop h1{font-size:30px}
+#drift-workshop .wk-next-inline{opacity:.65}
+#drift-workshop .wk-car-metrics .wk-metric-top{line-height:1.2}
+#drift-workshop .wk-item-title{overflow-wrap:anywhere}
+#drift-workshop .wk-item-stats{gap:18px}
+#drift-workshop .wk-meter{border:0;outline:0}
+#drift-workshop .wk-metric.reveal,#drift-workshop .wk-item-panel.reveal{animation:none}
+#drift-front-root[lang=en] #drift-workshop h1,#drift-front-root[lang=en] #drift-workshop .wk-item-title{font-family:DriftLatin,Arial,sans-serif}
+@media(max-height:540px){
+ #drift-workshop .wk-header{top:6px;height:44px}#drift-workshop h1{font-size:22px}#drift-workshop .wk-wallet{font-size:22px}
+ #drift-workshop .wk-tabs{top:56px;gap:6px}#drift-workshop .wk-tab{min-height:34px;font-size:12px}
+ #drift-workshop .wk-item-panel{top:25%;bottom:3%;width:28%;padding:10px 12px}#drift-workshop .wk-item-title{font-size:16px;line-height:1.15;margin-bottom:4px}
+ #drift-workshop .wk-item-title-row{margin-bottom:6px}#drift-workshop .wk-description{font-size:11px;line-height:1.3;min-height:0;margin-bottom:10px}
+ #drift-workshop .wk-item-stats{gap:9px}#drift-workshop .wk-item-stats .wk-meter{height:8px;gap:3px}#drift-workshop .wk-item-stats .wk-metric-top{margin-bottom:5px}
+ #drift-workshop .wk-item-stats .wk-metric-name{font-size:11px}#drift-workshop .wk-item-stats .wk-metric-value{font-size:12px}
+ #drift-workshop .wk-actions{padding-top:8px;gap:6px}#drift-workshop .wk-button{min-height:35px;font-size:13px;padding:6px 12px}#drift-workshop .wk-button.secondary{min-height:31px;font-size:12px}
+ #drift-workshop .wk-car-metrics{padding:10px 12px}#drift-workshop .wk-panel-heading{margin-bottom:9px;font-size:12px}#drift-workshop .wk-metrics-grid{gap:10px 12px}
+ #drift-workshop .wk-car-metrics .wk-metric-value{font-size:12px}#drift-workshop .wk-car-caption strong{font-size:16px}
+ #drift-workshop .wk-pick,#drift-workshop .wk-step{min-height:36px}#drift-workshop .wk-item-picker{gap:5px;top:83%}
+ #drift-workshop .wk-feedback{top:15%;left:35%;font-size:11px}
+}
+#drift-front-root[data-motion=reduced] #drift-workshop :is(.wk-car-metrics,.wk-item-panel,.wk-tabs,.wk-car-caption,.wk-item-nameplate,.wk-item-picker,.wk-header){transition:none;animation:none}
+
+/* Final approved workshop revision, sharing the real car/platform and currency component. */
+#drift-workshop .wk-car-metrics{top:56%;padding:14px 18px}
+#drift-workshop .wk-tabs{background:#03131fd9;padding:5px;gap:6px;border-top:1px solid #7fc2e75c;border-bottom:1px solid #325872;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+#drift-workshop .wk-tab{background:#061a2cea;color:#cce7f6;font-weight:800;letter-spacing:.5px;min-height:38px}
+#drift-workshop .wk-tab[aria-selected=true]{background:linear-gradient(#347596,#153e5d);box-shadow:inset 0 2px #a4eaff,inset 0 -2px #84d8f4;color:#f4fcff;text-shadow:0 1px #09283b}
+#drift-workshop .wk-tab svg{width:17px;height:17px;flex:0 0 17px}
+#drift-workshop .wk-pick{min-height:48px;grid-template-rows:1fr 14px;gap:1px;padding:5px 4px 4px}
+#drift-workshop .wk-pick small{display:block;min-height:13px;font-size:11px;line-height:1.1;transform:skewX(13deg);color:#9ce6ce;font-weight:700}
+#drift-workshop .wk-pick[data-equipped=true]{box-shadow:inset 0 -2px #80d6bc}
+#drift-workshop .wk-car-caption{position:absolute;inset:0;width:100%;height:100%;transform:none;pointer-events:none}
+#drift-workshop .wk-car-caption strong{display:block;position:static;width:100%;max-width:none;height:100%;background:none;border:0;box-shadow:none;padding:0;transform:none;white-space:pre;font-size:18px}
+#drift-workshop .wk-car-caption .wk-name-glyph{display:block;position:absolute;margin:0;color:#e7f6ff;font:inherit;font-style:normal;opacity:1;line-height:1;white-space:pre;text-shadow:0 1px 0 #53768c,0 2px 0 #244358,0 3px 2px #06182c;transform-origin:50% 100%}
+@media(max-height:540px){
+ #drift-workshop .wk-car-metrics{top:56%;padding:10px 12px}#drift-workshop .wk-metrics-grid{gap:10px 12px}
+ #drift-workshop .wk-pick,#drift-workshop .wk-step{min-height:44px}#drift-workshop .wk-tabs{padding:4px;gap:4px;top:55px}#drift-workshop .wk-tab{min-height:31px}
+}
+@media(max-width:900px){#drift-workshop .wk-car-caption strong{font-size:16px}}
+
+/* Four weapon metrics, the description and both actions fit landscape phones without flex text overlap. */
+@media(max-height:540px){
+ #drift-workshop .wk-item-panel>:is(.wk-item-title-row,.wk-item-title,.wk-description,.wk-item-stats,.wk-actions){flex-shrink:0}
+ #drift-workshop .wk-item-title-row{margin-bottom:4px}
+ #drift-workshop .wk-description{font-size:10px;line-height:1.25;min-height:25px;max-height:25px;margin-bottom:7px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ #drift-workshop .wk-item-stats{gap:6px}
+ #drift-workshop .wk-item-stats .wk-metric-top{line-height:1.1;margin-bottom:3px}
+ #drift-workshop .wk-item-stats .wk-metric-name{font-size:10px}
+ #drift-workshop .wk-item-stats .wk-metric-value{font-size:11px}
+ #drift-workshop .wk-item-stats .wk-meter{height:6px}
+ #drift-workshop .wk-actions{padding-top:6px}
+}

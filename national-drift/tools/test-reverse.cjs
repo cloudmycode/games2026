@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),path=require('node:path');
+const dir=path.resolve(process.argv[2]),{DrivingSimulation}=require(path.join(dir,'DrivingSimulation.js')),{HarborTrack}=require(path.join(dir,'HarborTrack.js'));
+const track=new HarborTrack(),car=new DrivingSimulation(track,2,true),brake={steer:0,throttle:false,brake:true},gas={steer:0,throttle:true,brake:false},idle={steer:0,throttle:false,brake:false};
+const run=(seconds,input)=>{for(let i=0;i<seconds*60;i++)car.step(1/60,input);};
+const forward=()=>car.vx*Math.sin(car.heading)-car.vz*Math.cos(car.heading);
+car.restart(20);const start={x:car.x,z:car.z,heading:car.heading};run(.8,brake);assert(car.reversing&&forward()<-3.5);assert(car.speed<=4.51);assert((car.x-start.x)*Math.sin(start.heading)-(car.z-start.z)*Math.cos(start.heading)<-1);
+car.energy=100;assert(!car.activateNitro());run(.8,idle);assert(!car.reversing&&car.speed<.1);assert(car.activateNitro());car.boost=0;
+car.restart(20);run(.8,brake);let before=forward();for(let i=0;i<90;i++){car.step(1/60,gas);const now=forward();assert(now-before<.25);before=now;}assert(!car.reversing&&forward()>3);
+car.restart(20);car.vx=Math.sin(car.heading)*14;car.vz=-Math.cos(car.heading)*14;car.speed=14;run(.4,brake);assert(!car.reversing&&forward()>8);run(1.6,brake);assert(car.reversing&&forward()<-2);
+car.restart(20);const target=car.heading+1;run(1.5,{...brake,direction:{heading:target,strength:1}});assert(Math.abs(Math.atan2(Math.sin(car.heading-target),Math.cos(car.heading-target)))<.2,'Stick did not aim the nose while backing');assert(car.reversing);car.recover();assert(!car.reversing&&car.speed===0);
+car.restart(40);const p=track.at(40),edge=track.halfWidth-.70,nx=-p.tz,nz=p.tx;Object.assign(car,{x:p.x+nx*edge,z:p.z+nz*edge,heading:Math.atan2(nx,-nz),vx:nx*6,vz:nz*6,speed:6});car.step(.05,idle);assert(car.wallFlash>0&&car.health<100,'Did not hit wall');const against=car.trackLateral;run(1,brake);assert(car.reversing&&car.trackLateral<against-1,'Could not reverse away from wall');assert(car.wrongWayTime===0);
+car.damage('grenade',1000);assert(car.destroyed&&!car.reversing&&car.speed===0);
+car.restart(20);car.boost=1;run(.5,brake);assert(car.reversing&&car.boost===0&&car.energy===0,'Backing must cancel forward boost without charging nitro');
+console.log('PASS stopped brake becomes bounded reverse, smooth release/forward transition, normal fast braking, absolute stick nose adjustment, actual wall escape, recovery/death reset, boost blocked/cancelled.');

@@ -1,0 +1,10 @@
+{
+ "version":"20261114-race-continuity",
+ "previousRelease":"output/release/before-race-continuity.json",
+ "previousManifest":"output/release/metric-unification-build.json",
+ "manifest":"race-continuity-build.json",
+ "copies":[
+  ["output/National-Drift-策划案.html","docs/National-Drift-策划案.html"],
+  ["output/review/track-scenes-v1/index.html","docs/review/track-scenes-v1/index.html"]
+ ]
+}

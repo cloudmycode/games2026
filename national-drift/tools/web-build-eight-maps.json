@@ -1,0 +1,22 @@
+{
+  "name": "National Drift",
+  "startScene": "80c2cb96-1da0-4d19-9bbc-e4b411ff24b8",
+  "scenes": [
+    {
+      "uuid": "80c2cb96-1da0-4d19-9bbc-e4b411ff24b8",
+      "url": "db://assets/scenes/RacePrototype.scene"
+    }
+  ],
+  "debug": false,
+  "buildPath": "project://build",
+  "mainBundleCompressionType": "merge_dep",
+  "platform": "web-mobile",
+  "taskName": "Eight maps production release",
+  "outputName": "web-eight-maps-release",
+  "packages": {
+    "web-mobile": {
+      "orientation": "landscape"
+    }
+  },
+  "md5Cache": true
+}

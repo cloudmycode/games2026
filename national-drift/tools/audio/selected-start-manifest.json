@@ -1,0 +1,36 @@
+{
+  "onsets": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "tickHz": 263,
+  "goHz": 1049,
+  "files": [
+    {
+      "name": "start-f1-tick",
+      "seconds": 1.0,
+      "bytes": 64044,
+      "peak": 0.46,
+      "rms": 0.06252375871653368,
+      "sha256": "1250ea9b95aa36080d823d1de42b379c7935c8bbebbaeee546088c430153b816"
+    },
+    {
+      "name": "start-f1-go",
+      "seconds": 1.00521875,
+      "bytes": 64378,
+      "peak": 0.430892285815855,
+      "rms": 0.07609333630345466,
+      "sha256": "e668fdba957011121a9102605f20bad455391c4d8cbf70bed0d207d96ecc143e"
+    },
+    {
+      "name": "start-f1-sequence",
+      "seconds": 4.00521875,
+      "bytes": 256378,
+      "peak": 0.46,
+      "rms": 0.06619140749442326,
+      "sha256": "edf251b3af14cf2038fb7c4b1d6305e08e289900329c491b4984e17db15327bf"
+    }
+  ]
+}

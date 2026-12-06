@@ -1,0 +1,35 @@
+{
+  "reloadSource": "https://freesound.org/people/qubodup/sounds/815879/",
+  "reloadLicense": "CC0",
+  "upgradeSource": "project-designed three-note ascending cue",
+  "files": [
+    {
+      "name": "pickup-ammo-reload",
+      "seconds": 0.8,
+      "peak": 0.45,
+      "bytes": 51244,
+      "sha256": "6f7e6df8ed969fbfbbe83ba7a5f56226b14b6cf8ec6330ce00208dcb2d24c111"
+    },
+    {
+      "name": "pickup-ammo-reload-soft",
+      "seconds": 0.8,
+      "peak": 0.315,
+      "bytes": 51244,
+      "sha256": "20ea2fb8cea711c8272af85093aa0cac5038add0ef9188082ea4c22dbbda14e1"
+    },
+    {
+      "name": "pickup-repair-upgrade",
+      "seconds": 0.52,
+      "peak": 0.38,
+      "bytes": 33324,
+      "sha256": "638206760c24663cb983820e4e45c61871482f71a3ff61ae06da77966c6a9a52"
+    },
+    {
+      "name": "pickup-repair-upgrade-soft",
+      "seconds": 0.52,
+      "peak": 0.26599999999999996,
+      "bytes": 33324,
+      "sha256": "32f66add62d9959f9a3bfead614417df5666308d80492a286da7d8c6c142f2fa"
+    }
+  ]
+}

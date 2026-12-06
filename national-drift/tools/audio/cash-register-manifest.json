@@ -1,0 +1,14 @@
+[
+  {
+    "name": "purchase-register",
+    "seconds": 1.4028125,
+    "peak": 0.58,
+    "rms": 0.06893714241359714
+  },
+  {
+    "name": "purchase-register-soft",
+    "seconds": 1.4028125,
+    "peak": 0.58,
+    "rms": 0.06787819653078264
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "extends": "./temp/tsconfig.cocos.json",
+  "compilerOptions": {
+    "strict": true
+  },
+  "exclude": ["output", "build", "library", "temp", "node_modules", "native"]
+}

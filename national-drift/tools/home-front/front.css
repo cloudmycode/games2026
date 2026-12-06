@@ -1,0 +1,61 @@
+#drift-front-root{position:fixed;inset:0;z-index:20;pointer-events:none;background:transparent;overflow:hidden;--scale:1;text-align:left;font-family:Arial,'Microsoft YaHei',sans-serif}
+#drift-front-root #stage{position:absolute;inset:0;width:100%;height:100%;max-width:none;aspect-ratio:auto;border:0;visibility:hidden;pointer-events:none}
+#drift-front-root[data-active=true] #stage{visibility:visible;pointer-events:auto}
+#drift-front-root[lang=en] .home-logo{font-family:DriftLatin,Arial,sans-serif;font-size:65px;letter-spacing:1px}
+#drift-front-root[lang=en] .home-logo-word{font-family:DriftLatin,Arial,sans-serif}
+#drift-front-root[lang=en] .home-menu .menu-label{font-family:DriftLatin,Arial,sans-serif;font-size:40px;letter-spacing:1px}
+#drift-front-root[lang=en] .showroom-header h1,#drift-front-root[lang=en] .vehicle-heading h2{font-family:DriftLatin,Arial,sans-serif;font-size:38px}
+#drift-front-root[lang=en] .vehicle-metrics .stat-text{font-family:DriftLatin,Arial,sans-serif;font-size:23px;letter-spacing:.5px}
+#drift-front-root .home-wallet{white-space:nowrap}
+#drift-front-root .vehicle-metrics .meter i{position:relative;overflow:hidden;background:#8ab4cc24}
+#drift-front-root .vehicle-metrics .meter i.on{background:#8ab4cc24}
+#drift-front-root .vehicle-metrics .metric-fill{display:block;position:absolute;left:0;top:0;height:100%;background:linear-gradient(180deg,#d7f0fa,#74b2d3)}
+#drift-front-root .coin.coin-solid,#drift-front-root .home-wallet .coin.coin-solid{transform:none;animation:none;perspective:180px;perspective-origin:50% 50%}
+#drift-front-root .coin-rotor{display:block;position:absolute;inset:0;width:36px;height:36px;transform-style:preserve-3d;transform-origin:50% 50% 0;transform:rotateY(-26deg);animation:wallet-axis-spin 5.4s linear infinite}
+#drift-front-root[data-active=false] .coin-rotor{animation-play-state:paused}
+#drift-front-root[data-motion=reduced] .coin-rotor{animation:none!important}
+@keyframes wallet-axis-spin{from{transform:rotateY(-26deg)}to{transform:rotateY(334deg)}}
+#drift-front-root .front-help{display:flex;align-items:center;justify-content:center;pointer-events:auto;margin-left:20px;width:44px;height:44px;flex:none;padding:0;border:1px solid #8eb9d377;border-radius:50%;background:#07223a88;color:#cbe9fa;font:700 24px Arial,sans-serif}
+#drift-front-root .showroom-options-panel h2{padding-right:54px}
+#drift-front-root .front-privacy{display:block;margin:0 auto 8px;padding:6px 12px;border:0;background:none;color:#c5edff;font:inherit;text-decoration:underline;cursor:pointer}
+#drift-front-root[lang=en] .showroom-options-panel h2{font-family:DriftLatin,Arial,sans-serif;font-style:italic;font-size:34px;letter-spacing:.7px;white-space:nowrap}
+#drift-front-root .front-sound{position:absolute;right:28px;top:24px;display:flex;align-items:center;justify-content:center;width:42px;height:42px;padding:6px;border:1px solid #8eb9d366;border-radius:50%;background:#06203999;color:#d5f0fb;pointer-events:auto}
+#drift-front-root .front-sound::after{content:'';position:absolute;inset:-9px}
+#drift-front-root .front-sound svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#drift-front-root .showroom-back{width:80px;height:80px;margin-left:-20px;margin-right:-22px}
+#drift-front-root .showroom-header{left:var(--front-header-left,52px);top:var(--front-header-top,31px);height:calc(44px / var(--scale));gap:calc(18px / var(--scale))}
+#drift-front-root .showroom-header .showroom-back{width:calc(44px / var(--scale));height:calc(44px / var(--scale));margin:0;padding:0}
+#drift-front-root .showroom-header .showroom-back svg{width:calc(28px / var(--scale));height:calc(40px / var(--scale));stroke-width:2.5}
+#drift-front-root .showroom-header h1,#drift-front-root[lang=en] .showroom-header h1{font-size:var(--front-header-font,32px);color:#dceefa}
+#drift-front-root .showroom-header .collection-count{font-size:calc(14px / var(--scale))}
+#drift-front-root .showroom-header .front-help{width:calc(30px / var(--scale));height:calc(30px / var(--scale));margin-left:calc(8px / var(--scale));font-size:calc(18px / var(--scale))}
+#drift-front-root .front-new-dot{position:absolute;z-index:7;right:18px;top:16px;width:11px;height:11px;border-radius:50%;background:#ff6659;box-shadow:0 0 8px #ff665977;pointer-events:none}
+#drift-front-root .model-tile .front-new-dot{left:22px;right:auto;top:9px;width:8px;height:8px}
+#drift-front-root .model-tile .tile-ownership{right:12px}
+#drift-front-root .front-notice{position:absolute;left:4.2%;top:14.5%;max-width:60%;padding:10px 18px;background:#061a30e6;border:1px solid #7dbbd488;color:#fff0c2;font-size:17px;opacity:0;transition:opacity .2s;pointer-events:none}
+#drift-front-root .front-notice.visible{opacity:1}
+#drift-front-root.front-enter #stage{animation:front-appear .18s ease-out both}
+@keyframes front-appear{from{opacity:0}to{opacity:1}}
+#drift-front-root #checker.running{pointer-events:auto}
+#drift-front-root #checker{overflow:hidden;grid-template-columns:repeat(var(--checker-columns,20),var(--checker-size,64px));grid-template-rows:repeat(var(--checker-rows,12),var(--checker-size,64px));align-content:start;justify-content:start}
+#drift-front-root #checker i{background:#5a8eaf}
+#drift-front-root #checker i.dark{background:#0c2944}
+#drift-front-root .front-portrait{display:none;position:absolute;inset:0;z-index:30;background:#071c32;color:#e6f4ff;align-items:center;justify-content:center;flex-direction:column;gap:24px;font-size:22px}
+#drift-front-root .front-portrait strong{font-family:DriftLatin,Arial,sans-serif;font-size:36px;font-style:italic}
+#drift-front-root .glass-select,#drift-front-root .glass-done{position:relative;isolation:isolate;min-height:48px;height:48px;border:0;border-radius:0;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);background:#78b7d3;color:#e8f3fb;padding:0 42px 0 24px;font-family:DriftChineseUI,'Microsoft YaHei',sans-serif;font-weight:900;font-size:20px;font-style:italic;line-height:1;transition:filter .12s ease,transform .12s ease;cursor:pointer}
+#drift-front-root .glass-select::before,#drift-front-root .glass-done::before{content:'';position:absolute;z-index:-1;inset:2px;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);background:linear-gradient(120deg,transparent 44%,#77e3f71c 45%,#77e3f71c 62%,transparent 63%),linear-gradient(180deg,#174a73 0%,#0c2c4d 48%,#05182e 100%);box-shadow:inset 0 1px 0 #d1f1ff36}
+#drift-front-root .glass-select::after,#drift-front-root .glass-done::after{content:'';position:absolute;right:18px;top:calc(50% - 5px);width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);opacity:.8}
+#drift-front-root[lang=en] .glass-select,#drift-front-root[lang=en] .glass-done{font-family:DriftLatin,Arial,sans-serif;font-size:23px}
+#drift-front-root .glass-select:hover,#drift-front-root .glass-done:hover{background:#78b7d3;filter:brightness(1.15)}
+#drift-front-root .glass-select:active,#drift-front-root .glass-done:active{filter:brightness(1.28);transform:translateY(2px)}
+#drift-front-root .glass-select:focus-visible,#drift-front-root .glass-done:focus-visible{filter:brightness(1.25) drop-shadow(0 0 4px #78b7d3)}
+#drift-front-root .glass-select:disabled{background:#426079;color:#7d95a8;opacity:1;filter:none;cursor:default}
+#drift-front-root .glass-select:disabled::before{background:linear-gradient(180deg,#1d2f3d,#101d2a)}
+#drift-front-root .front-notice{background:#08192df2;border-color:#78b7d3;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);color:#e8f3fb}
+#drift-front-root[lang=en] .home-car-name h2,#drift-front-root[lang=en] .garage-car-caption h2{font-family:DriftLatin,Arial,sans-serif}
+@media(orientation:portrait){#drift-front-root[data-active=true] .front-portrait{display:flex;pointer-events:auto}}
+#drift-front-root[data-motion=reduced].front-enter #stage{animation:none}
+#drift-front-root .model-strip{scroll-snap-type:x proximity;scrollbar-width:thin}
+#drift-front-root .model-tile{scroll-snap-align:center}
+#drift-front-root .tile-grade{position:absolute;left:24px;top:7px;color:#bce9fb;font-size:12px;font-family:DriftLatin,Arial,sans-serif;font-weight:700;line-height:1;z-index:3}
+#drift-front-root .model-tile .front-new-dot{left:auto;right:14px;top:27px}

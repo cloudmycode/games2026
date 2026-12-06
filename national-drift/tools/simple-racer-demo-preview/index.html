@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>SimpleRacerDemo · 原场景预览</title><link rel="stylesheet" href="viewer.css"></head>
+<body>
+<header><div><span class="eyebrow">SIMPLE RACER / SOURCE SCENE</span><h1>SimpleRacerDemo</h1></div><span class="isolation">独立预览 · 游戏地图未改动</span><a class="download" href="SimpleRacerDemo.glb" download>下载场景 GLB <span>↗</span></a></header>
+<main><section id="stage" aria-label="可旋转缩放的三维场景"><canvas id="scene" aria-label="三维场景，拖动旋转，滚轮缩放，右键平移"></canvas><div id="loading"><strong>正在读取原场景</strong><span id="progress">载入模型和原始贴图…</span><i></i></div><div id="view-label"><b>全部场景</b><span>原始摆放与比例</span></div><div id="toolbar"><button id="top-view">俯视</button><button id="wireframe" aria-pressed="false">线框</button><button id="reset">复位</button></div><div class="hint">拖动旋转 · 滚轮缩放 · 右键平移 · 双击聚焦</div></section>
+<aside><div class="panel-title"><h2>查看场景</h2><span id="total"></span></div><nav aria-label="场景镜头"><button class="view selected" data-view="all"><b>场景总览</b><span>一个 Demo 中的四组布局</span></button><button class="view" data-view="paved"><b>铺装赛道</b><span>混凝土模块与维修设施</span></button><button class="view" data-view="oval"><b>椭圆竞速场</b><span>倾斜弯道与两侧看台</span></button><button class="view" data-view="stunt"><b>红色立体特技</b><span>连续起伏、垂直环与高架</span></button><button class="view" data-view="arena"><b>泥地体育场</b><span>封闭看台与土坡竞技区</span></button></nav>
+<div class="section-title">显示内容</div><div id="layers"></div>
+<section id="selection" hidden><div class="section-title">当前选中</div><b id="selected-name"></b><p id="selected-type"></p><button id="focus-selected">聚焦这个物体</button></section>
+<details id="notes"><summary>预览说明</summary><p>按原 Unity 场景中的位置、旋转、缩放和材质引用还原，保留镜像布局。</p><p>这是静态三维预览；Unity 后处理、人物动画和粒子模拟未运行。</p><p id="missing"></p></details>
+<div class="panel-foot">源文件：SimpleRacerDemo.unity<br><span id="render-info"></span></div></aside></main>
+<script src="three.min.js"></script><script src="viewer.js"></script>
+</body></html>

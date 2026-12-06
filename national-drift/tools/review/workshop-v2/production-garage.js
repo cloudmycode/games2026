@@ -1,0 +1,30 @@
+async function initializeProductionGarage(){
+ const raw='__NATIVE_PACKED__',data=Uint8Array.from(atob(raw),c=>c.charCodeAt(0));
+ const pack=JSON.parse(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+ const body=assets.cars[0],colors=[];for(let i=0;i<body.c.length;i+=3)colors.push(Math.round(body.c[i]*255),Math.round(body.c[i+1]*255),Math.round(body.c[i+2]*255),255);
+ pack.cars.feiyan={positions:body.p,colors,indices:body.i};
+ const homeModels={cars:pack.cars,attachments:Object.fromEntries(Object.keys(pack.cars).map(id=>[id,[pack.gun]]))};
+ const garageState=__NATIVE_STATE__;
+ __NATIVE_SCRIPTS__
+ const original=window.DriftFrontEnd;
+ original.connect({
+  state(){garageState.balance=state.coins;const car=garageState.cars.find(car=>car.id==='feiyan');car.metrics=totals(state.equipped);return garageState;},
+  models(){return homeModels;},unlockAudio(){},
+  command(action,value,amount){
+   if(action==='navigate'){if(value==='garage')garageState.preview='feiyan';}
+   else if(action==='preview'&&garageState.cars.some(car=>car.id===value))garageState.preview=value;
+   else if(action==='equipment'){openEquipment();return;}
+   else if(action==='volume')garageState.volumes[value]=amount;
+   else if(action==='mute')garageState.muted=!garageState.muted;
+   else if(action==='start'||action==='controls')feedback('当前为车库与配件库设计预览');
+   original.sync();
+  },
+ });
+ await original.ready;original.hide();
+ const container=root.querySelector('.wk-original-garage');
+ container.addEventListener('click',event=>{
+  const button=event.target.closest('[data-front-menu=equipment]');if(!button)return;
+  event.preventDefault();event.stopImmediatePropagation();openEquipment();
+ },true);
+ return original;
+}

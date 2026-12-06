@@ -1,0 +1,24 @@
+{
+  "version": "20261115-car-order-ammo",
+  "buildPath": "build/web-car-order-release",
+  "previousRelease": "output/release/car-order/source-backup/output/release/latest-release.json",
+  "previousManifest": "output/release/car-order/source-backup/output/release/speed-grades-build.json",
+  "manifest": "car-order-build.json",
+  "copies": [],
+  "includeDirectories": [
+    "assets",
+    "cocos-js",
+    "src",
+    "home-ui",
+    "loading"
+  ],
+  "excludeFiles": [
+    "sample-preview.html",
+    "loading-preview.html",
+    "cars-trial.html",
+    "weapons-trial.html"
+  ],
+  "releaseMeta": true,
+  "requireImmutableHashes": true,
+  "retainReviewBaseline": true
+}

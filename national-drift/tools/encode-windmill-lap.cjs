@@ -1,0 +1,13 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{execFileSync,spawnSync}=require('node:child_process');
+const dir=process.argv[2]?path.resolve(process.argv[2]):path.resolve(__dirname,'../output/video/windmill-single-lap'),record=JSON.parse(fs.readFileSync(path.join(dir,'recording.json'),'utf8'));
+const ffmpeg='E:/Develop/Game/Tools/font-env/Lib/site-packages/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v9.0.2.exe';
+const file=path.join(dir,record.setup.track+'-完整单圈.mp4');
+execFileSync(ffmpeg,['-hide_banner','-y','-i',path.join(dir,'windmill-single-lap.webm'),'-map','0:v:0','-map','0:a:0','-vf','fps=30','-c:v','libx264','-preset','medium','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart',file],{stdio:['ignore','ignore','pipe'],maxBuffer:5*1024*1024});
+execFileSync(ffmpeg,['-v','error','-i',file,'-f','null','-'],{stdio:['ignore','ignore','pipe'],maxBuffer:3*1024*1024});
+const volume=spawnSync(ffmpeg,['-hide_banner','-nostats','-i',file,'-af','volumedetect','-f','null','-'],{encoding:'utf8',stdio:['ignore','ignore','pipe']});assert.equal(volume.status,0);
+const meanVolumeDb=Number(volume.stderr.match(/mean_volume: ([-.\d]+)/)?.[1]);assert(Number.isFinite(meanVolumeDb)&&meanVolumeDb>-65,'Game audio should be audible');
+const durationParts=volume.stderr.match(/Duration:\s+(\d+):(\d+):([\d.]+)/);assert(durationParts,'Encoded duration should be available');
+const duration=Number(durationParts[1])*3600+Number(durationParts[2])*60+Number(durationParts[3]);assert.equal(record.result.laps,1);assert.equal(record.result.recoveries,0);assert.equal(record.result.checkpoints.length,['town','oasis','snow','twilight'].includes(record.setup.trackId)?8:7);
+for(const [name,time]of [['start',4],['middle',duration*.50],['final',Math.max(0,duration-2)]])execFileSync(ffmpeg,['-v','error','-y','-ss',String(time),'-i',file,'-frames:v','1',path.join(dir,name+'.png')],{stdio:['ignore','ignore','pipe']});
+const info={file,width:1280,height:720,fps:30,durationSeconds:+duration.toFixed(2),sizeMiB:+(fs.statSync(file).size/1048576).toFixed(2),audio:'AAC 128 kbps, original game audio',meanVolumeDb,decodeVerified:true,lap:record.result};
+fs.writeFileSync(path.join(dir,'video-info.json'),JSON.stringify(info,null,2));console.log(JSON.stringify(info,null,2));

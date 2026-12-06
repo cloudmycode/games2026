@@ -1,0 +1,13 @@
+{
+  "version": "20261114-weapons-13-r1",
+  "buildPath": "temp/weapon-release-project/build/web-weapons-release",
+  "previousRelease": "output/release/weapon-release/previous-release.json",
+  "previousManifest": "output/release/weapon-release/previous-build.json",
+  "manifest": "weapons-build.json",
+  "copies": [],
+  "includeDirectories": ["assets", "cocos-js", "src", "home-ui", "loading"],
+  "excludeFiles": ["sample-preview.html", "loading-preview.html", "home-ui/manifest.json"],
+  "releaseMeta": true,
+  "requireImmutableHashes": true,
+  "retainReviewBaseline": true
+}

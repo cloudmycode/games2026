@@ -1,0 +1,11 @@
+{
+  "version": "20261114-opponent-rewards",
+  "previousRelease": "output/release/source-backup-opponent-rewards/latest-release.json",
+  "previousManifest": "output/release/source-backup-opponent-rewards/previous-build.json",
+  "manifest": "opponent-rewards-build.json",
+  "copies": [],
+  "includeDirectories": ["assets", "cocos-js", "src", "home-ui", "loading"],
+  "excludeFiles": ["sample-preview.html", "loading-preview.html"],
+  "releaseMeta": true,
+  "retainReviewBaseline": true
+}

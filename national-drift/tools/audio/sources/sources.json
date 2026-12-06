@@ -1,0 +1,97 @@
+[
+  {
+    "id": "shotgun-xtr",
+    "page": "https://bigsoundbank.com/shot-of-winchester-magnum-xtr-s0397.html",
+    "download": "https://bigsoundbank.com/UPLOAD/bwf-en/0397.wav",
+    "license": "CC0",
+    "sha256": "1731564e3fc12f928ef8037937d2e17b1091f298c487ba96d8cad9da98237e79",
+    "file": "shotgun-xtr.wav",
+    "bytes": 557696
+  },
+  {
+    "id": "shotgun-field",
+    "page": "https://bigsoundbank.com/rifle-shot-2-s2854.html",
+    "download": "https://bigsoundbank.com/UPLOAD/bwf-en/2854.wav",
+    "license": "CC0",
+    "sha256": "55baf467d3e5b1a9faded470d538aaebe213aae402f47fbc409a640261a238df",
+    "file": "shotgun-field.wav",
+    "bytes": 167790
+  },
+  {
+    "id": "tyre-one",
+    "page": "https://bigsoundbank.com/crissement-de-pneus-1-s2368.html",
+    "download": "https://bigsoundbank.com/UPLOAD/bwf-en/2368.wav",
+    "license": "CC0",
+    "sha256": "25758acdbf01343e6d0cbea4a386e9b85f950fb35d177061c91338d4da45381d",
+    "file": "tyre-one.wav",
+    "bytes": 313138
+  },
+  {
+    "id": "tyre-three",
+    "page": "https://bigsoundbank.com/crissement-de-pneus-3-s2370.html",
+    "download": "https://bigsoundbank.com/UPLOAD/bwf-en/2370.wav",
+    "license": "CC0",
+    "sha256": "52416a2e1444036722984e3624bc6483af72609f47525c29f72d1d6853787095",
+    "file": "tyre-three.wav",
+    "bytes": 299674
+  },
+  {
+    "id": "blast-near",
+    "page": "https://bigsoundbank.com/explosion-2-s1808.html",
+    "download": "https://bigsoundbank.com/UPLOAD/bwf-en/1808.wav",
+    "license": "CC0",
+    "sha256": "d0c74f7c01ab4bebc45f346696be1167af9b6e6c932528215aa0df9932a639bb",
+    "file": "blast-near.wav",
+    "bytes": 47992
+  },
+  {
+    "id": "ak47",
+    "page": "https://freesound.org/people/LeMudCrab/sounds/163457/",
+    "download": "https://cdn.freesound.org/previews/163/163457_2263027-hq.mp3",
+    "license": "CC0",
+    "status": "public preview MP3",
+    "file": "ak47.mp3",
+    "bytes": 15446,
+    "sha256": "26bbb8986aea9958b1c5da48c8eec1b205aa153680ef74dcd2b344c5863e5b73"
+  },
+  {
+    "id": "m203",
+    "page": "https://freesound.org/people/qubodup/sounds/162402/",
+    "download": "https://cdn.freesound.org/previews/162/162402_71257-hq.mp3",
+    "license": "CC0",
+    "status": "public preview MP3",
+    "file": "m203.mp3",
+    "bytes": 11007,
+    "sha256": "ee89ac24568c6a669a32ce922be91bcdd9013699e68390f955c073e890dfff69"
+  },
+  {
+    "id": "m32",
+    "page": "https://freesound.org/people/qubodup/sounds/162361/",
+    "download": "https://cdn.freesound.org/previews/162/162361_71257-hq.mp3",
+    "license": "CC0",
+    "status": "public preview MP3",
+    "file": "m32.mp3",
+    "bytes": 28180,
+    "sha256": "07c5966f768d4dce3c2343e8da1a05bd10fb2d9b6dc0ee3363403416d0152b51"
+  },
+  {
+    "id": "m67",
+    "page": "https://freesound.org/people/qubodup/sounds/67469/",
+    "download": "https://cdn.freesound.org/previews/67/67469_71257-hq.mp3",
+    "license": "CC0",
+    "status": "public preview MP3",
+    "file": "m67.mp3",
+    "bytes": 11424,
+    "sha256": "bd01359753f669a6fbdbd7cc9b4f784590b1653ffd73554748f9367d7795d9c0"
+  },
+  {
+    "id": "m12",
+    "page": "https://bigsoundbank.com/shot-beretta-m12-9-mm-s0437.html",
+    "download": "https://bigsoundbank.com/UPLOAD/mp3/0437.mp3",
+    "license": "CC0",
+    "file": "m12.mp3",
+    "bytes": 72097,
+    "sha256": "1ba752526b8334bdbd4c655a73cfe4c4170a7457c2124a32ab29d14a0cce98f2",
+    "status": "Official MP3"
+  }
+]

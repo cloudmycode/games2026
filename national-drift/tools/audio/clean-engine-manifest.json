@@ -1,0 +1,15 @@
+{
+  "source": "B / Joseph SARDIN / Acceleration Aston Martin / CC0",
+  "sourceRange": [
+    0.95,
+    1.55
+  ],
+  "cyclesAveraged": 93,
+  "cycleSamples": 203,
+  "sampleRate": 32000,
+  "referenceRpm": 3467.9802955665027,
+  "duration": 0.5075,
+  "rms": 0.14000000000000004,
+  "peak": 0.3583791735230668,
+  "cycleRmsSpread": 2.7755575615628914e-17
+}

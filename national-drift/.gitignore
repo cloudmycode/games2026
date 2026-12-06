@@ -1,0 +1,27 @@
+/library/
+/local/
+/temp/
+/build/
+/profiles/
+/output/
+/素材/
+/.playwright-mcp/
+/native/engine/android/app/assets/
+/native/engine/common/localCfg.cmake
+/node_modules/
+/settings/v2/packages/*.local.json
+
+# Local credentials and editor state
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+local.properties
+.DS_Store
+Thumbs.db
+
+# Python cache files
+__pycache__/
+*.py[cod]
+

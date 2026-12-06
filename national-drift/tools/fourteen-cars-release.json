@@ -1,0 +1,12 @@
+{
+  "version": "20261114-fourteen-cars-r2",
+  "previousRelease": "output/release/source-backup-fourteen-cars/output/release/latest-release.json",
+  "previousManifest": "output/release/source-backup-fourteen-cars/previous-build.json",
+  "manifest": "fourteen-cars-build.json",
+  "copies": [],
+  "includeDirectories": ["assets", "cocos-js", "src", "home-ui", "loading"],
+  "excludeFiles": ["sample-preview.html", "loading-preview.html"],
+  "releaseMeta": true,
+  "compareWithPreviousManifest": true,
+  "retainReviewBaseline": true
+}

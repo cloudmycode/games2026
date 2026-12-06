@@ -1,0 +1,18 @@
+[
+  {
+    "name": "purchase-aigei009",
+    "seconds": 0.58996875,
+    "bytes": 37802,
+    "peak": 0.48,
+    "rms": 0.05391884567548408,
+    "sha256": "eff1df38a65f26a0ef068693c2d65872edc47dd45f0b21b0728ba7f903ca9f12"
+  },
+  {
+    "name": "purchase-aigei009-soft",
+    "seconds": 0.58996875,
+    "bytes": 37802,
+    "peak": 0.34559999999999996,
+    "rms": 0.03882156888634854,
+    "sha256": "aded51971db4bb6e1f0f3866c880b439320840326bf38db0f4e0da7b223f76d9"
+  }
+]

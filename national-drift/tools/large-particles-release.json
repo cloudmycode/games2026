@@ -1,0 +1,10 @@
+{
+ "version":"20261114-large-particles",
+ "previousRelease":"output/release/before-large-particles.json",
+ "previousManifest":"output/release/review-alignment-build.json",
+ "manifest":"large-particles-build.json",
+ "copies":[
+  ["output/National-Drift-策划案.html","docs/National-Drift-策划案.html"],
+  ["output/review/track-scenes-v1/index.html","docs/review/track-scenes-v1/index.html"]
+ ]
+}

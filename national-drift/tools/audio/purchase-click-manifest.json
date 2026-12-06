@@ -1,0 +1,26 @@
+[
+  {
+    "name": "purchase-click",
+    "seconds": 0.181,
+    "bytes": 11628,
+    "peak": 0.4,
+    "rms": 0.057090392072813724,
+    "sourceSeconds": [
+      0.004,
+      0.185
+    ],
+    "sha256": "7b0a544dfc3afa4ca913cd445f8de8ab9ab6f1b40279aa23040072cb84ff415f"
+  },
+  {
+    "name": "purchase-click-soft",
+    "seconds": 0.181,
+    "bytes": 11628,
+    "peak": 0.4,
+    "rms": 0.05696768692544179,
+    "sourceSeconds": [
+      0.004,
+      0.185
+    ],
+    "sha256": "a36b9f058fb0bf4a6bf729fe01f8e83222408d32b24865dfe920f2c17ade7618"
+  }
+]

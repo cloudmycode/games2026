@@ -1,0 +1,107 @@
+
+#drift-workshop{--wk-panel-alpha:.88;--wk-white:#e8f3fb;--wk-muted:#a9c2d3;--wk-cyan:#83d8fa;--wk-edge:#78b7d3;--wk-green:#7ee4ad;--wk-red:#ff8585;--wk-ghost:#80d9ff;--wk-scene-scale:1;--wk-scene-x:0%;--wk-scene-y:0%;font-family:Arial,'Microsoft YaHei',sans-serif;font-size:14px;line-height:1.4;color:var(--wk-white);width:100%;position:relative;isolation:isolate}
+#drift-workshop *{box-sizing:border-box}
+#drift-workshop button{font:inherit;color:inherit;touch-action:manipulation}
+#drift-workshop .wk-screen{position:relative;width:100%;aspect-ratio:16/9;min-height:548px;overflow:hidden;background:#092039;isolation:isolate}
+#drift-workshop .wk-world{position:absolute;inset:0;transform-origin:0 0;transform:translate(var(--wk-scene-x),var(--wk-scene-y)) scale(var(--wk-scene-scale));transition:transform .9s cubic-bezier(.22,.72,.19,1);will-change:transform}
+#drift-workshop .wk-background{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+#drift-workshop canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#drift-workshop .wk-shade{position:absolute;inset:0;background:linear-gradient(180deg,#04152b58,transparent 17%,transparent 76%,#04152b55);pointer-events:none}
+#drift-workshop .wk-header{position:absolute;top:16px;left:20px;right:110px;display:flex;align-items:center;justify-content:space-between;z-index:3;height:44px}
+#drift-workshop .wk-heading{display:flex;align-items:center;gap:12px}
+#drift-workshop .wk-back{border:0;background:transparent;width:40px;height:44px;padding:8px;color:#dceefa;display:grid;place-items:center}
+#drift-workshop .wk-back svg{width:28px;height:28px}
+#drift-workshop h1{font-family:DriftChineseUI,'Microsoft YaHei',sans-serif;font-size:26px;font-style:italic;font-weight:900;line-height:1;margin:0;color:#dceefa}
+#drift-workshop .wk-wallet{display:flex;align-items:center;gap:10px;font-family:DriftLatin,Arial,sans-serif;font-size:24px;font-weight:900;font-style:italic;font-variant-numeric:tabular-nums}
+#drift-workshop .wk-coin{width:26px;height:26px;perspective:140px}
+#drift-workshop .wk-coin-spin{position:relative;width:26px;height:26px;transform-style:preserve-3d;animation:wk-money 6s linear infinite;transform-origin:50% 50%}
+#drift-workshop .wk-coin-face{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;border:2px solid #f9da76;background:radial-gradient(circle at 32% 25%,#ffec99,#dba82d 65%,#a76d13);font:900 18px Arial,sans-serif;color:#855b0f;text-shadow:0 1px #fff2a6;backface-visibility:hidden;transform:translateZ(3px)}
+#drift-workshop .wk-coin-back{transform:rotateY(180deg) translateZ(3px)}
+#drift-workshop .wk-coin-rim{position:absolute;left:10px;top:0;width:6px;height:26px;background:repeating-linear-gradient(180deg,#9a6a18 0 2px,#e5b74b 2px 4px);transform:rotateY(var(--angle)) translateZ(12px)}
+@keyframes wk-money{from{transform:rotateY(-20deg)}to{transform:rotateY(340deg)}}
+#drift-workshop .wk-tabs{position:absolute;left:36%;right:2.5%;top:76px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;z-index:3}
+#drift-workshop .wk-tab{border:0;background:#0c2943c9;min-height:42px;display:flex;align-items:center;justify-content:center;gap:8px;clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);font-size:15px;font-weight:700;color:#b5cfdf;transition:background .16s,color .16s}
+#drift-workshop .wk-tab svg{width:16px;height:16px}
+#drift-workshop .wk-tab[aria-selected=true]{background:linear-gradient(180deg,#347ba3,#123451);color:#f0faff;box-shadow:inset 0 2px #91d5f4}
+#drift-workshop .wk-tab:active{filter:brightness(1.25)}
+#drift-workshop .wk-panel{background:rgba(6,24,43,var(--wk-panel-alpha));clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);border-top:1px solid #78b7d355;border-bottom:1px solid #78b7d33d}
+#drift-workshop .wk-car-caption{position:absolute;left:4%;top:44%;width:30%;text-align:center;transition:left .9s,top .9s,width .9s,opacity .25s;z-index:2}
+#drift-workshop .wk-car-caption strong{display:block;font-family:DriftChineseUI,'Microsoft YaHei',sans-serif;font-style:italic;font-size:19px;line-height:1.3;font-weight:900}
+#drift-workshop .wk-car-caption span{font-size:11px;line-height:1.5;color:#b4d3e8}
+#drift-workshop .wk-car-metrics{position:absolute;left:2.5%;top:55%;width:30%;padding:14px 18px 16px;z-index:2;transition:left .65s,top .65s,width .65s,opacity .25s}
+#drift-workshop .wk-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:14px}
+#drift-workshop .wk-panel-heading small{font-size:11px;font-weight:400;color:var(--wk-muted)}
+#drift-workshop .wk-metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+#drift-workshop .wk-metric{min-width:0;--wk-row:0}
+#drift-workshop .wk-metric.reveal{animation:wk-row .35s both;animation-delay:calc(.28s + var(--wk-row)*.09s)}
+@keyframes wk-row{from{opacity:0;transform:translateX(15px)}to{opacity:1;transform:translateX(0)}}
+#drift-workshop .wk-metric-top{display:flex;justify-content:space-between;gap:6px;align-items:baseline;margin-bottom:7px;white-space:nowrap;line-height:1.2}
+#drift-workshop .wk-metric-name{font-size:11px;color:#c6dcea}
+#drift-workshop .wk-metric-value{font-size:13px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums}
+#drift-workshop .wk-metric-value small{font-size:11px;font-weight:400;color:var(--wk-muted);margin-left:3px}
+#drift-workshop .wk-meter{--wk-current:0;--wk-low:0;--wk-high:0;--wk-next:0;display:grid;grid-template-columns:repeat(var(--wk-segments,12),minmax(0,1fr));gap:3px;height:9px;margin-left:2px}
+#drift-workshop .wk-meter i{position:relative;min-width:0;height:100%;background:#8ab4cc24;transform:skewX(-14deg);overflow:hidden}
+#drift-workshop .wk-meter i span{position:absolute;height:100%;top:0;left:0}
+#drift-workshop .wk-meter .wk-next-fill{left:clamp(0%,calc((var(--wk-next-start)*var(--wk-segments,12) - var(--wk-index))*100%),100%);right:calc(100% - clamp(0%,calc((var(--wk-next)*var(--wk-segments,12) - var(--wk-index))*100%),100%));background:var(--wk-ghost);opacity:.34}
+#drift-workshop .wk-meter .wk-base-fill{width:clamp(0%,calc((var(--wk-current)*var(--wk-segments,12) - var(--wk-index))*100%),100%);background:linear-gradient(180deg,#d7f0fa,#74b2d3)}
+#drift-workshop .wk-meter .wk-diff-fill{left:clamp(0%,calc((var(--wk-low)*var(--wk-segments,12) - var(--wk-index))*100%),100%);right:calc(100% - clamp(0%,calc((var(--wk-high)*var(--wk-segments,12) - var(--wk-index))*100%),100%));background:var(--wk-green)}
+#drift-workshop .wk-meter.loss .wk-diff-fill{background:var(--wk-red)}
+#drift-workshop .wk-meter .wk-next-loss{left:clamp(0%,calc((var(--wk-next-loss-low)*var(--wk-segments,12) - var(--wk-index))*100%),100%);right:calc(100% - clamp(0%,calc((var(--wk-next-loss-high)*var(--wk-segments,12) - var(--wk-index))*100%),100%));background:var(--wk-red);opacity:calc(.34 * var(--wk-ghost-opacity,0))}
+#drift-workshop .wk-car-note{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-top:14px;padding-top:11px;border-top:1px solid #78b7d325;font-size:11px;color:var(--wk-muted)}
+#drift-workshop .wk-key{display:inline-block;width:9px;height:6px;background:var(--wk-green);margin-right:4px;transform:skewX(-14deg)}
+#drift-workshop .wk-key.loss{background:var(--wk-red)}
+#drift-workshop .wk-key.ghost{background:var(--wk-ghost);opacity:.38}
+#drift-workshop .wk-item-panel{position:absolute;right:2.5%;top:25%;bottom:4%;width:25%;padding:18px 20px 18px;z-index:3;display:flex;flex-direction:column;transition:opacity .2s,transform .45s}
+#drift-workshop .wk-item-panel.reveal{animation:wk-panel-in .45s .18s both}
+@keyframes wk-panel-in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:translateX(0)}}
+#drift-workshop .wk-item-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+#drift-workshop .wk-item-kicker{font-size:11px;color:var(--wk-cyan);letter-spacing:1px}
+#drift-workshop .wk-item-status{font-size:11px;color:#b7d4e5}
+#drift-workshop .wk-item-title{font-family:DriftChineseUI,'Microsoft YaHei',sans-serif;font-weight:900;font-style:italic;font-size:22px;line-height:1.25;margin:0 0 7px}
+#drift-workshop .wk-description{color:var(--wk-muted);font-size:11px;line-height:1.65;margin:0 0 17px;min-height:34px}
+#drift-workshop .wk-item-stats{display:grid;gap:18px}
+#drift-workshop .wk-item-stats .wk-metric-name{font-size:12px}
+#drift-workshop .wk-item-stats .wk-metric-value{font-size:14px}
+#drift-workshop .wk-item-stats .wk-meter{height:10px;gap:4px}
+#drift-workshop .wk-next-text{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:5px;color:#8fbed8;font-size:11px;font-variant-numeric:tabular-nums}
+#drift-workshop .wk-next-text .wk-next-value{opacity:.65}
+#drift-workshop .wk-actions{margin-top:auto;padding-top:14px;display:grid;gap:9px}
+#drift-workshop .wk-button{position:relative;isolation:isolate;min-height:43px;border:0;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);background:#78b7d3;color:#e8f3fb;padding:8px 26px;font-family:DriftChineseUI,'Microsoft YaHei',sans-serif;font-style:italic;font-weight:900;font-size:15px;display:flex;justify-content:center;align-items:center;gap:9px;transition:filter .12s,transform .12s;line-height:1.15}
+#drift-workshop .wk-button::before{content:'';position:absolute;z-index:-1;inset:1.5px;clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);background:linear-gradient(120deg,transparent 45%,#77e3f71c 46%,#77e3f71c 62%,transparent 63%),linear-gradient(180deg,#174a73,#0c2c4d 48%,#05182e)}
+#drift-workshop .wk-button.secondary{background:#648fa8;color:#c3dcec;font-size:13px;min-height:36px}
+#drift-workshop .wk-button.secondary::before{background:linear-gradient(180deg,#112f48,#061a2c)}
+#drift-workshop .wk-button:active{transform:translateY(2px);filter:brightness(1.25)}
+#drift-workshop .wk-button:disabled{background:#405971;color:#7897aa;opacity:.78}
+#drift-workshop .wk-button:disabled::before{background:#122738}
+#drift-workshop .wk-cost{font-family:DriftLatin,Arial,sans-serif;font-weight:900;font-size:18px;letter-spacing:.3px}
+#drift-workshop .wk-item-picker{position:absolute;left:36.5%;width:32%;top:82%;display:flex;align-items:center;justify-content:center;gap:8px;z-index:3;transition:opacity .25s,transform .45s}
+#drift-workshop .wk-step{border:0;background:#0b2844af;min-width:36px;min-height:42px;padding:6px;display:grid;place-items:center;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+#drift-workshop .wk-step svg{width:18px;height:18px}
+#drift-workshop .wk-pick-items{display:flex;gap:7px;flex:1;min-width:0}
+#drift-workshop .wk-pick{flex:1;min-width:0;min-height:43px;border:0;border-bottom:2px solid transparent;padding:7px 4px;background:#081f38bd;transform:skewX(-13deg);display:grid;place-items:center;font-size:12px;color:var(--wk-muted)}
+#drift-workshop .wk-pick span{transform:skewX(13deg)}
+#drift-workshop .wk-pick[aria-pressed=true]{background:#1c4a68dc;border-bottom-color:#9de5ff;color:#effaff}
+#drift-workshop .wk-item-nameplate{position:absolute;left:35%;width:35%;top:74.5%;font-size:13px;text-align:center;font-family:DriftChineseUI,'Microsoft YaHei',sans-serif;font-style:italic;font-weight:900;text-shadow:0 2px 5px #05182e;transition:opacity .25s;pointer-events:none}
+#drift-workshop .wk-gesture{position:absolute;left:36%;top:29%;width:34%;height:40%;z-index:2;touch-action:none;cursor:grab}
+#drift-workshop .wk-gesture.dragging{cursor:grabbing}
+#drift-workshop .wk-feedback{position:absolute;left:42%;top:18%;color:#c9f7dd;background:#0a273cdf;min-height:0;padding:0;font-size:12px;z-index:5;pointer-events:none;opacity:0;transition:opacity .18s}
+#drift-workshop .wk-feedback.visible{padding:7px 14px;opacity:1}
+#drift-workshop .wk-garage-open{position:absolute;right:5%;bottom:9%;width:26%;z-index:3;display:none}
+#drift-workshop[data-page=garage] .wk-world{--wk-scene-scale:1.16;--wk-scene-x:7.2%;--wk-scene-y:9.4%}
+#drift-workshop[data-page=garage] .wk-tabs,#drift-workshop[data-page=garage] .wk-item-panel,#drift-workshop[data-page=garage] .wk-item-picker,#drift-workshop[data-page=garage] .wk-item-nameplate,#drift-workshop[data-page=garage] .wk-gesture{opacity:0;pointer-events:none;visibility:hidden}
+#drift-workshop[data-page=garage] .wk-car-metrics{left:64%;top:27%;width:31%;padding:20px}
+#drift-workshop[data-page=garage] .wk-metrics-grid{grid-template-columns:1fr;gap:19px}
+#drift-workshop[data-page=garage] .wk-car-note{display:none}
+#drift-workshop[data-page=garage] .wk-car-caption{left:16%;top:79%;width:33%}
+#drift-workshop[data-page=garage] .wk-garage-open{display:flex}
+#drift-workshop .wk-error{position:absolute;left:35%;top:50%;width:34%;font-size:12px;text-align:center;color:#ffd7a1;z-index:4}
+@media(min-width:1200px){#drift-workshop .wk-screen{min-height:0}#drift-workshop .wk-item-panel{padding:24px}#drift-workshop .wk-item-stats{gap:23px}#drift-workshop .wk-car-metrics{padding:18px 24px}#drift-workshop .wk-metrics-grid{gap:21px 22px}}
+@media(min-width:681px) and (max-width:900px){#drift-workshop .wk-screen{aspect-ratio:16/9;min-height:460px}#drift-workshop .wk-header{top:10px;left:12px;height:40px}#drift-workshop h1{font-size:22px}#drift-workshop .wk-tabs{top:58px;gap:6px}#drift-workshop .wk-tab{font-size:13px;min-height:36px}#drift-workshop .wk-item-panel{padding:12px 13px;top:26%;bottom:3%;width:28%}#drift-workshop .wk-item-title{font-size:18px}#drift-workshop .wk-description{font-size:11px;margin-bottom:11px;min-height:30px;line-height:1.4}#drift-workshop .wk-item-stats{gap:10px}#drift-workshop .wk-item-stats .wk-metric-name{font-size:11px}#drift-workshop .wk-item-stats .wk-metric-value{font-size:12px}#drift-workshop .wk-item-stats .wk-meter{height:8px;gap:3px}#drift-workshop .wk-actions{gap:6px;padding-top:9px}#drift-workshop .wk-button{min-height:38px;font-size:13px;padding:7px 15px}#drift-workshop .wk-button.secondary{min-height:31px;font-size:11px}#drift-workshop .wk-car-metrics{padding:11px 13px;top:55%;width:30%}#drift-workshop .wk-panel-heading{font-size:12px;margin-bottom:11px}#drift-workshop .wk-metrics-grid{gap:12px 12px}#drift-workshop .wk-metric-top{margin-bottom:5px}#drift-workshop .wk-metric-value{font-size:11px}#drift-workshop .wk-meter{height:7px;gap:2px}#drift-workshop .wk-car-note{gap:6px;margin-top:10px;padding-top:8px;font-size:11px}#drift-workshop .wk-car-caption{top:44%}#drift-workshop .wk-car-caption strong{font-size:16px}#drift-workshop .wk-item-nameplate{font-size:12px}#drift-workshop .wk-pick{font-size:11px;min-height:36px}#drift-workshop .wk-step{min-width:30px;min-height:36px}#drift-workshop .wk-item-picker{gap:5px}#drift-workshop .wk-pick-items{gap:5px}#drift-workshop .wk-next-text{font-size:11px;margin-top:4px}}
+
+@media(pointer:coarse){#drift-workshop .wk-back,#drift-workshop .wk-tab,#drift-workshop .wk-step,#drift-workshop .wk-pick{min-height:44px}#drift-workshop .wk-button,#drift-workshop .wk-button.secondary{min-height:44px}}
+#drift-workshop .wk-back,#drift-workshop .wk-step{position:relative}
+#drift-workshop .wk-icon-fallback{position:absolute;inset:0;display:grid;place-items:center;font:400 25px/1 Arial,sans-serif;pointer-events:none}
+#drift-workshop button:has(svg) .wk-icon-fallback{display:none}
+
+/* Show each weapon's own upgrade level above its name in the five-item weapon picker. */
+.wk-pick span:has(em){display:flex;flex-direction:column;align-items:center;gap:3px}.wk-pick em{font-style:normal;font-size:10px;opacity:.7}.wk-pick b{font-size:11px;font-weight:500;white-space:nowrap}

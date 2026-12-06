@@ -1,0 +1,11 @@
+{
+  "source": "tools/audio/sources/reload-815879-decoded.wav",
+  "sourceLicense": "CC0 (existing source manifest)",
+  "trim": [
+    1.05,
+    1.85
+  ],
+  "seconds": 0.8,
+  "peak": 0.7999999999999999,
+  "sha256": "c3a20845c10c5796a9cbe5d83dcfc82ec36a2677488bbc4023d499fd6f4ae8d7"
+}
